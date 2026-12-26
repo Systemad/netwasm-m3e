@@ -55,7 +55,7 @@
              Source="@SingleGroupSource"
              data-testid="toggle-group-single-example">
         <div class="flex flex-col items-center gap-3">
-            <ToggleGroup Type="single"
+            <ToggleGroup FullWidth="@(true)" Type="single"
                          Variant="outline"
                          Value="@alignment"
                          aria-label="Text alignment"
@@ -94,7 +94,7 @@
              Description="Switch variant, size, orientation, and disabled state reactively; ToggleGroupItem children update from scoped context without remounting."
              data-testid="toggle-interactive-example">
         <div class="flex w-full flex-col items-center gap-6">
-            <ToggleGroup Type="single"
+            <ToggleGroup FullWidth="@(true)" Type="single"
                          Variant="@(new Prop<string>(() => interactiveVariant.Value ?? "outline"))"
                          Size="@(new Prop<string>(() => interactiveSize.Value ?? "default"))"
                          Orientation="@(new Prop<string>(() => interactiveOrientation.Value ?? "horizontal"))"
@@ -191,7 +191,7 @@
         """;
 
     private const string SingleGroupSource = """
-        <ToggleGroup Type="single" Variant="outline" Value="@alignment" aria-label="Text alignment">
+        <ToggleGroup FullWidth="@(true)" Type="single" Variant="outline" Value="@alignment" aria-label="Text alignment">
             <ToggleGroupItem Value="start">Start</ToggleGroupItem>
             <ToggleGroupItem Value="center">Center</ToggleGroupItem>
             <ToggleGroupItem Value="end">End</ToggleGroupItem>
@@ -223,6 +223,7 @@
         new("Type", "Prop<string>", "\"single\"", "Selection mode: single or multiple."),
         new("Variant", "Prop<string>", "\"default\"", "Shared visual style inherited by items: default or outline."),
         new("Size", "Prop<string>", "\"default\"", "Shared size preset inherited by items: sm, default, or lg."),
+        new("FullWidth", "Prop<bool>", "false", "Fill the container and distribute horizontal items equally."),
         new("Orientation", "Prop<string>", "\"horizontal\"", "Layout orientation: horizontal or vertical."),
         new("Disabled", "Prop<bool>", "false", "Disables all items in the group."),
         new("Value", "Signal<string?>?", "null", "Controlled selected value signal for single mode."),

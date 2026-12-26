@@ -9,9 +9,10 @@
      data-orientation="@(NormalizeOrientation(Orientation.Value))"
      data-disabled="@(Disabled.Value ? "true" : null)"
      aria-disabled="@(Disabled.Value ? "true" : null)"
-     class="@(Classes(Variant.Value, Orientation.Value))"
+     class="@(Classes(Variant.Value, Orientation.Value, FullWidth.Value))"
      @attributes="Attributes">@render(ChildContent)</div>
 
+@prop bool FullWidth = false;
 @prop string Type = "single";
 @prop string Variant = "default";
 @prop string Size = "default";
@@ -189,7 +190,7 @@
     public static string NormalizeOrientation(string? orientation) => orientation == "vertical" ? "vertical" : "horizontal";
 
     /// <summary>The container Tailwind classes for a toggle group with the given variant and orientation.</summary>
-    public static string Classes(string? variant = "default", string? orientation = "horizontal")
+    public static string Classes(string? variant = "default", string? orientation = "horizontal", bool fullWidth = false)
     {
         var normalizedVariant = Toggle.NormalizeVariant(variant);
         var normalizedOrientation = NormalizeOrientation(orientation);
@@ -202,6 +203,6 @@
             ? "shadow-xs"
             : "gap-1";
 
-        return "group/toggle-group inline-flex w-fit rounded-md " + layoutClasses + " " + variantClasses;
+        return "group/toggle-group inline-flex rounded-md " + (fullWidth ? "w-full [&[data-orientation=horizontal]>*]:flex-1 " : "w-fit ") + layoutClasses + " " + variantClasses;
     }
 }

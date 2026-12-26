@@ -119,7 +119,7 @@
                 ? "border-primary bg-accent text-accent-foreground"
                 : "border-input bg-transparent text-foreground",
             "destructive" => selected
-                ? "border-destructive bg-destructive text-white dark:text-background"
+                ? "border-destructive bg-destructive text-background"
                 : "border-destructive/40 bg-transparent text-destructive dark:bg-destructive/10",
             _ => selected
                 ? "border-primary bg-primary text-primary-foreground"

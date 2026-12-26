@@ -14,6 +14,9 @@
          aria-valuetext="@(GetValueText(Value.Value, Max.Value))"
          class="@(Classes(Size.Value))"
          @attributes="Attributes">
+        @if (IsIndeterminate(Value.Value)) {
+            <style>@(Sweep)</style>
+        }
         <div data-slot="progress-indicator"
              data-state="@(GetState(Value.Value, Max.Value))"
              data-value="@(GetValueAttribute(Value.Value, Max.Value))"
@@ -34,6 +37,7 @@
 @prop string LabelFormat = "{0}%";
 
 @code {
+    private const string Sweep = "@keyframes blueprint-progress { from { transform: translateX(var(--sweep-start, -100%)) } to { transform: translateX(var(--sweep-end, 250%)) } }";
     /// <summary>
     /// Optional formatter returning a human-readable <c>aria-valuetext</c> string from the clamped value and maximum.
     /// </summary>
@@ -112,7 +116,7 @@
         }
 
         return indeterminate
-            ? "h-full w-2/5 mx-auto rounded-full animate-pulse motion-reduce:animate-none " + color
+            ? "h-full w-2/5 rounded-full motion-safe:animate-[blueprint-progress_1.4s_linear_infinite] rtl:[--sweep-start:100%] rtl:[--sweep-end:-250%] motion-reduce:mx-auto " + color
             : "h-full rounded-full transition-[width] duration-300 ease-out motion-reduce:transition-none " + color;
     }
 

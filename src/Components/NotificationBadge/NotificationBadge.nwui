@@ -58,7 +58,7 @@
         {
             "default" => "bg-primary text-primary-foreground",
             "secondary" => "bg-secondary text-secondary-foreground",
-            _ => "bg-destructive text-white dark:text-background",
+            _ => "bg-destructive text-background",
         };
 
         return positionClasses + " " + shapeClasses + " " + variantClasses;

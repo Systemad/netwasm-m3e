@@ -31,8 +31,8 @@ public sealed class ProgressTests
 
         await Assert.That(indicator.GetAttribute("data-state")).IsEqualTo("indeterminate");
         await Assert.That(indicator.GetAttribute("style")).IsNull();
-        await Assert.That(indicator.GetAttribute("class")).Contains("animate-pulse");
-        await Assert.That(indicator.GetAttribute("class")).Contains("motion-reduce:animate-none");
+        await Assert.That(indicator.GetAttribute("class")).Contains("motion-safe:animate-[blueprint-progress_1.4s_linear_infinite]");
+        await Assert.That(indicator.GetAttribute("class")).Contains("motion-reduce:mx-auto");
         await Assert.That(indicator.GetAttribute("class")).Contains("bg-primary");
         await Assert.That(view.FindAll("[data-slot=progress-label]").Count).IsEqualTo(0);
     }

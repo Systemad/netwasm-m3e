@@ -20,7 +20,7 @@
             "secondary" => " bg-secondary text-secondary-foreground",
             "outline" => " border text-foreground",
             "muted" => " bg-muted text-foreground",
-            "destructive" => " bg-destructive/10 text-foreground border-s-2 border-destructive",
+            "destructive" => " bg-destructive/10 text-foreground [&_[data-slot=marker-icon]]:text-destructive",
             _ => " bg-primary text-primary-foreground",
         });
 }

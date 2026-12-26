@@ -44,12 +44,12 @@
         <div class="flex w-full max-w-md flex-col gap-4">
             <Progress Value="@(68.0)" ShowLabel="@(true)" aria-label="Download progress" data-testid="progress-with-label" />
             <Progress Value="@(7.0)" Max="@(10.0)" ShowLabel="@(true)" LabelFormat="{0}% uploaded" aria-label="Upload progress" data-testid="progress-custom-max" />
-            <Progress Value="@(100.0)" ShowLabel="@(true)" IndicatorClass="bg-emerald-500" aria-label="Completed upload" data-testid="progress-custom-indicator" />
+            <Progress Value="@(100.0)" ShowLabel="@(true)" IndicatorClass="bg-chart-2" aria-label="Completed upload" data-testid="progress-custom-indicator" />
         </div>
     </Example>
 
     <Example Title="Indeterminate"
-             Description="Omit Value (or bind null) to render an indeterminate progress bar with omitted aria-valuenow and reduced-motion-safe pulsing."
+             Description="Omit Value (or bind null) to render an indeterminate progress bar with omitted aria-valuenow and a looping sweep that stops for reduced motion."
              Source="@IndeterminateSource"
              data-testid="progress-indeterminate-example">
         <div class="w-full max-w-md">
@@ -114,7 +114,7 @@
     private const string LabelSource = """
         <Progress Value="@(68.0)" ShowLabel="@(true)" aria-label="Download progress" />
         <Progress Value="@(7.0)" Max="@(10.0)" ShowLabel="@(true)" LabelFormat="{0}% uploaded" aria-label="Upload progress" />
-        <Progress Value="@(100.0)" ShowLabel="@(true)" IndicatorClass="bg-emerald-500" aria-label="Completed upload" />
+        <Progress Value="@(100.0)" ShowLabel="@(true)" IndicatorClass="bg-chart-2" aria-label="Completed upload" />
         """;
 
     private const string IndeterminateSource = """

@@ -35,7 +35,7 @@
                         <CardDescription>Circular user avatar with automatic image fallback, status dots, and overlapping groups.</CardDescription>
                     </CardHeader>
                     <CardContent class="flex items-center gap-4">
-                        <Avatar ShowDot="@(true)" DotClass="bg-emerald-500">
+                        <Avatar ShowDot="@(true)" DotClass="bg-chart-2">
                             <AvatarFallback>AL</AvatarFallback>
                         </Avatar>
                         <AvatarGroup class="[&>[data-slot=avatar]]:border-card">

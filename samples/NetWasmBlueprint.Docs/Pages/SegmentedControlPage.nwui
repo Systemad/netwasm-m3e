@@ -2,7 +2,7 @@
 @using NetWasmBlueprint
 @using NetWasmBlueprint.Docs.Shared
 <DocPage RegistryName="segmentedcontrol" Title="SegmentedControl" Description="Choose one option from a compact set of related views.">
-    <Example Title="Period and layout" Source="@Source">
+    <Example Title="Compact and full width" Source="@Source">
         <div class="flex w-full flex-col items-start gap-4">
             <SegmentedControl DefaultValue="week" aria-label="Reporting period">
                 <SegmentedControlItem Value="day">Day</SegmentedControlItem>

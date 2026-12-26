@@ -23,7 +23,7 @@
     private string Style => Variant.Value is "muted" or "destructive" ? Variant.Value : "default";
     private string Line => Underline.Value is "always" or "none" ? Underline.Value : "hover";
 
-    private string Classes() => "rounded-xs font-medium underline-offset-4 focus-visible:ring-2 focus-visible:ring-ring " +
+    private string Classes() => "rounded-sm font-medium underline-offset-4 focus-visible:ring-2 focus-visible:ring-ring " +
         (Style switch
         {
             "muted" => "text-muted-foreground hover:text-foreground",

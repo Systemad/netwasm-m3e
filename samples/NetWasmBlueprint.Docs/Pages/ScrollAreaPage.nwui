@@ -49,15 +49,15 @@
              data-testid="scroll-area-interactive-example">
         <div class="flex w-full max-w-lg flex-col gap-4">
             <div class="flex flex-wrap items-center gap-2">
-                <Button Variant="@(new Prop<string>(() => orientation.Value == "vertical" ? "default" : "outline"))"
+                <Button class="border transition-none! [&:not(.border-input)]:border-transparent" Variant="@(new Prop<string>(() => orientation.Value == "vertical" ? "default" : "outline"))"
                         Size="sm"
                         data-testid="scroll-area-orientation-vertical"
                         @onclick='() => orientation.Value = "vertical"'>Vertical</Button>
-                <Button Variant="@(new Prop<string>(() => orientation.Value == "horizontal" ? "default" : "outline"))"
+                <Button class="border transition-none! [&:not(.border-input)]:border-transparent" Variant="@(new Prop<string>(() => orientation.Value == "horizontal" ? "default" : "outline"))"
                         Size="sm"
                         data-testid="scroll-area-orientation-horizontal"
                         @onclick='() => orientation.Value = "horizontal"'>Horizontal</Button>
-                <Button Variant="@(new Prop<string>(() => orientation.Value == "both" ? "default" : "outline"))"
+                <Button class="border transition-none! [&:not(.border-input)]:border-transparent" Variant="@(new Prop<string>(() => orientation.Value == "both" ? "default" : "outline"))"
                         Size="sm"
                         data-testid="scroll-area-orientation-both"
                         @onclick='() => orientation.Value = "both"'>Both</Button>

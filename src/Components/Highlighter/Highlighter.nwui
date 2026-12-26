@@ -3,7 +3,7 @@
 @* Literal, non-overlapping search matches in plain text. *@
 <span data-slot="highlighter" @attributes="Attributes">@foreach (var part in Parts()) {
     <span>@if (part.Match) {
-        <mark data-slot="highlighter-match" class="@(HighlightClass.Value ?? "rounded-xs bg-primary/15 px-0.5 text-foreground font-medium")">@(part.Text)</mark>
+        <mark data-slot="highlighter-match" class="@(HighlightClass.Value ?? "rounded-sm bg-primary/15 px-0.5 text-foreground font-medium")">@(part.Text)</mark>
     } else {
         @(part.Text)
     }</span>

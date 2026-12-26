@@ -3,7 +3,7 @@
 @using NetWasmBlueprint.Docs.Shared
 <DocPage RegistryName="stat" Title="Stat" Description="Show a metric with its trend and comparison period.">
     <Example Title="Weekly performance" Source="@Source">
-        <div class="flex w-full flex-col items-start gap-4">
+        <div class="grid w-full gap-4 sm:grid-cols-2">
             <Stat>
                 <StatLabel><StatIcon>◎</StatIcon>Unique visitors</StatLabel>
                 <StatValue>12,480</StatValue>
@@ -17,9 +17,39 @@
             </Stat>
         </div>
     </Example>
+    <Example Title="Subscription overview" Source="@Summary">
+        <div class="grid w-full gap-4 sm:grid-cols-2">
+            <Stat>
+                <StatLabel>Monthly revenue</StatLabel>
+                <StatValue>$42,850</StatValue>
+                <StatDelta Trend="up">12.4%</StatDelta>
+                <StatDescription>Compared with November</StatDescription>
+            </Stat>
+            <Stat>
+                <StatLabel>Active subscriptions</StatLabel>
+                <StatValue>1,284</StatValue>
+                <StatDelta Trend="neutral">Unchanged</StatDelta>
+            </Stat>
+        </div>
+    </Example>
 </DocPage>
 
 @code {
+    private const string Summary = """
+        <div class="grid w-full gap-4 sm:grid-cols-2">
+            <Stat>
+                <StatLabel>Monthly revenue</StatLabel>
+                <StatValue>$42,850</StatValue>
+                <StatDelta Trend="up">12.4%</StatDelta>
+                <StatDescription>Compared with November</StatDescription>
+            </Stat>
+            <Stat>
+                <StatLabel>Active subscriptions</StatLabel>
+                <StatValue>1,284</StatValue>
+                <StatDelta Trend="neutral">Unchanged</StatDelta>
+            </Stat>
+        </div>
+        """;
     private const string Source = """
         <Stat>
             <StatLabel><StatIcon>◎</StatIcon>Unique visitors</StatLabel>

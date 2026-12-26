@@ -239,7 +239,7 @@ public sealed class BottomNavTests
         await Assert.That(nav.GetAttribute("data-variant")).IsEqualTo("floating");
         await Assert.That(nav.GetAttribute("data-position")).IsEqualTo("sticky");
         await Assert.That(nav.GetAttribute("data-show-labels")).IsEqualTo("true");
-        await Assert.That(nav.GetAttribute("class")).Contains("rounded-2xl");
+        await Assert.That(nav.GetAttribute("class")).Contains("rounded-xl");
         await Assert.That(nav.GetAttribute("class")).Contains("sticky");
         await Assert.That(nav.GetAttribute("class")).Contains("custom-nav");
         await Assert.That(nav.GetAttribute("class")).DoesNotContain("safe-area-inset-bottom");

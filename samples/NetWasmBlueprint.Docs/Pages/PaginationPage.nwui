@@ -5,32 +5,32 @@
 <DocPage RegistryName="pagination"
          Title="Pagination"
          Description="A composable pagination navigation landmark with page links, active state styling, RTL-aware previous and next controls, and an ellipsis indicator.">
-    <Example Title="Default links"
-             Description="Compose Pagination with PaginationContent, PaginationItem, PaginationPrevious, PaginationLink, PaginationEllipsis, and PaginationNext. Supply Href to render native anchor links."
+    <Example Title="Page selection"
+             Description="Compose Pagination with PaginationContent, PaginationItem, PaginationPrevious, PaginationLink, PaginationEllipsis, and PaginationNext. Select pages without navigating."
              Source="@BasicSource"
              data-testid="pagination-basic-example">
         <Pagination aria-label="Basic pagination" data-testid="pagination-basic">
             <PaginationContent>
                 <PaginationItem>
-                    <PaginationPrevious Href="#page-1" />
+                    <PaginationPrevious Disabled="@(new Prop<bool>(() => selected.Value == 1))" OnClick="@(() => selected.Value--)" />
                 </PaginationItem>
                 <PaginationItem>
-                    <PaginationLink Href="#page-1">1</PaginationLink>
+                    <PaginationLink IsActive="@(new Prop<bool>(() => selected.Value == 1))" OnClick="@(() => selected.Value = 1)">1</PaginationLink>
                 </PaginationItem>
                 <PaginationItem>
-                    <PaginationLink Href="#page-2" IsActive="@(true)">2</PaginationLink>
+                    <PaginationLink IsActive="@(new Prop<bool>(() => selected.Value == 2))" OnClick="@(() => selected.Value = 2)">2</PaginationLink>
                 </PaginationItem>
                 <PaginationItem>
-                    <PaginationLink Href="#page-3">3</PaginationLink>
+                    <PaginationLink IsActive="@(new Prop<bool>(() => selected.Value >= 3 && selected.Value < 10))" OnClick="@(() => selected.Value = System.Math.Clamp(selected.Value, 3, 9))">@(System.Math.Clamp(selected.Value, 3, 9).ToString())</PaginationLink>
                 </PaginationItem>
                 <PaginationItem>
                     <PaginationEllipsis />
                 </PaginationItem>
                 <PaginationItem>
-                    <PaginationLink Href="#page-10">10</PaginationLink>
+                    <PaginationLink IsActive="@(new Prop<bool>(() => selected.Value == 10))" OnClick="@(() => selected.Value = 10)">10</PaginationLink>
                 </PaginationItem>
                 <PaginationItem>
-                    <PaginationNext Href="#page-3" />
+                    <PaginationNext Disabled="@(new Prop<bool>(() => selected.Value == 10))" OnClick="@(() => selected.Value++)" />
                 </PaginationItem>
             </PaginationContent>
         </Pagination>
@@ -123,6 +123,7 @@
 </DocPage>
 
 @code {
+    private readonly Signal<int> selected = new(2);
     private readonly Signal<int> currentPage = new(2);
 
     private void GoToPage(int page)
@@ -143,15 +144,16 @@
     }
 
     private const string BasicSource = """
+        @code { private readonly Signal<int> selected = new(2); }
         <Pagination>
             <PaginationContent>
-                <PaginationItem><PaginationPrevious Href="#page-1" /></PaginationItem>
-                <PaginationItem><PaginationLink Href="#page-1">1</PaginationLink></PaginationItem>
-                <PaginationItem><PaginationLink Href="#page-2" IsActive="@(true)">2</PaginationLink></PaginationItem>
-                <PaginationItem><PaginationLink Href="#page-3">3</PaginationLink></PaginationItem>
+                <PaginationItem><PaginationPrevious Disabled="@(new Prop<bool>(() => selected.Value == 1))" OnClick="@(() => selected.Value--)" /></PaginationItem>
+                <PaginationItem><PaginationLink IsActive="@(new Prop<bool>(() => selected.Value == 1))" OnClick="@(() => selected.Value = 1)">1</PaginationLink></PaginationItem>
+                <PaginationItem><PaginationLink IsActive="@(new Prop<bool>(() => selected.Value == 2))" OnClick="@(() => selected.Value = 2)">2</PaginationLink></PaginationItem>
+                <PaginationItem><PaginationLink IsActive="@(new Prop<bool>(() => selected.Value >= 3 && selected.Value < 10))" OnClick="@(() => selected.Value = System.Math.Clamp(selected.Value, 3, 9))">@(System.Math.Clamp(selected.Value, 3, 9).ToString())</PaginationLink></PaginationItem>
                 <PaginationItem><PaginationEllipsis /></PaginationItem>
-                <PaginationItem><PaginationLink Href="#page-10">10</PaginationLink></PaginationItem>
-                <PaginationItem><PaginationNext Href="#page-3" /></PaginationItem>
+                <PaginationItem><PaginationLink IsActive="@(new Prop<bool>(() => selected.Value == 10))" OnClick="@(() => selected.Value = 10)">10</PaginationLink></PaginationItem>
+                <PaginationItem><PaginationNext Disabled="@(new Prop<bool>(() => selected.Value == 10))" OnClick="@(() => selected.Value++)" /></PaginationItem>
             </PaginationContent>
         </Pagination>
         """;

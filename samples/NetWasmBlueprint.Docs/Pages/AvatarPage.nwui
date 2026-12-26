@@ -77,14 +77,14 @@
             <span class="text-xs text-muted-foreground">Default</span>
         </div>
         <div class="flex flex-col items-center gap-2">
-            <Avatar ShowDot="@(true)" DotClass="bg-emerald-500" data-testid="avatar-dot-online">
+            <Avatar ShowDot="@(true)" DotClass="bg-chart-2" data-testid="avatar-dot-online">
                 <AvatarImage Source="@PortraitB" Alt="Online user" />
                 <AvatarFallback>ON</AvatarFallback>
             </Avatar>
             <span class="text-xs text-muted-foreground">Online</span>
         </div>
         <div class="flex flex-col items-center gap-2">
-            <Avatar Size="lg" ShowDot="@(true)" DotClass="bg-amber-500" data-testid="avatar-dot-away">
+            <Avatar Size="lg" ShowDot="@(true)" DotClass="bg-chart-3" data-testid="avatar-dot-away">
                 <AvatarFallback>AW</AvatarFallback>
             </Avatar>
             <span class="text-xs text-muted-foreground">Away</span>
@@ -127,7 +127,7 @@
         <div class="flex flex-col items-center gap-6">
             <Avatar Size="@(new Prop<string>(() => interactiveSize.Value ?? "default"))"
                     ShowDot="@interactiveDot"
-                    DotClass="bg-emerald-500"
+                    DotClass="bg-chart-2"
                     data-testid="avatar-interactive">
                 <AvatarImage Source="@interactiveSource" Alt="Interactive profile" />
                 <AvatarFallback>NW</AvatarFallback>
@@ -197,7 +197,7 @@
         """;
 
     private const string DotSource = """
-        <Avatar ShowDot="@(true)" DotClass="bg-emerald-500">
+        <Avatar ShowDot="@(true)" DotClass="bg-chart-2">
             <AvatarImage Source="https://example.com/user.jpg" Alt="Online user" />
             <AvatarFallback>ON</AvatarFallback>
         </Avatar>

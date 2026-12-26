@@ -118,6 +118,27 @@ public sealed class AccessibilityTests
         await week.PressAsync("ArrowRight");
         await Assertions.Expect(page.GetByRole(AriaRole.Radio, new() { Name = "Month" })).ToHaveAttributeAsync("aria-checked", "true");
 
+        await page.GotoAsync(url + "/pagination");
+        var pager = page.GetByTestId("pagination-basic");
+        await pager.GetByText("3", new() { Exact = true }).ClickAsync();
+        await Assertions.Expect(pager.Locator("[aria-current=page]")).ToHaveTextAsync("3");
+        await Assertions.Expect(page).ToHaveURLAsync(url + "/pagination");
+
+        await page.GotoAsync(url + "/progress");
+        var sweep = page.GetByTestId("progress-indeterminate").Locator("[data-slot=progress-indicator]");
+        await Assertions.Expect(sweep).ToHaveCSSAsync("animation-iteration-count", "infinite");
+        await Assert.That(await sweep.EvaluateAsync<int>("el => el.getAnimations().length")).IsEqualTo(1);
+        await page.EmulateMediaAsync(new() { ReducedMotion = ReducedMotion.Reduce });
+        await Assertions.Expect(sweep).ToHaveCSSAsync("animation-name", "none");
+        await page.EmulateMediaAsync(new() { ReducedMotion = ReducedMotion.NoPreference });
+
+        await page.GotoAsync(url + "/scrollarea");
+        var vertical = page.GetByTestId("scroll-area-orientation-vertical");
+        var before = await vertical.EvaluateAsync<double>("el => el.getBoundingClientRect().width");
+        await page.GetByTestId("scroll-area-orientation-both").ClickAsync();
+        await Assert.That(await vertical.EvaluateAsync<double>("el => el.getBoundingClientRect().width")).IsEqualTo(before);
+        await Assert.That(await vertical.EvaluateAsync<string>("el => getComputedStyle(el).transitionProperty")).IsNotEqualTo("all");
+
         await page.GotoAsync(url + "/buttongroup");
         var buttons = page.GetByTestId("horizontal-button-group").Locator("button");
         await buttons.First.WaitForAsync();
