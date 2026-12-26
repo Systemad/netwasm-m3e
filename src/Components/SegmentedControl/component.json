@@ -1,0 +1,19 @@
+{
+  "name": "segmentedcontrol",
+  "title": "SegmentedControl",
+  "description": "Choose one option from a compact set of related views.",
+  "keywords": [
+    "segmentedcontrol",
+    "radio"
+  ],
+  "files": [
+    "SegmentedControl.nwui",
+    "SegmentedControlItem.nwui"
+  ],
+  "dependencies": {
+    "nuget": [
+      "NwUi"
+    ]
+  },
+  "registryDependencies": []
+}

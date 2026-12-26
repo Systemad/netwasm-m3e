@@ -1,0 +1,241 @@
+@namespace NetWasmBlueprint.Docs.Pages
+@using NetWasmBlueprint
+@using NetWasmBlueprint.Docs.Components.UI
+@using NetWasmBlueprint.Docs.Shared
+<DocPage RegistryName="avatar"
+         Title="Avatar"
+         Description="A circular user avatar with automatic image fallback, status indicator dots, and overlapping group layout.">
+    <Example Title="Default and fallback"
+             Description="Displays the image once loaded and automatically reveals AvatarFallback when no image is provided or loading fails."
+             Source="@BasicSource"
+             data-testid="avatar-basic-example">
+        <div class="flex flex-col items-center gap-2">
+            <Avatar data-testid="avatar-loaded">
+                <AvatarImage Source="@PortraitA" Alt="Ada Lovelace" />
+                <AvatarFallback>AL</AvatarFallback>
+            </Avatar>
+            <span class="text-xs text-muted-foreground">Loaded image</span>
+        </div>
+        <div class="flex flex-col items-center gap-2">
+            <Avatar data-testid="avatar-fallback-only">
+                <AvatarFallback>JD</AvatarFallback>
+            </Avatar>
+            <span class="text-xs text-muted-foreground">Initials fallback</span>
+        </div>
+        <div class="flex flex-col items-center gap-2">
+            <Avatar data-testid="avatar-broken-image">
+                <AvatarImage Source="/does-not-exist/avatar.png" Alt="Broken avatar" />
+                <AvatarFallback>ER</AvatarFallback>
+            </Avatar>
+            <span class="text-xs text-muted-foreground">Error fallback</span>
+        </div>
+    </Example>
+
+    <Example Title="Sizes"
+             Description="Supports sm (32px), default (40px), lg (48px), and xl (64px) string size variants."
+             Source="@SizesSource"
+             data-testid="avatar-sizes-example">
+        <div class="flex flex-col items-center gap-2">
+            <Avatar Size="sm" data-testid="avatar-size-sm">
+                <AvatarImage Source="@PortraitB" Alt="Small avatar" />
+                <AvatarFallback>SM</AvatarFallback>
+            </Avatar>
+            <span class="text-xs text-muted-foreground">sm</span>
+        </div>
+        <div class="flex flex-col items-center gap-2">
+            <Avatar Size="default" data-testid="avatar-size-default">
+                <AvatarImage Source="@PortraitA" Alt="Default avatar" />
+                <AvatarFallback>MD</AvatarFallback>
+            </Avatar>
+            <span class="text-xs text-muted-foreground">default</span>
+        </div>
+        <div class="flex flex-col items-center gap-2">
+            <Avatar Size="lg" data-testid="avatar-size-lg">
+                <AvatarImage Source="@PortraitC" Alt="Large avatar" />
+                <AvatarFallback>LG</AvatarFallback>
+            </Avatar>
+            <span class="text-xs text-muted-foreground">lg</span>
+        </div>
+        <div class="flex flex-col items-center gap-2">
+            <Avatar Size="xl" data-testid="avatar-size-xl">
+                <AvatarImage Source="@PortraitA" Alt="Extra large avatar" />
+                <AvatarFallback>XL</AvatarFallback>
+            </Avatar>
+            <span class="text-xs text-muted-foreground">xl</span>
+        </div>
+    </Example>
+
+    <Example Title="Status indicator"
+             Description="Enable ShowDot to anchor a status dot at the bottom-end corner. Customize its color with DotClass."
+             Source="@DotSource"
+             data-testid="avatar-dot-example">
+        <div class="flex flex-col items-center gap-2">
+            <Avatar ShowDot="@(true)" data-testid="avatar-dot-default">
+                <AvatarImage Source="@PortraitA" Alt="Default status" />
+                <AvatarFallback>AL</AvatarFallback>
+            </Avatar>
+            <span class="text-xs text-muted-foreground">Default</span>
+        </div>
+        <div class="flex flex-col items-center gap-2">
+            <Avatar ShowDot="@(true)" DotClass="bg-emerald-500" data-testid="avatar-dot-online">
+                <AvatarImage Source="@PortraitB" Alt="Online user" />
+                <AvatarFallback>ON</AvatarFallback>
+            </Avatar>
+            <span class="text-xs text-muted-foreground">Online</span>
+        </div>
+        <div class="flex flex-col items-center gap-2">
+            <Avatar Size="lg" ShowDot="@(true)" DotClass="bg-amber-500" data-testid="avatar-dot-away">
+                <AvatarFallback>AW</AvatarFallback>
+            </Avatar>
+            <span class="text-xs text-muted-foreground">Away</span>
+        </div>
+        <div class="flex flex-col items-center gap-2">
+            <Avatar Size="xl" ShowDot="@(true)" DotClass="bg-destructive" data-testid="avatar-dot-busy">
+                <AvatarImage Source="@PortraitC" Alt="Busy user" />
+                <AvatarFallback>BS</AvatarFallback>
+            </Avatar>
+            <span class="text-xs text-muted-foreground">Busy</span>
+        </div>
+    </Example>
+
+    <Example Title="Avatar group"
+             Description="AvatarGroup overlaps avatars with logical start margins and applies a 2px background border to each child avatar."
+             Source="@GroupSource"
+             data-testid="avatar-group-example">
+        <AvatarGroup data-testid="avatar-group">
+            <Avatar>
+                <AvatarImage Source="@PortraitA" Alt="Ada Lovelace" />
+                <AvatarFallback>AL</AvatarFallback>
+            </Avatar>
+            <Avatar>
+                <AvatarImage Source="@PortraitB" Alt="Grace Hopper" />
+                <AvatarFallback>GH</AvatarFallback>
+            </Avatar>
+            <Avatar>
+                <AvatarImage Source="@PortraitC" Alt="Margaret Hamilton" />
+                <AvatarFallback>MH</AvatarFallback>
+            </Avatar>
+            <Avatar>
+                <AvatarFallback>+3</AvatarFallback>
+            </Avatar>
+        </AvatarGroup>
+    </Example>
+
+    <Example Title="Interactive state"
+             Description="Switch image sources, toggle the status dot, and change sizes reactively without remounting the avatar."
+             data-testid="avatar-interactive-example">
+        <div class="flex flex-col items-center gap-6">
+            <Avatar Size="@(new Prop<string>(() => interactiveSize.Value ?? "default"))"
+                    ShowDot="@interactiveDot"
+                    DotClass="bg-emerald-500"
+                    data-testid="avatar-interactive">
+                <AvatarImage Source="@interactiveSource" Alt="Interactive profile" />
+                <AvatarFallback>NW</AvatarFallback>
+            </Avatar>
+            <div class="flex flex-wrap items-center justify-center gap-2">
+                <Button Variant="outline" Size="sm" data-testid="src-valid" @onclick="() => interactiveSource.Value = PortraitA">Valid image</Button>
+                <Button Variant="outline" Size="sm" data-testid="src-broken" @onclick="() => interactiveSource.Value = BrokenUrl">Broken image</Button>
+                <Button Variant="outline" Size="sm" data-testid="src-empty" @onclick="() => interactiveSource.Value = null">Clear source</Button>
+                <Button Variant="secondary" Size="sm" data-testid="toggle-dot" @onclick="() => interactiveDot.Value = !interactiveDot.Value">
+                    @(interactiveDot.Value ? "Hide dot" : "Show dot")
+                </Button>
+                <Select Value="@interactiveSize">
+                    <SelectTrigger Size="sm" aria-label="Avatar size" data-testid="size-select" class="w-36">
+                        <SelectValue Placeholder="Size" />
+                    </SelectTrigger>
+                    <SelectContent aria-label="Avatar size">
+                        <SelectItem Value="sm" TextValue="Small (sm)">Small (sm)</SelectItem>
+                        <SelectItem Value="default" TextValue="Default">Default</SelectItem>
+                        <SelectItem Value="lg" TextValue="Large (lg)">Large (lg)</SelectItem>
+                        <SelectItem Value="xl" TextValue="Extra large (xl)">Extra large (xl)</SelectItem>
+                    </SelectContent>
+                </Select>
+            </div>
+        </div>
+    </Example>
+
+    <Separator />
+
+    <section class="flex flex-col gap-6">
+        <h2 class="text-xl font-semibold tracking-tight">API reference</h2>
+        <ApiTable Title="Avatar" Rows="@AvatarRows" />
+        <ApiTable Title="AvatarImage" Rows="@ImageRows" />
+        <ApiTable Title="AvatarFallback" Rows="@FallbackRows" />
+        <ApiTable Title="AvatarGroup" Rows="@GroupRows" />
+    </section>
+</DocPage>
+
+@code {
+    private const string BrokenUrl = "/does-not-exist/interactive.png";
+
+    // Self-contained SVG portraits so the docs showcase works identically offline and in CI.
+    private const string PortraitA =
+        "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%236366f1'/%3E%3Cstop offset='100%25' stop-color='%230ea5e9'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='80' height='80' fill='url(%23g)'/%3E%3Ccircle cx='40' cy='31' r='14' fill='%23ffffff' fill-opacity='0.92'/%3E%3Cpath d='M16 74c3-15 13-22 24-22s21 7 24 22' fill='%23ffffff' fill-opacity='0.92'/%3E%3C/svg%3E";
+
+    private const string PortraitB =
+        "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2310b981'/%3E%3Cstop offset='100%25' stop-color='%2314b8a6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='80' height='80' fill='url(%23g)'/%3E%3Ccircle cx='40' cy='31' r='14' fill='%23ffffff' fill-opacity='0.92'/%3E%3Cpath d='M16 74c3-15 13-22 24-22s21 7 24 22' fill='%23ffffff' fill-opacity='0.92'/%3E%3C/svg%3E";
+
+    private const string PortraitC =
+        "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23f59e0b'/%3E%3Cstop offset='100%25' stop-color='%23ef4444'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='80' height='80' fill='url(%23g)'/%3E%3Ccircle cx='40' cy='31' r='14' fill='%23ffffff' fill-opacity='0.92'/%3E%3Cpath d='M16 74c3-15 13-22 24-22s21 7 24 22' fill='%23ffffff' fill-opacity='0.92'/%3E%3C/svg%3E";
+
+    private readonly Signal<string?> interactiveSource = new(PortraitA);
+    private readonly Signal<bool> interactiveDot = new(true);
+    private readonly Signal<string?> interactiveSize = new("lg");
+
+    private const string BasicSource = """
+        <Avatar>
+            <AvatarImage Source="https://example.com/ada.jpg" Alt="Ada Lovelace" />
+            <AvatarFallback>AL</AvatarFallback>
+        </Avatar>
+        """;
+
+    private const string SizesSource = """
+        <Avatar Size="sm"><AvatarFallback>SM</AvatarFallback></Avatar>
+        <Avatar Size="default"><AvatarFallback>MD</AvatarFallback></Avatar>
+        <Avatar Size="lg"><AvatarFallback>LG</AvatarFallback></Avatar>
+        <Avatar Size="xl"><AvatarFallback>XL</AvatarFallback></Avatar>
+        """;
+
+    private const string DotSource = """
+        <Avatar ShowDot="@(true)" DotClass="bg-emerald-500">
+            <AvatarImage Source="https://example.com/user.jpg" Alt="Online user" />
+            <AvatarFallback>ON</AvatarFallback>
+        </Avatar>
+        """;
+
+    private const string GroupSource = """
+        <AvatarGroup>
+            <Avatar><AvatarFallback>AL</AvatarFallback></Avatar>
+            <Avatar><AvatarFallback>GH</AvatarFallback></Avatar>
+            <Avatar><AvatarFallback>+3</AvatarFallback></Avatar>
+        </AvatarGroup>
+        """;
+
+    private static readonly ApiTable.ApiRow[] AvatarRows =
+    [
+        new("Size", "Prop<string>", "\"default\"", "Size variant: sm (32px), default (40px), lg (48px), or xl (64px)."),
+        new("ShowDot", "Prop<bool>", "false", "Displays a status indicator dot anchored at the bottom-end corner."),
+        new("DotClass", "Prop<string?>", "null", "Custom Tailwind classes for the dot (defaults to bg-primary)."),
+        new("ChildContent", "Slot?", "null", "Typically AvatarImage and AvatarFallback."),
+        new("Attributes", "Content[]", "[]", "Additional HTML attributes and classes splatted onto the root span."),
+    ];
+
+    private static readonly ApiTable.ApiRow[] ImageRows =
+    [
+        new("Source", "Prop<string?>", "null", "Image URL. Empty values or load failures hide the image and reveal AvatarFallback."),
+        new("Alt", "Prop<string?>", "null", "Accessible alternative text applied to the img element."),
+        new("Attributes", "Content[]", "[]", "Additional HTML attributes and classes splatted onto the img element."),
+    ];
+
+    private static readonly ApiTable.ApiRow[] FallbackRows =
+    [
+        new("ChildContent", "Slot?", "null", "Fallback initials, icon, or custom markup shown when no image is loaded."),
+        new("Attributes", "Content[]", "[]", "Additional HTML attributes and classes splatted onto the fallback span."),
+    ];
+
+    private static readonly ApiTable.ApiRow[] GroupRows =
+    [
+        new("ChildContent", "Slot?", "null", "Avatar components stacked with logical start overlap and background borders."),
+        new("Attributes", "Content[]", "[]", "Additional HTML attributes and classes splatted onto the group div."),
+    ];
+}

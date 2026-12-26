@@ -1,0 +1,23 @@
+{
+  "name": "scrollarea",
+  "title": "ScrollArea",
+  "description": "A CSS-first scrollable viewport with configurable scroll orientation, scrollbar styling, and optional height.",
+  "keywords": [
+    "scroll",
+    "scroll-area",
+    "scrollarea",
+    "scrollbar",
+    "overflow",
+    "viewport",
+    "container"
+  ],
+  "files": [
+    "ScrollArea.nwui"
+  ],
+  "dependencies": {
+    "nuget": [
+      "NwUi"
+    ]
+  },
+  "registryDependencies": []
+}

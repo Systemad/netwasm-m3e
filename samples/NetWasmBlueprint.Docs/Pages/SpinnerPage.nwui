@@ -1,0 +1,133 @@
+@namespace NetWasmBlueprint.Docs.Pages
+@using NetWasmBlueprint
+@using NetWasmBlueprint.Docs.Components.UI
+@using NetWasmBlueprint.Docs.Shared
+<DocPage RegistryName="spinner"
+         Title="Spinner"
+         Description="An accessible circular loading indicator with five size presets, reduced-motion support, and screen-reader status text.">
+    <Example Title="Sizes"
+             Description="Supports xs, sm, default, lg, and xl size presets for inline badges, buttons, and section loaders."
+             Source="@SizesSource"
+             data-testid="spinner-sizes-example">
+        <div class="flex flex-wrap items-center gap-6">
+            <div class="flex flex-col items-center gap-2">
+                <Spinner Size="xs" Label="Extra small spinner" data-testid="spinner-size-xs" />
+                <span class="text-xs text-muted-foreground">xs</span>
+            </div>
+            <div class="flex flex-col items-center gap-2">
+                <Spinner Size="sm" Label="Small spinner" data-testid="spinner-size-sm" />
+                <span class="text-xs text-muted-foreground">sm</span>
+            </div>
+            <div class="flex flex-col items-center gap-2">
+                <Spinner Size="default" Label="Default spinner" data-testid="spinner-size-default" />
+                <span class="text-xs text-muted-foreground">default</span>
+            </div>
+            <div class="flex flex-col items-center gap-2">
+                <Spinner Size="lg" Label="Large spinner" data-testid="spinner-size-lg" />
+                <span class="text-xs text-muted-foreground">lg</span>
+            </div>
+            <div class="flex flex-col items-center gap-2">
+                <Spinner Size="xl" Label="Extra large spinner" data-testid="spinner-size-xl" />
+                <span class="text-xs text-muted-foreground">xl</span>
+            </div>
+        </div>
+    </Example>
+
+    <Example Title="In buttons and with custom colors"
+             Description="Spinner inherits currentColor so it adapts automatically inside buttons, badges, and tinted containers."
+             Source="@CompositionSource"
+             data-testid="spinner-composition-example">
+        <div class="flex flex-wrap items-center gap-4">
+            <Button disabled="@(true)" data-testid="spinner-in-button">
+                <Spinner Size="sm" Label="Saving changes" />
+                <span>Saving...</span>
+            </Button>
+            <Button Variant="outline" disabled="@(true)" data-testid="spinner-in-outline-button">
+                <Spinner Size="sm" Label="Syncing workspace" />
+                <span>Syncing</span>
+            </Button>
+            <Badge Variant="secondary" class="gap-1.5" data-testid="spinner-in-badge">
+                <Spinner Size="xs" Label="Building" />
+                <span>Building</span>
+            </Badge>
+            <Spinner Size="lg" class="text-primary" Label="Loading primary section" data-testid="spinner-custom-color" />
+            <Spinner Size="lg" class="text-muted-foreground" Label="Loading muted section" data-testid="spinner-muted-color" />
+        </div>
+    </Example>
+
+    <Example Title="Interactive state"
+             Description="Switch size presets and toggle a simulated loading state reactively."
+             data-testid="spinner-interactive-example">
+        <div class="flex flex-col items-center gap-6">
+            <div class="flex min-h-12 items-center gap-3">
+                @if (isLoading.Value) {
+                    <span class="inline-flex items-center gap-3">
+                        <Spinner Size="@(new Prop<string>(() => selectedSize.Value ?? "default"))"
+                                 Label="@(customLabel.Value)"
+                                 class="text-primary"
+                                 data-testid="spinner-interactive" />
+                        <span class="text-sm text-muted-foreground" data-testid="spinner-interactive-text">@(customLabel.Value)</span>
+                    </span>
+                } else {
+                    <span class="text-sm font-medium text-foreground" data-testid="spinner-interactive-ready">Ready</span>
+                }
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-2">
+                <Select Value="@selectedSize">
+                    <SelectTrigger Size="sm" aria-label="Spinner size" data-testid="spinner-size-select" class="w-36">
+                        <SelectValue Placeholder="Size" />
+                    </SelectTrigger>
+                    <SelectContent aria-label="Spinner size">
+                        <SelectItem Value="xs" TextValue="Extra small (xs)">Extra small (xs)</SelectItem>
+                        <SelectItem Value="sm" TextValue="Small (sm)">Small (sm)</SelectItem>
+                        <SelectItem Value="default" TextValue="Default">Default</SelectItem>
+                        <SelectItem Value="lg" TextValue="Large (lg)">Large (lg)</SelectItem>
+                        <SelectItem Value="xl" TextValue="Extra large (xl)">Extra large (xl)</SelectItem>
+                    </SelectContent>
+                </Select>
+                <Button Variant="outline"
+                        Size="sm"
+                        data-testid="spinner-toggle-loading"
+                        @onclick="() => isLoading.Value = !isLoading.Value">
+                    @(isLoading.Value ? "Stop loading" : "Start loading")
+                </Button>
+            </div>
+        </div>
+    </Example>
+
+    <Separator />
+
+    <section class="flex flex-col gap-6">
+        <h2 class="text-xl font-semibold tracking-tight">API reference</h2>
+        <ApiTable Title="Spinner" Rows="@SpinnerRows" />
+    </section>
+</DocPage>
+
+@code {
+    private readonly Signal<string?> selectedSize = new("default");
+    private readonly Signal<bool> isLoading = new(true);
+    private readonly Signal<string> customLabel = new("Fetching workspace data...");
+
+    private const string SizesSource = """
+        <Spinner Size="xs" />
+        <Spinner Size="sm" />
+        <Spinner Size="default" />
+        <Spinner Size="lg" />
+        <Spinner Size="xl" />
+        """;
+
+    private const string CompositionSource = """
+        <Button disabled="@(true)">
+            <Spinner Size="sm" Label="Saving changes" />
+            <span>Saving...</span>
+        </Button>
+        <Spinner Size="lg" class="text-primary" Label="Loading primary section" />
+        """;
+
+    private static readonly ApiTable.ApiRow[] SpinnerRows =
+    [
+        new("Size", "Prop<string>", "\"default\"", "Size preset: xs (12px), sm (16px), default (20px), lg (24px), or xl (32px)."),
+        new("Label", "Prop<string>", "\"Loading...\"", "Screen-reader status text rendered inside a visually hidden sr-only span."),
+        new("Attributes", "Content[]", "[]", "Additional HTML attributes and classes splatted onto the root role=\"status\" span."),
+    ];
+}

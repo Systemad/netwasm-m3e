@@ -1,0 +1,57 @@
+@namespace NetWasmBlueprint
+@using System
+@* A full-width announcement with optional dismissal. *@
+<div class="contents">
+    @if (Visibility.Value) {
+        <div data-slot="banner" data-variant="@(Style)" data-state="open"
+             role="@(Style is "warning" or "destructive" ? "alert" : "status")"
+             class="@(Classes())" @attributes="Attributes">
+            @render(ChildContent)
+            @if (Dismissible.Value) {
+                <button type="button" data-slot="banner-dismiss" aria-label="@(DismissAriaLabel.Value)"
+                        class="inline-flex size-8 shrink-0 items-center justify-center rounded-md hover:bg-foreground/10 focus-visible:ring-2 focus-visible:ring-ring"
+                        @onclick="() => Dismiss()">×</button>
+            }
+        </div>
+    }
+</div>
+
+@prop string Variant = "default";
+@prop bool Dismissible = false;
+@prop string DismissAriaLabel = "Dismiss";
+
+@code {
+    /// <summary>Content displayed inside this part.</summary>
+    public Slot? ChildContent { get; set; }
+    /// <summary>Optional shared visibility signal.</summary>
+    public Signal<bool>? Open { get; set; }
+    /// <summary>Initial visibility without a supplied signal.</summary>
+    public bool DefaultOpen { get; set; } = true;
+    /// <summary>Called after a user changes visibility.</summary>
+    public Action<bool>? OnOpenChange { get; set; }
+    /// <summary>Called after the user closes the banner.</summary>
+    public Action? OnDismiss { get; set; }
+
+    private readonly Signal<bool> local = new(true);
+    private Signal<bool> Visibility => Open ?? local;
+    partial void OnInit() => local.Value = DefaultOpen;
+
+    private void Dismiss()
+    {
+        if (!Dismissible.Value || !Visibility.Value) return;
+        Visibility.Value = false;
+        OnOpenChange?.Invoke(false);
+        OnDismiss?.Invoke();
+    }
+
+    private string Style => Variant.Value is "info" or "warning" or "muted" or "destructive" ? Variant.Value : "default";
+    private string Classes() => "flex w-full flex-wrap items-center gap-3 border-b px-4 py-3 text-sm text-foreground " +
+        (Style switch
+        {
+            "info" => "border-s-4 border-primary bg-primary/10",
+            "warning" => "border-s-4 border-chart-3 bg-chart-3/15 text-foreground",
+            "destructive" => "border-s-4 border-destructive bg-destructive/10",
+            "muted" => "bg-muted",
+            _ => "bg-background",
+        });
+}

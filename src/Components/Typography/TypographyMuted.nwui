@@ -1,0 +1,11 @@
+@namespace NetWasmBlueprint
+@* A semantic secondary paragraph (<p>) rendered in muted foreground ink for helper copy and captions. *@
+<p data-slot="typography-muted" class="@(Classes)" @attributes="Attributes">@render(ChildContent)</p>
+
+@code {
+    /// <summary>The base Tailwind classes for muted helper typography.</summary>
+    public const string Classes = "text-sm text-muted-foreground";
+
+    /// <summary>The muted text or inline markup.</summary>
+    public Slot? ChildContent { get; set; }
+}

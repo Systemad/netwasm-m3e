@@ -1,0 +1,22 @@
+{
+  "name": "empty",
+  "title": "Empty",
+  "description": "An empty state placeholder displaying an optional icon, title, description, supplementary content, and action controls.",
+  "keywords": [
+    "empty",
+    "placeholder",
+    "blank",
+    "zero-state",
+    "no-data",
+    "no-results"
+  ],
+  "files": [
+    "Empty.nwui"
+  ],
+  "dependencies": {
+    "nuget": [
+      "NwUi"
+    ]
+  },
+  "registryDependencies": []
+}

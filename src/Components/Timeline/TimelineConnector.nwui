@@ -1,0 +1,82 @@
+@namespace NetWasmBlueprint
+@* A decorative vertical connector line linking adjacent TimelineItem icons along the logical inline-start rail. *@
+<div data-slot="timeline-connector"
+     aria-hidden="true"
+     data-style="@(NormalizeStyle(Style.Value))"
+     data-color="@(NormalizeColor(Color.Value))"
+     class="@(Classes(Style.Value, Color.Value, CurrentSize()))"
+     @attributes="Attributes"></div>
+
+@prop string Style = "solid";
+@prop string Color = "default";
+
+@code {
+    private Timeline.LayoutContext? layout;
+
+    partial void OnInit()
+    {
+        layout = Use(Timeline.LayoutContext.Current);
+    }
+
+    private string CurrentSize() => layout?.Size ?? "default";
+
+    /// <summary>Normalizes the line style to <c>solid</c>, <c>dashed</c>, or <c>dotted</c>.</summary>
+    public static string NormalizeStyle(string? style) => style switch
+    {
+        "dashed" => "dashed",
+        "dotted" => "dotted",
+        _ => "solid",
+    };
+
+    /// <summary>Normalizes the semantic connector color to <c>default</c>, <c>primary</c>, <c>secondary</c>, <c>destructive</c>, or <c>muted</c>.</summary>
+    public static string NormalizeColor(string? color) => color switch
+    {
+        "primary" => "primary",
+        "secondary" => "secondary",
+        "destructive" => "destructive",
+        "muted" => "muted",
+        _ => "default",
+    };
+
+    /// <summary>The connector rail classes for the given line style, semantic color, and parent timeline size.</summary>
+    public static string Classes(string? style = "solid", string? color = "default", string? size = "default")
+    {
+        var normalizedStyle = NormalizeStyle(style);
+        var normalizedColor = NormalizeColor(color);
+        var normalizedSize = Timeline.NormalizeSize(size);
+
+        var position = normalizedSize switch
+        {
+            "sm" => "top-6 bottom-0 start-[11px]",
+            "lg" => "top-10 bottom-0 start-[19px]",
+            _ => "top-8 bottom-0 start-[15px]",
+        };
+
+        var stroke = normalizedStyle switch
+        {
+            "dashed" => "w-0 border-s-2 border-dashed " + BorderColorClass(normalizedColor),
+            "dotted" => "w-0 border-s-2 border-dotted " + BorderColorClass(normalizedColor),
+            _ => "w-0.5 " + BackgroundColorClass(normalizedColor),
+        };
+
+        return "pointer-events-none absolute group-last:hidden " + position + " " + stroke;
+    }
+
+    private static string BackgroundColorClass(string color) => color switch
+    {
+        "primary" => "bg-primary",
+        "secondary" => "bg-secondary",
+        "destructive" => "bg-destructive",
+        "muted" => "bg-muted",
+        _ => "bg-border",
+    };
+
+    private static string BorderColorClass(string color) => color switch
+    {
+        "primary" => "border-primary",
+        "secondary" => "border-secondary",
+        "destructive" => "border-destructive",
+        "muted" => "border-muted-foreground/40",
+        _ => "border-border",
+    };
+}

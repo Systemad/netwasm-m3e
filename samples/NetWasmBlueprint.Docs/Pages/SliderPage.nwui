@@ -1,0 +1,141 @@
+@namespace NetWasmBlueprint.Docs.Pages
+@using System
+@using NetWasmBlueprint
+@using NetWasmBlueprint.Docs.Components.UI
+@using NetWasmBlueprint.Docs.Shared
+<DocPage RegistryName="slider"
+         Title="Slider"
+         Description="An accessible range slider wrapping a native range input with a styled visual track, logical inline-start filled bar, size variants, and optional value readout.">
+    <Example Title="Default"
+             Description="Uncontrolled sliders with default range (0..100), custom step increments, and live value readout."
+             Source="@BasicSource"
+             data-testid="slider-basic-example">
+        <div class="flex w-full max-w-md flex-col gap-5">
+            <div class="flex flex-col gap-1.5">
+                <span class="text-sm font-medium">Volume</span>
+                <Slider DefaultValue="@(60.0)" ShowValue="@(true)" AriaLabel="Volume" data-testid="slider-basic" />
+            </div>
+            <div class="flex flex-col gap-1.5">
+                <span class="text-sm font-medium">Temperature offset (-10 to 10, step 0.5)</span>
+                <Slider DefaultValue="@(2.5)" Min="@(-10.0)" Max="@(10.0)" Step="@(0.5)" ShowValue="@(true)" AriaLabel="Temperature offset" data-testid="slider-step" />
+            </div>
+        </div>
+    </Example>
+
+    <Example Title="Sizes"
+             Description="Supports sm, default, and lg track and thumb sizes."
+             Source="@SizesSource"
+             data-testid="slider-sizes-example">
+        <div class="flex w-full max-w-md flex-col gap-4">
+            <div class="flex flex-col gap-1">
+                <span class="text-xs text-muted-foreground">sm</span>
+                <Slider Size="sm" DefaultValue="@(40.0)" AriaLabel="Small slider" data-testid="slider-size-sm" />
+            </div>
+            <div class="flex flex-col gap-1">
+                <span class="text-xs text-muted-foreground">default</span>
+                <Slider Size="default" DefaultValue="@(55.0)" AriaLabel="Default slider" data-testid="slider-size-default" />
+            </div>
+            <div class="flex flex-col gap-1">
+                <span class="text-xs text-muted-foreground">lg</span>
+                <Slider Size="lg" DefaultValue="@(70.0)" AriaLabel="Large slider" data-testid="slider-size-lg" />
+            </div>
+        </div>
+    </Example>
+
+    <Example Title="Disabled"
+             Description="Disabled sliders reduce opacity and prevent pointer and keyboard edits."
+             Source="@DisabledSource"
+             data-testid="slider-disabled-example">
+        <div class="w-full max-w-md">
+            <Slider DefaultValue="@(35.0)" Disabled="@(true)" ShowValue="@(true)" AriaLabel="Disabled slider" data-testid="slider-disabled" />
+        </div>
+    </Example>
+
+    <Example Title="Interactive state"
+             Description="Adjust the bound signal via dragging, keyboard keys, or preset buttons, and toggle value readout, disabled state, and size."
+             data-testid="slider-interactive-example">
+        <div class="flex w-full max-w-md flex-col items-center gap-6">
+            <Slider Value="@interactiveValue"
+                    Min="@(0.0)"
+                    Max="@(100.0)"
+                    Step="@(5.0)"
+                    ShowValue="@interactiveShowValue"
+                    Disabled="@interactiveDisabled"
+                    Size="@(new Prop<string>(() => interactiveSize.Value ?? "default"))"
+                    OnValueChange="@(v => changeCount.Value++)"
+                    AriaLabel="Interactive slider"
+                    data-testid="slider-interactive" />
+            <div class="flex flex-wrap items-center justify-center gap-4 text-sm text-muted-foreground">
+                <span>Value: <strong class="font-mono text-foreground" data-testid="slider-value-readout">@(Slider.FormatNumber(interactiveValue.Value))</strong></span>
+                <span>Changes: <strong class="font-mono text-foreground" data-testid="slider-change-count">@(changeCount.Value)</strong></span>
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-2">
+                <Button Variant="outline" Size="sm" data-testid="slider-dec" @onclick="() => interactiveValue.Value = Math.Max(0.0, interactiveValue.Value - 10.0)">-10</Button>
+                <Button Variant="outline" Size="sm" data-testid="slider-inc" @onclick="() => interactiveValue.Value = Math.Min(100.0, interactiveValue.Value + 10.0)">+10</Button>
+                <Button Variant="outline" Size="sm" data-testid="slider-reset" @onclick="() => interactiveValue.Value = 50.0">50</Button>
+                <Button Variant="secondary" Size="sm" data-testid="slider-toggle-value" @onclick="() => interactiveShowValue.Value = !interactiveShowValue.Value">
+                    @(interactiveShowValue.Value ? "Hide value" : "Show value")
+                </Button>
+                <Button Variant="secondary" Size="sm" data-testid="slider-toggle-disabled" @onclick="() => interactiveDisabled.Value = !interactiveDisabled.Value">
+                    @(interactiveDisabled.Value ? "Enable" : "Disable")
+                </Button>
+                <Select Value="@interactiveSize">
+                    <SelectTrigger Size="sm" aria-label="Slider size" data-testid="slider-size-select" class="w-32">
+                        <SelectValue Placeholder="Size" />
+                    </SelectTrigger>
+                    <SelectContent aria-label="Slider size">
+                        <SelectItem Value="sm" TextValue="Small">Small</SelectItem>
+                        <SelectItem Value="default" TextValue="Default">Default</SelectItem>
+                        <SelectItem Value="lg" TextValue="Large">Large</SelectItem>
+                    </SelectContent>
+                </Select>
+            </div>
+        </div>
+    </Example>
+
+    <Separator />
+
+    <section class="flex flex-col gap-6">
+        <h2 class="text-xl font-semibold tracking-tight">API reference</h2>
+        <ApiTable Title="Slider" Rows="@SliderRows" />
+    </section>
+</DocPage>
+
+@code {
+    private readonly Signal<double> interactiveValue = new(50.0);
+    private readonly Signal<int> changeCount = new(0);
+    private readonly Signal<bool> interactiveShowValue = new(true);
+    private readonly Signal<bool> interactiveDisabled = new(false);
+    private readonly Signal<string?> interactiveSize = new("default");
+
+    private const string BasicSource = """
+        <Slider DefaultValue="@(60.0)" ShowValue="@(true)" AriaLabel="Volume" />
+        <Slider DefaultValue="@(2.5)" Min="@(-10.0)" Max="@(10.0)" Step="@(0.5)" ShowValue="@(true)" AriaLabel="Temperature offset" />
+        """;
+
+    private const string SizesSource = """
+        <Slider Size="sm" DefaultValue="@(40.0)" AriaLabel="Small slider" />
+        <Slider Size="default" DefaultValue="@(55.0)" AriaLabel="Default slider" />
+        <Slider Size="lg" DefaultValue="@(70.0)" AriaLabel="Large slider" />
+        """;
+
+    private const string DisabledSource = """
+        <Slider DefaultValue="@(35.0)" Disabled="@(true)" ShowValue="@(true)" AriaLabel="Disabled slider" />
+        """;
+
+    private static readonly ApiTable.ApiRow[] SliderRows =
+    [
+        new("Value", "Signal<double>?", "null", "Controlled numeric value signal. Omit to use uncontrolled state initialized from DefaultValue."),
+        new("DefaultValue", "double", "0", "Initial value used in uncontrolled mode."),
+        new("OnValueChange", "Action<double>?", "null", "Callback invoked when user input or commit changes the slider value."),
+        new("Min", "Prop<double>", "0", "Minimum allowed value (inclusive)."),
+        new("Max", "Prop<double>", "100", "Maximum allowed value (inclusive)."),
+        new("Step", "Prop<double>", "1", "Step increment between values."),
+        new("Disabled", "Prop<bool>", "false", "Disables interaction and reduces opacity."),
+        new("ShowValue", "Prop<bool>", "false", "Displays a tabular numeric value readout beside the track."),
+        new("Size", "Prop<string>", "\"default\"", "Track and thumb size variant: sm, default, or lg."),
+        new("AriaLabel", "Prop<string?>", "null", "Accessible label applied to the underlying <input type=\"range\">."),
+        new("Name", "Prop<string?>", "null", "Optional form field name applied to the underlying <input type=\"range\">."),
+        new("Attributes", "Content[]", "[]", "Additional HTML attributes and classes splatted onto the root [data-slot=slider] container."),
+    ];
+}

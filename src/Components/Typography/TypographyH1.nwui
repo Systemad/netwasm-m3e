@@ -1,0 +1,11 @@
+@namespace NetWasmBlueprint
+@* A semantic level-1 heading (<h1>) styled for page titles and hero typography. *@
+<h1 data-slot="typography-h1" class="@(Classes)" @attributes="Attributes">@render(ChildContent)</h1>
+
+@code {
+    /// <summary>The base Tailwind classes for a level-1 typography heading.</summary>
+    public const string Classes = "scroll-m-20 text-4xl font-extrabold tracking-tight lg:text-5xl";
+
+    /// <summary>The heading text or inline markup.</summary>
+    public Slot? ChildContent { get; set; }
+}

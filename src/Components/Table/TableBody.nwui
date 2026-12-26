@@ -1,0 +1,11 @@
+@namespace NetWasmBlueprint
+@* The body section of a Table containing data rows. *@
+<tbody data-slot="table-body" class="@(Classes)" @attributes="Attributes">@render(ChildContent)</tbody>
+
+@code {
+    /// <summary>The base Tailwind classes for the table body section.</summary>
+    public const string Classes = "[&_tr:last-child]:border-0";
+
+    /// <summary>The data rows, typically <see cref="TableRow"/> containing <see cref="TableCell"/> elements.</summary>
+    public Slot? ChildContent { get; set; }
+}

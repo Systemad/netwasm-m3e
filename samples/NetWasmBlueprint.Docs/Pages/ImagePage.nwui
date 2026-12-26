@@ -1,0 +1,270 @@
+@namespace NetWasmBlueprint.Docs.Pages
+@using NetWasmBlueprint
+@using NetWasmBlueprint.Docs.Components.UI
+@using NetWasmBlueprint.Docs.Shared
+<DocPage RegistryName="image"
+         Title="Image"
+         Description="A resilient image component with object-fit, aspect ratio, radius variants, loading placeholder, secondary fallback URL, and accessible fallback content.">
+    <Example Title="Default and fallback states"
+             Description="Gracefully handles loaded images, broken URLs with default or custom fallbacks, secondary FallbackSource URLs, and empty sources."
+             Source="@BasicSource"
+             data-testid="image-basic-example">
+        <div class="grid w-full gap-4 sm:grid-cols-2 lg:grid-cols-5">
+            <div class="flex flex-col gap-2">
+                <Image Source="@LandscapeSvg"
+                       Alt="Mountain sunrise landscape"
+                       AspectRatio="4/3"
+                       Radius="lg"
+                       data-testid="image-loaded" />
+                <span class="text-xs text-muted-foreground">Loaded</span>
+            </div>
+            <div class="flex flex-col gap-2">
+                <Image Source="@BrokenUrl"
+                       Alt="Missing product photo"
+                       AspectRatio="4/3"
+                       Radius="lg"
+                       data-testid="image-broken-default" />
+                <span class="text-xs text-muted-foreground">Default fallback</span>
+            </div>
+            <div class="flex flex-col gap-2">
+                <Image Source="@BrokenUrl"
+                       Alt="Unavailable preview"
+                       AspectRatio="4/3"
+                       Radius="lg"
+                       data-testid="image-custom-fallback">
+                    <template slot="Fallback">
+                        <span class="text-xs font-medium">No preview</span>
+                    </template>
+                </Image>
+                <span class="text-xs text-muted-foreground">Custom Fallback</span>
+            </div>
+            <div class="flex flex-col gap-2">
+                <Image Source="@BrokenUrl"
+                       FallbackSource="@FallbackArtworkSvg"
+                       Alt="Backup artwork"
+                       AspectRatio="4/3"
+                       Radius="lg"
+                       data-testid="image-fallback-source" />
+                <span class="text-xs text-muted-foreground">FallbackSource</span>
+            </div>
+            <div class="flex flex-col gap-2">
+                <Image Alt="Empty image slot"
+                       AspectRatio="4/3"
+                       Radius="lg"
+                       data-testid="image-empty" />
+                <span class="text-xs text-muted-foreground">Empty source</span>
+            </div>
+        </div>
+    </Example>
+
+    <Example Title="Aspect ratios"
+             Description="Built-in aspect ratio frames (auto, square, video, 4/3, 3/2, 21/9) keep layouts stable before and after images load."
+             Source="@AspectSource"
+             data-testid="image-aspect-example">
+        <div class="grid w-full items-end gap-4 sm:grid-cols-2 lg:grid-cols-5">
+            <div class="flex flex-col gap-2">
+                <Image Source="@LandscapeSvg" Alt="Square aspect" AspectRatio="square" Radius="md" data-testid="image-aspect-square" />
+                <span class="text-xs text-muted-foreground">square</span>
+            </div>
+            <div class="flex flex-col gap-2">
+                <Image Source="@LandscapeSvg" Alt="Video aspect" AspectRatio="video" Radius="md" data-testid="image-aspect-video" />
+                <span class="text-xs text-muted-foreground">video (16/9)</span>
+            </div>
+            <div class="flex flex-col gap-2">
+                <Image Source="@LandscapeSvg" Alt="4/3 aspect" AspectRatio="4/3" Radius="md" data-testid="image-aspect-4-3" />
+                <span class="text-xs text-muted-foreground">4/3</span>
+            </div>
+            <div class="flex flex-col gap-2">
+                <Image Source="@LandscapeSvg" Alt="3/2 aspect" AspectRatio="3/2" Radius="md" data-testid="image-aspect-3-2" />
+                <span class="text-xs text-muted-foreground">3/2</span>
+            </div>
+            <div class="flex flex-col gap-2">
+                <Image Source="@LandscapeSvg" Alt="21/9 aspect" AspectRatio="21/9" Radius="md" data-testid="image-aspect-21-9" />
+                <span class="text-xs text-muted-foreground">21/9</span>
+            </div>
+        </div>
+    </Example>
+
+    <Example Title="Object fit and border radius"
+             Description="Control how images fit inside fixed frames (cover, contain, fill, none, scale-down) and round corners from none to full."
+             Source="@FitRadiusSource"
+             data-testid="image-fit-radius-example">
+        <div class="flex flex-wrap items-center justify-center gap-6">
+            <div class="flex flex-col items-center gap-2">
+                <Image Source="@SunsetSvg" Alt="Cover fit" Fit="cover" Radius="sm" class="size-24 border border-border" data-testid="image-fit-cover" />
+                <span class="text-xs text-muted-foreground">cover / sm</span>
+            </div>
+            <div class="flex flex-col items-center gap-2">
+                <Image Source="@SunsetSvg" Alt="Contain fit" Fit="contain" Radius="md" class="size-24 border border-border bg-muted/40" data-testid="image-fit-contain" />
+                <span class="text-xs text-muted-foreground">contain / md</span>
+            </div>
+            <div class="flex flex-col items-center gap-2">
+                <Image Source="@SunsetSvg" Alt="Fill fit" Fit="fill" Radius="lg" class="size-24 border border-border" data-testid="image-fit-fill" />
+                <span class="text-xs text-muted-foreground">fill / lg</span>
+            </div>
+            <div class="flex flex-col items-center gap-2">
+                <Image Source="@SunsetSvg" Alt="Scale-down fit" Fit="scale-down" Radius="xl" class="size-24 border border-border bg-muted/40" data-testid="image-fit-scale-down" />
+                <span class="text-xs text-muted-foreground">scale-down / xl</span>
+            </div>
+            <div class="flex flex-col items-center gap-2">
+                <Image Source="@SunsetSvg" Alt="Circular portrait" Fit="cover" Radius="full" class="size-24 border border-border" data-testid="image-radius-full" />
+                <span class="text-xs text-muted-foreground">cover / full</span>
+            </div>
+        </div>
+    </Example>
+
+    <Example Title="Interactive state"
+             Description="Switch sources, aspect ratios, fit modes, and radius values reactively while observing load and error callbacks."
+             data-testid="image-interactive-example">
+        <div class="flex w-full max-w-md flex-col items-center gap-6">
+            <div class="w-full max-w-xs">
+                <Image Source="@interactiveSource"
+                       Alt="Interactive showcase image"
+                       FallbackSource="@interactiveFallbackSource"
+                       Fit="@(new Prop<string>(() => interactiveFit.Value ?? "cover"))"
+                       AspectRatio="@(new Prop<string>(() => interactiveAspect.Value ?? "video"))"
+                       Radius="@(new Prop<string>(() => interactiveRadius.Value ?? "lg"))"
+                       Lazy="@(false)"
+                       OnLoad="@(() => loadCount.Value++)"
+                       OnError="@(() => errorCount.Value++)"
+                       class="w-full border border-border"
+                       data-testid="image-interactive">
+                    <template slot="Placeholder">
+                        <span class="text-xs font-medium">Loading...</span>
+                    </template>
+                </Image>
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-2 text-xs text-muted-foreground">
+                <Badge Variant="secondary" data-testid="image-load-count">@("Loads: " + loadCount.Value)</Badge>
+                <Badge Variant="outline" data-testid="image-error-count">@("Errors: " + errorCount.Value)</Badge>
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-2">
+                <Button Variant="outline" Size="sm" data-testid="image-src-landscape" @onclick="() => interactiveSource.Value = LandscapeSvg">Landscape</Button>
+                <Button Variant="outline" Size="sm" data-testid="image-src-sunset" @onclick="() => interactiveSource.Value = SunsetSvg">Sunset</Button>
+                <Button Variant="outline" Size="sm" data-testid="image-src-broken" @onclick="() => interactiveSource.Value = BrokenUrl">Broken URL</Button>
+                <Button Variant="outline" Size="sm" data-testid="image-src-empty" @onclick="() => interactiveSource.Value = null">Clear</Button>
+                <Button Variant="secondary" Size="sm" data-testid="image-toggle-fallback-src" @onclick="() => ToggleFallbackSource()">
+                    @(interactiveFallbackSource.Value is null ? "Enable FallbackSource" : "Disable FallbackSource")
+                </Button>
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-2">
+                <Select Value="@interactiveFit">
+                    <SelectTrigger Size="sm" aria-label="Image fit" data-testid="image-fit-select" class="w-32">
+                        <SelectValue Placeholder="Fit" />
+                    </SelectTrigger>
+                    <SelectContent aria-label="Image fit">
+                        <SelectItem Value="cover" TextValue="Cover">Cover</SelectItem>
+                        <SelectItem Value="contain" TextValue="Contain">Contain</SelectItem>
+                        <SelectItem Value="fill" TextValue="Fill">Fill</SelectItem>
+                        <SelectItem Value="none" TextValue="None">None</SelectItem>
+                        <SelectItem Value="scale-down" TextValue="Scale down">Scale down</SelectItem>
+                    </SelectContent>
+                </Select>
+                <Select Value="@interactiveAspect">
+                    <SelectTrigger Size="sm" aria-label="Image aspect ratio" data-testid="image-aspect-select" class="w-28">
+                        <SelectValue Placeholder="Aspect" />
+                    </SelectTrigger>
+                    <SelectContent aria-label="Image aspect ratio">
+                        <SelectItem Value="auto" TextValue="Auto">Auto</SelectItem>
+                        <SelectItem Value="square" TextValue="Square">Square</SelectItem>
+                        <SelectItem Value="video" TextValue="Video">Video</SelectItem>
+                        <SelectItem Value="4/3" TextValue="4/3">4/3</SelectItem>
+                        <SelectItem Value="3/2" TextValue="3/2">3/2</SelectItem>
+                        <SelectItem Value="21/9" TextValue="21/9">21/9</SelectItem>
+                    </SelectContent>
+                </Select>
+                <Select Value="@interactiveRadius">
+                    <SelectTrigger Size="sm" aria-label="Image radius" data-testid="image-radius-select" class="w-28">
+                        <SelectValue Placeholder="Radius" />
+                    </SelectTrigger>
+                    <SelectContent aria-label="Image radius">
+                        <SelectItem Value="none" TextValue="None">None</SelectItem>
+                        <SelectItem Value="sm" TextValue="Small">Small</SelectItem>
+                        <SelectItem Value="md" TextValue="Medium">Medium</SelectItem>
+                        <SelectItem Value="lg" TextValue="Large">Large</SelectItem>
+                        <SelectItem Value="xl" TextValue="Extra large">Extra large</SelectItem>
+                        <SelectItem Value="full" TextValue="Full">Full</SelectItem>
+                    </SelectContent>
+                </Select>
+            </div>
+        </div>
+    </Example>
+
+    <Separator />
+
+    <section class="flex flex-col gap-6">
+        <h2 class="text-xl font-semibold tracking-tight">API reference</h2>
+        <ApiTable Title="Image" Rows="@ImageRows" />
+    </section>
+</DocPage>
+
+@code {
+    private const string BrokenUrl = "/does-not-exist/image-preview.png";
+
+    // Self-contained inline SVG artwork so docs and browser tests run 100% offline.
+    private const string LandscapeSvg =
+        "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 200'%3E%3Cdefs%3E%3ClinearGradient id='sky' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%230ea5e9'/%3E%3Cstop offset='100%25' stop-color='%236366f1'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='320' height='200' fill='url(%23sky)'/%3E%3Ccircle cx='248' cy='52' r='22' fill='%23fef08a'/%3E%3Cpath d='M0 164 88 86 154 140 218 74 320 164 320 200 0 200Z' fill='%231e293b' fill-opacity='0.82'/%3E%3Cpath d='M0 200 72 132 146 184 236 122 320 200Z' fill='%230f172a' fill-opacity='0.92'/%3E%3C/svg%3E";
+
+    private const string SunsetSvg =
+        "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 160'%3E%3Cdefs%3E%3ClinearGradient id='sun' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23f59e0b'/%3E%3Cstop offset='100%25' stop-color='%23ef4444'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='240' height='160' fill='url(%23sun)'/%3E%3Ccircle cx='120' cy='86' r='34' fill='%23fffbeb' fill-opacity='0.92'/%3E%3Crect y='112' width='240' height='48' fill='%231e1b4b' fill-opacity='0.78'/%3E%3C/svg%3E";
+
+    private const string FallbackArtworkSvg =
+        "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 180'%3E%3Cdefs%3E%3ClinearGradient id='fb' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2310b981'/%3E%3Cstop offset='100%25' stop-color='%2314b8a6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='240' height='180' fill='url(%23fb)'/%3E%3Crect x='54' y='44' width='132' height='92' rx='12' fill='%23ffffff' fill-opacity='0.22'/%3E%3Ccircle cx='96' cy='76' r='12' fill='%23ffffff' fill-opacity='0.9'/%3E%3Cpath d='M68 124 106 88 134 112 154 94 176 124Z' fill='%23ffffff' fill-opacity='0.9'/%3E%3C/svg%3E";
+
+    private readonly Signal<string?> interactiveSource = new(LandscapeSvg);
+    private readonly Signal<string?> interactiveFallbackSource = new(null);
+    private readonly Signal<string?> interactiveFit = new("cover");
+    private readonly Signal<string?> interactiveAspect = new("video");
+    private readonly Signal<string?> interactiveRadius = new("lg");
+    private readonly Signal<int> loadCount = new(0);
+    private readonly Signal<int> errorCount = new(0);
+
+    private void ToggleFallbackSource()
+    {
+        interactiveFallbackSource.Value = interactiveFallbackSource.Value is null
+            ? FallbackArtworkSvg
+            : null;
+    }
+
+    private const string BasicSource = """
+        <Image Source="/img/mountain.jpg" Alt="Mountain sunrise" AspectRatio="4/3" Radius="lg" />
+
+        <Image Source="/img/broken.jpg" Alt="Unavailable preview" AspectRatio="4/3" Radius="lg">
+            <template slot="Fallback">
+                <span class="text-xs font-medium">No preview</span>
+            </template>
+        </Image>
+
+        <Image Source="/img/broken.jpg" FallbackSource="/img/backup.jpg" Alt="Backup artwork" AspectRatio="4/3" Radius="lg" />
+        """;
+
+    private const string AspectSource = """
+        <Image Source="/img/photo.jpg" Alt="Square" AspectRatio="square" Radius="md" />
+        <Image Source="/img/photo.jpg" Alt="Video" AspectRatio="video" Radius="md" />
+        <Image Source="/img/photo.jpg" Alt="4/3" AspectRatio="4/3" Radius="md" />
+        <Image Source="/img/photo.jpg" Alt="3/2" AspectRatio="3/2" Radius="md" />
+        <Image Source="/img/photo.jpg" Alt="21/9" AspectRatio="21/9" Radius="md" />
+        """;
+
+    private const string FitRadiusSource = """
+        <Image Source="/img/photo.jpg" Alt="Cover" Fit="cover" Radius="sm" class="size-24" />
+        <Image Source="/img/photo.jpg" Alt="Contain" Fit="contain" Radius="md" class="size-24" />
+        <Image Source="/img/photo.jpg" Alt="Circular" Fit="cover" Radius="full" class="size-24" />
+        """;
+
+    private static readonly ApiTable.ApiRow[] ImageRows =
+    [
+        new("Source", "Prop<string?>", "null", "Primary image URL. Changing Source resets loading and error state automatically."),
+        new("Alt", "Prop<string?>", "null", "Accessible alternative text. Pass an empty string for decorative images."),
+        new("FallbackSource", "Prop<string?>", "null", "Secondary image URL attempted when Source fails and Fallback slot is not provided."),
+        new("Fit", "Prop<string>", "\"cover\"", "Object-fit behavior: cover, contain, fill, none, or scale-down."),
+        new("AspectRatio", "Prop<string>", "\"auto\"", "Container aspect ratio: auto, square, video, 4/3, 3/2, or 21/9."),
+        new("Radius", "Prop<string>", "\"none\"", "Border radius variant: none, sm, md, lg, xl, or full."),
+        new("Lazy", "Prop<bool>", "true", "Sets loading=\"lazy\" on the img element. Disable for above-the-fold hero images."),
+        new("Placeholder", "Slot?", "null", "Optional named slot overlaid while the primary image is loading."),
+        new("Fallback", "Slot?", "null", "Optional named slot displayed on error or empty source (takes precedence over FallbackSource)."),
+        new("OnLoad", "Action?", "null", "Callback invoked when the image finishes loading."),
+        new("OnError", "Action?", "null", "Callback invoked when the primary image fails to load."),
+        new("Attributes", "Content[]", "[]", "Additional HTML attributes and classes splatted onto the root container div."),
+    ];
+}

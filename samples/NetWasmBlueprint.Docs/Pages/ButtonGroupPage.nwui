@@ -1,0 +1,160 @@
+@namespace NetWasmBlueprint.Docs.Pages
+@using NetWasmBlueprint
+@using NetWasmBlueprint.Docs.Components.UI
+@using NetWasmBlueprint.Docs.Shared
+<DocPage RegistryName="buttongroup"
+         Title="ButtonGroup"
+         Description="Connects related buttons, separators, and text addons with shared logical borders and joined corners that mirror automatically in LTR and RTL layouts.">
+    <Example Title="Horizontal group"
+             Description="Group related controls along the inline axis with role=&quot;group&quot; and an accessible aria-label."
+             Source="@HorizontalSource"
+             data-testid="button-group-horizontal-example">
+        <div class="flex flex-col items-center gap-3">
+            <ButtonGroup aria-label="View mode" data-testid="horizontal-button-group">
+                <Button Variant="@(new Prop<string>(() => viewMode.Value == "List" ? "default" : "outline"))"
+                        Size="sm"
+                        data-testid="button-group-view-list"
+                        @onclick='() => viewMode.Value = "List"'>List</Button>
+                <Button Variant="@(new Prop<string>(() => viewMode.Value == "Board" ? "default" : "outline"))"
+                        Size="sm"
+                        data-testid="button-group-view-board"
+                        @onclick='() => viewMode.Value = "Board"'>Board</Button>
+                <Button Variant="@(new Prop<string>(() => viewMode.Value == "Timeline" ? "default" : "outline"))"
+                        Size="sm"
+                        data-testid="button-group-view-timeline"
+                        @onclick='() => viewMode.Value = "Timeline"'>Timeline</Button>
+            </ButtonGroup>
+            <span class="text-xs text-muted-foreground" data-testid="button-group-active-view">Active view: @(viewMode.Value)</span>
+        </div>
+    </Example>
+
+    <Example Title="Vertical group"
+             Description="Set Orientation=&quot;vertical&quot; to stack attached controls cleanly along the block axis."
+             Source="@VerticalSource"
+             data-testid="button-group-vertical-example">
+        <div class="flex items-center gap-6">
+            <ButtonGroup Orientation="vertical" aria-label="Zoom controls" data-testid="vertical-button-group">
+                <Button Variant="outline" Size="sm" data-testid="button-group-zoom-in" @onclick="ZoomIn">Zoom in</Button>
+                <Button Variant="outline" Size="sm" data-testid="button-group-zoom-reset" @onclick="ZoomReset">Reset</Button>
+                <Button Variant="outline" Size="sm" data-testid="button-group-zoom-out" @onclick="ZoomOut">Zoom out</Button>
+            </ButtonGroup>
+            <span class="text-sm font-medium tabular-nums text-muted-foreground" data-testid="button-group-zoom-value">@(zoomLevel.Value)%</span>
+        </div>
+    </Example>
+
+    <Example Title="Text addons, separators, and reactive orientation"
+             Description="Compose ButtonGroupText and ButtonGroupSeparator with buttons, or switch Orientation reactively."
+             Source="@AddonsSource"
+             data-testid="button-group-addons-example">
+        <div class="flex flex-col items-center gap-4">
+            <ButtonGroup aria-label="Document actions" data-testid="addons-button-group">
+                <ButtonGroupText data-testid="addons-group-text">Actions</ButtonGroupText>
+                <Button Variant="outline" Size="sm" data-testid="addons-action-edit" @onclick='() => lastAction.Value = "Edit"'>Edit</Button>
+                <ButtonGroupSeparator data-testid="addons-group-separator" />
+                <Button Variant="outline" Size="sm" data-testid="addons-action-share" @onclick='() => lastAction.Value = "Share"'>Share</Button>
+                <Button Variant="outline" Size="sm" data-testid="addons-action-archive" @onclick='() => lastAction.Value = "Archive"'>Archive</Button>
+            </ButtonGroup>
+
+            <div class="flex flex-wrap items-center justify-center gap-3">
+                <Button Variant="secondary" Size="sm" data-testid="button-group-orientation-toggle" @onclick="ToggleOrientation">
+                    Orientation: @(toggleOrientation.Value)
+                </Button>
+                <ButtonGroup Orientation="@toggleOrientation" aria-label="Adaptive actions" data-testid="button-group-toggle-demo">
+                    <Button Variant="outline" Size="sm">Start</Button>
+                    <ButtonGroupSeparator Orientation="@(new Prop<string>(() => toggleOrientation.Value == "vertical" ? "horizontal" : "vertical"))"
+                                          data-testid="button-group-toggle-separator" />
+                    <Button Variant="outline" Size="sm">End</Button>
+                </ButtonGroup>
+            </div>
+
+            <span class="text-xs text-muted-foreground" data-testid="button-group-last-action">Last action: @(lastAction.Value)</span>
+        </div>
+    </Example>
+
+    <Separator />
+
+    <section class="flex flex-col gap-6">
+        <h2 class="text-xl font-semibold tracking-tight">API reference</h2>
+        <ApiTable Title="ButtonGroup" Rows="@GroupRows" />
+        <ApiTable Title="ButtonGroupSeparator" Rows="@SeparatorRows" />
+        <ApiTable Title="ButtonGroupText" Rows="@TextRows" />
+    </section>
+</DocPage>
+
+@code {
+    private readonly Signal<string> viewMode = new("List");
+    private readonly Signal<int> zoomLevel = new(100);
+    private readonly Signal<string> lastAction = new("None");
+    private readonly Signal<string> toggleOrientation = new("horizontal");
+
+    private void ZoomIn()
+    {
+        if (zoomLevel.Value < 200)
+        {
+            zoomLevel.Value += 25;
+        }
+    }
+
+    private void ZoomReset()
+    {
+        zoomLevel.Value = 100;
+    }
+
+    private void ZoomOut()
+    {
+        if (zoomLevel.Value > 50)
+        {
+            zoomLevel.Value -= 25;
+        }
+    }
+
+    private void ToggleOrientation()
+    {
+        toggleOrientation.Value = toggleOrientation.Value == "vertical" ? "horizontal" : "vertical";
+    }
+
+    private const string HorizontalSource = """
+        <ButtonGroup aria-label="View mode">
+            <Button Variant="outline">List</Button>
+            <Button Variant="outline">Board</Button>
+            <Button Variant="outline">Timeline</Button>
+        </ButtonGroup>
+        """;
+
+    private const string VerticalSource = """
+        <ButtonGroup Orientation="vertical" aria-label="Zoom controls">
+            <Button Variant="outline">Zoom in</Button>
+            <Button Variant="outline">Reset</Button>
+            <Button Variant="outline">Zoom out</Button>
+        </ButtonGroup>
+        """;
+
+    private const string AddonsSource = """
+        <ButtonGroup aria-label="Document actions">
+            <ButtonGroupText>Actions</ButtonGroupText>
+            <Button Variant="outline">Edit</Button>
+            <ButtonGroupSeparator />
+            <Button Variant="outline">Share</Button>
+            <Button Variant="outline">Archive</Button>
+        </ButtonGroup>
+        """;
+
+    private static readonly ApiTable.ApiRow[] GroupRows =
+    [
+        new("Orientation", "Prop<string>", "\"horizontal\"", "Layout direction for connected children: horizontal or vertical."),
+        new("ChildContent", "Slot?", "null", "Buttons, ButtonGroupSeparator, ButtonGroupText, or nested ButtonGroup elements."),
+        new("Attributes", "Content[]", "[]", "Additional HTML attributes and classes (such as aria-label) splatted onto the role=\"group\" div."),
+    ];
+
+    private static readonly ApiTable.ApiRow[] SeparatorRows =
+    [
+        new("Orientation", "Prop<string>", "\"vertical\"", "Divider axis: vertical (for horizontal groups) or horizontal (for vertical groups)."),
+        new("Attributes", "Content[]", "[]", "Additional HTML attributes and classes splatted onto the role=\"separator\" div."),
+    ];
+
+    private static readonly ApiTable.ApiRow[] TextRows =
+    [
+        new("ChildContent", "Slot?", "null", "Non-interactive label or icon content displayed inside the addon box."),
+        new("Attributes", "Content[]", "[]", "Additional HTML attributes and classes splatted onto the button-group-text div."),
+    ];
+}

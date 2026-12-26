@@ -1,0 +1,11 @@
+@namespace NetWasmBlueprint
+@* A semantic inline code span (<code>) styled with a subtle muted surface and monospace font. *@
+<code data-slot="typography-inline-code" class="@(Classes)" @attributes="Attributes">@render(ChildContent)</code>
+
+@code {
+    /// <summary>The base Tailwind classes for inline code typography.</summary>
+    public const string Classes = "relative rounded bg-muted px-[0.3rem] py-[0.2rem] font-mono text-sm font-semibold";
+
+    /// <summary>The inline code text or markup.</summary>
+    public Slot? ChildContent { get; set; }
+}

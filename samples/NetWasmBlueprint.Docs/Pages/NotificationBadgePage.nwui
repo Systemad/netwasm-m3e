@@ -1,0 +1,159 @@
+@namespace NetWasmBlueprint.Docs.Pages
+@using NetWasmBlueprint
+@using NetWasmBlueprint.Docs.Components.UI
+@using NetWasmBlueprint.Docs.Shared
+<DocPage RegistryName="notificationbadge"
+         Title="NotificationBadge"
+         Description="Overlays a numeric count, custom text label, or activity dot onto the top-end corner of wrapped content with RTL-aware logical positioning.">
+    <Example Title="Counts, overflow, and dot mode"
+             Description="Display unread counts with automatic Max+ overflow capping, optional zero display, text labels, or a compact activity dot."
+             Source="@BasicSource"
+             data-testid="notification-badge-basic-example">
+        <div class="flex flex-wrap items-center gap-8 py-2">
+            <NotificationBadge Count="@(4)" data-testid="badge-count">
+                <Button Variant="outline" Size="icon" aria-label="Inbox">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4"><rect width="20" height="16" x="2" y="4" rx="2"></rect><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path></svg>
+                </Button>
+            </NotificationBadge>
+
+            <NotificationBadge Count="@(128)" Max="@(99)" data-testid="badge-overflow">
+                <Button Variant="outline" Size="icon" aria-label="Alerts">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>
+                </Button>
+            </NotificationBadge>
+
+            <NotificationBadge Dot="@(true)" data-testid="badge-dot">
+                <Avatar>
+                    <AvatarFallback>AL</AvatarFallback>
+                </Avatar>
+            </NotificationBadge>
+
+            <NotificationBadge Label="NEW" Variant="default" data-testid="badge-label">
+                <Button Variant="outline">Releases</Button>
+            </NotificationBadge>
+
+            <NotificationBadge Count="@(0)" ShowZero="@(true)" Variant="secondary" data-testid="badge-zero">
+                <Button Variant="outline" Size="icon" aria-label="Archived">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4"><rect width="20" height="5" x="2" y="3" rx="1"></rect><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"></path><path d="M10 12h4"></path></svg>
+                </Button>
+            </NotificationBadge>
+        </div>
+    </Example>
+
+    <Example Title="Variants"
+             Description="Supports destructive (default), default (primary), and secondary color treatments."
+             Source="@VariantsSource"
+             data-testid="notification-badge-variants-example">
+        <div class="flex flex-wrap items-center gap-8 py-2">
+            <NotificationBadge Count="@(7)" Variant="destructive" data-testid="badge-variant-destructive">
+                <Button Variant="outline">Destructive</Button>
+            </NotificationBadge>
+            <NotificationBadge Count="@(12)" Variant="default" data-testid="badge-variant-default">
+                <Button Variant="outline">Default</Button>
+            </NotificationBadge>
+            <NotificationBadge Count="@(3)" Variant="secondary" data-testid="badge-variant-secondary">
+                <Button Variant="outline">Secondary</Button>
+            </NotificationBadge>
+        </div>
+    </Example>
+
+    <Example Title="Interactive notifications"
+             Description="Adjust unread count, toggle dot mode, ShowZero, and Hidden reactively without remounting the wrapped control."
+             Source="@InteractiveSource"
+             data-testid="notification-badge-interactive-example">
+        <div class="flex flex-col items-center gap-6">
+            <NotificationBadge Count="@(new Prop<int?>(() => unreadCount.Value))"
+                               Max="@(99)"
+                               Dot="@dotMode"
+                               ShowZero="@showZero"
+                               Hidden="@hidden"
+                               data-testid="badge-interactive">
+                <Button Variant="outline" Size="icon" aria-label="Notifications" @onclick="() => unreadCount.Value = 0" data-testid="badge-clear-trigger">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>
+                </Button>
+            </NotificationBadge>
+
+            <div class="flex flex-wrap items-center justify-center gap-2">
+                <Button Variant="outline" Size="sm" data-testid="badge-inc" @onclick="() => unreadCount.Value += 1">+1</Button>
+                <Button Variant="outline" Size="sm" data-testid="badge-add-hundred" @onclick="() => unreadCount.Value += 100">+100</Button>
+                <Button Variant="outline" Size="sm" data-testid="badge-zero-btn" @onclick="() => unreadCount.Value = 0">Set 0</Button>
+                <Button Variant="secondary" Size="sm" data-testid="badge-toggle-dot" @onclick="() => dotMode.Value = !dotMode.Value">
+                    @(dotMode.Value ? "Count mode" : "Dot mode")
+                </Button>
+                <Button Variant="secondary" Size="sm" data-testid="badge-toggle-show-zero" @onclick="() => showZero.Value = !showZero.Value">
+                    @(showZero.Value ? "Hide zero" : "Show zero")
+                </Button>
+                <Button Variant="secondary" Size="sm" data-testid="badge-toggle-hidden" @onclick="() => hidden.Value = !hidden.Value">
+                    @(hidden.Value ? "Unhide" : "Hide")
+                </Button>
+            </div>
+        </div>
+    </Example>
+
+    <Separator />
+
+    <section class="flex flex-col gap-6">
+        <h2 class="text-xl font-semibold tracking-tight">API reference</h2>
+        <ApiTable Title="NotificationBadge" Rows="@BadgeRows" />
+    </section>
+</DocPage>
+
+@code {
+    private readonly Signal<int> unreadCount = new(4);
+    private readonly Signal<bool> dotMode = new(false);
+    private readonly Signal<bool> showZero = new(false);
+    private readonly Signal<bool> hidden = new(false);
+
+    private const string BasicSource = """
+        <NotificationBadge Count="@(4)">
+            <Button Variant="outline" Size="icon" aria-label="Inbox">...</Button>
+        </NotificationBadge>
+
+        <NotificationBadge Count="@(128)" Max="@(99)">
+            <Button Variant="outline" Size="icon" aria-label="Alerts">...</Button>
+        </NotificationBadge>
+
+        <NotificationBadge Dot="@(true)">
+            <Avatar><AvatarFallback>AL</AvatarFallback></Avatar>
+        </NotificationBadge>
+
+        <NotificationBadge Label="NEW" Variant="default">
+            <Button Variant="outline">Releases</Button>
+        </NotificationBadge>
+        """;
+
+    private const string VariantsSource = """
+        <NotificationBadge Count="@(7)" Variant="destructive">
+            <Button Variant="outline">Destructive</Button>
+        </NotificationBadge>
+        <NotificationBadge Count="@(12)" Variant="default">
+            <Button Variant="outline">Default</Button>
+        </NotificationBadge>
+        <NotificationBadge Count="@(3)" Variant="secondary">
+            <Button Variant="outline">Secondary</Button>
+        </NotificationBadge>
+        """;
+
+    private const string InteractiveSource = """
+        <NotificationBadge Count="@(new Prop<int?>(() => unreadCount.Value))"
+                           Max="@(99)"
+                           Dot="@dotMode"
+                           ShowZero="@showZero"
+                           Hidden="@hidden">
+            <Button Variant="outline" Size="icon" aria-label="Notifications">...</Button>
+        </NotificationBadge>
+        """;
+
+    private static readonly ApiTable.ApiRow[] BadgeRows =
+    [
+        new("Count", "Prop<int?>", "null", "Numeric notification count. Hidden when null or 0 unless ShowZero or Dot is true."),
+        new("Max", "Prop<int>", "99", "Maximum displayed count before truncating to \"{Max}+\" (while keeping the full count in aria-label)."),
+        new("Dot", "Prop<bool>", "false", "Renders a compact circular activity dot instead of numeric text."),
+        new("ShowZero", "Prop<bool>", "false", "Shows the indicator when Count is 0."),
+        new("Hidden", "Prop<bool>", "false", "Suppresses the indicator regardless of Count, Label, or Dot."),
+        new("Variant", "Prop<string>", "\"destructive\"", "Indicator color variant: destructive, default, or secondary."),
+        new("Label", "Prop<string?>", "null", "Optional short text badge (such as \"NEW\") displayed instead of a numeric count."),
+        new("ChildContent", "Slot?", "null", "Decorated content such as an icon, button, link, or avatar."),
+        new("Attributes", "Content[]", "[]", "Additional HTML attributes and classes splatted onto the root wrapper span."),
+    ];
+}

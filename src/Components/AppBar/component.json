@@ -1,0 +1,24 @@
+{
+  "name": "appbar",
+  "title": "AppBar",
+  "description": "A compact top app bar header with optional back navigation, leading content, title and subtitle, trailing actions, supplementary content, and position and surface variants.",
+  "keywords": [
+    "appbar",
+    "app-bar",
+    "header",
+    "topbar",
+    "navigation",
+    "mobile",
+    "toolbar",
+    "back"
+  ],
+  "files": [
+    "AppBar.nwui"
+  ],
+  "dependencies": {
+    "nuget": [
+      "NwUi"
+    ]
+  },
+  "registryDependencies": []
+}

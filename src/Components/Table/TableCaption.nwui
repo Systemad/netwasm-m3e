@@ -1,0 +1,11 @@
+@namespace NetWasmBlueprint
+@* A caption describing the contents of a Table. *@
+<caption data-slot="table-caption" class="@(Classes)" @attributes="Attributes">@render(ChildContent)</caption>
+
+@code {
+    /// <summary>The base Tailwind classes for the table caption element.</summary>
+    public const string Classes = "mt-4 text-sm text-muted-foreground";
+
+    /// <summary>The caption text or content.</summary>
+    public Slot? ChildContent { get; set; }
+}

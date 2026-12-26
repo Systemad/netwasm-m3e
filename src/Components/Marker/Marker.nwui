@@ -1,0 +1,26 @@
+@namespace NetWasmBlueprint
+@* Inline annotation with an optional symbol. *@
+<span data-slot="marker" data-variant="@(Style)" data-size="@(Scale)"
+     class="@(Classes())" @attributes="Attributes">@render(ChildContent)</span>
+
+@prop string Variant = "default";
+@prop string Size = "default";
+
+@code {
+    /// <summary>Content displayed inside this part.</summary>
+    public Slot? ChildContent { get; set; }
+
+    private string Scale => Size.Value is "sm" or "lg" ? Size.Value : "default";
+    private string Style => Variant.Value is "secondary" or "outline" or "muted" or "destructive" ? Variant.Value : "default";
+
+    private string Classes() => "inline-flex items-center gap-1.5 rounded-md font-medium " +
+        (Scale switch { "sm" => "px-1.5 text-xs", "lg" => "px-3 py-1 text-base", _ => "px-2 py-0.5 text-sm" }) +
+        (Style switch
+        {
+            "secondary" => " bg-secondary text-secondary-foreground",
+            "outline" => " border text-foreground",
+            "muted" => " bg-muted text-foreground",
+            "destructive" => " bg-destructive/10 text-foreground border-s-2 border-destructive",
+            _ => " bg-primary text-primary-foreground",
+        });
+}

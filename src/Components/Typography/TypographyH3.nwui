@@ -1,0 +1,11 @@
+@namespace NetWasmBlueprint
+@* A semantic level-3 heading (<h3>) for subsection titles. *@
+<h3 data-slot="typography-h3" class="@(Classes)" @attributes="Attributes">@render(ChildContent)</h3>
+
+@code {
+    /// <summary>The base Tailwind classes for a level-3 typography heading.</summary>
+    public const string Classes = "scroll-m-20 text-2xl font-semibold tracking-tight";
+
+    /// <summary>The heading text or inline markup.</summary>
+    public Slot? ChildContent { get; set; }
+}

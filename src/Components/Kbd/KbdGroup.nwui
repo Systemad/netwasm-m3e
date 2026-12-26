@@ -1,0 +1,13 @@
+@namespace NetWasmBlueprint
+@* Groups multiple Kbd elements together as a single inline keyboard shortcut sequence. *@
+<kbd data-slot="kbd-group"
+     class="@(Classes)"
+     @attributes="Attributes">@render(ChildContent)</kbd>
+
+@code {
+    /// <summary>The base Tailwind utility classes for a keyboard shortcut group.</summary>
+    public const string Classes = "inline-flex items-center gap-1";
+
+    /// <summary>The grouped <see cref="Kbd"/> items and optional separator glyphs.</summary>
+    public Slot? ChildContent { get; set; }
+}

@@ -1,0 +1,143 @@
+@namespace NetWasmBlueprint.Docs.Pages
+@using NetWasmBlueprint
+@using NetWasmBlueprint.Docs.Components.UI
+@using NetWasmBlueprint.Docs.Shared
+<DocPage RegistryName="aspectratio"
+         Title="AspectRatio"
+         Description="Maintains a consistent width-to-height ratio using literal Tailwind aspect-ratio presets or a numeric ratio override.">
+    <Example Title="Interactive presets"
+             Description="Choose among built-in presets: square, video, 4/3, 3/2, 16/10, 21/9, and portrait."
+             Source="@PresetSource"
+             data-testid="aspect-ratio-presets-example">
+        <div class="flex w-full max-w-md flex-col items-center gap-4">
+            <div class="flex flex-wrap items-center justify-center gap-2">
+                @foreach (var preset in Presets) {
+                    <Button @key="preset"
+                            Variant="@(new Prop<string>(() => selectedPreset.Value == preset ? "default" : "outline"))"
+                            Size="sm"
+                            data-testid="@("aspect-preset-" + preset.Replace("/", "-"))"
+                            @onclick="() => selectedPreset.Value = preset">@(preset)</Button>
+                }
+            </div>
+            <div class="w-full max-w-sm">
+                <AspectRatio Preset="@selectedPreset"
+                             class="overflow-hidden rounded-lg border bg-muted"
+                             data-testid="aspect-ratio-preset-demo">
+                    <div class="flex size-full flex-col items-center justify-center gap-1 p-4 text-center">
+                        <span class="text-sm font-semibold text-foreground" data-testid="aspect-ratio-preset-label">Preset: @(selectedPreset.Value)</span>
+                        <span class="text-xs text-muted-foreground">Scales smoothly with parent width</span>
+                    </div>
+                </AspectRatio>
+            </div>
+        </div>
+    </Example>
+
+    <Example Title="Custom numeric ratio"
+             Description="Set Ratio to a positive numeric width/height value (such as 16.0 / 9.0 or 2.35) to override Preset with an inline CSS aspect-ratio."
+             Source="@CustomSource"
+             data-testid="aspect-ratio-custom-example">
+        <div class="flex w-full max-w-md flex-col items-center gap-4">
+            <div class="flex flex-wrap items-center justify-center gap-2">
+                <Button Variant="@(new Prop<string>(() => customRatioLabel.Value == "16/9" ? "default" : "outline"))"
+                        Size="sm"
+                        data-testid="aspect-ratio-custom-16-9"
+                        @onclick='() => SetCustomRatio(16.0 / 9.0, "16/9")'>16 / 9</Button>
+                <Button Variant="@(new Prop<string>(() => customRatioLabel.Value == "2.35" ? "default" : "outline"))"
+                        Size="sm"
+                        data-testid="aspect-ratio-custom-235"
+                        @onclick='() => SetCustomRatio(2.35, "2.35")'>2.35 : 1</Button>
+                <Button Variant="@(new Prop<string>(() => customRatioLabel.Value == "1:1" ? "default" : "outline"))"
+                        Size="sm"
+                        data-testid="aspect-ratio-custom-1"
+                        @onclick='() => SetCustomRatio(1.0, "1:1")'>1 : 1</Button>
+                <Button Variant="@(new Prop<string>(() => customRatioLabel.Value == "Preset (4/3)" ? "default" : "outline"))"
+                        Size="sm"
+                        data-testid="aspect-ratio-custom-clear"
+                        @onclick='() => SetCustomRatio(null, "Preset (4/3)")'>Use preset (4/3)</Button>
+            </div>
+            <div class="w-full max-w-sm">
+                <AspectRatio Preset="4/3"
+                             Ratio="@customRatio"
+                             class="overflow-hidden rounded-lg border bg-muted/60"
+                             data-testid="aspect-ratio-custom-demo">
+                    <div class="flex size-full flex-col items-center justify-center gap-1 p-4 text-center">
+                        <Badge Variant="secondary">@(customRatioLabel.Value)</Badge>
+                        <span class="text-xs text-muted-foreground" data-testid="aspect-ratio-custom-label">
+                            data-ratio: @(AspectRatio.GetDataRatio(customRatio.Value, "4/3"))
+                        </span>
+                    </div>
+                </AspectRatio>
+            </div>
+        </div>
+    </Example>
+
+    <Example Title="Common ratios side by side"
+             Description="Size AspectRatio through its parent grid or width container."
+             data-testid="aspect-ratio-grid-example">
+        <div class="grid w-full max-w-2xl grid-cols-1 gap-4 sm:grid-cols-3">
+            <div class="flex flex-col gap-1.5">
+                <AspectRatio Preset="square" class="overflow-hidden rounded-md border bg-muted/50" data-testid="aspect-grid-square">
+                    <div class="flex size-full items-center justify-center text-sm font-medium text-muted-foreground">1 : 1</div>
+                </AspectRatio>
+                <span class="text-xs text-muted-foreground">square</span>
+            </div>
+            <div class="flex flex-col gap-1.5">
+                <AspectRatio Preset="video" class="overflow-hidden rounded-md border bg-muted/50" data-testid="aspect-grid-video">
+                    <div class="flex size-full items-center justify-center text-sm font-medium text-muted-foreground">16 : 9</div>
+                </AspectRatio>
+                <span class="text-xs text-muted-foreground">video</span>
+            </div>
+            <div class="flex flex-col gap-1.5">
+                <AspectRatio Preset="portrait" class="overflow-hidden rounded-md border bg-muted/50" data-testid="aspect-grid-portrait">
+                    <div class="flex size-full items-center justify-center text-sm font-medium text-muted-foreground">3 : 4</div>
+                </AspectRatio>
+                <span class="text-xs text-muted-foreground">portrait</span>
+            </div>
+        </div>
+    </Example>
+
+    <Separator />
+
+    <section class="flex flex-col gap-6">
+        <h2 class="text-xl font-semibold tracking-tight">API reference</h2>
+        <ApiTable Title="AspectRatio" Rows="@AspectRatioRows" />
+    </section>
+</DocPage>
+
+@code {
+    private static readonly string[] Presets = ["square", "video", "4/3", "3/2", "16/10", "21/9", "portrait"];
+
+    private readonly Signal<string> selectedPreset = new("video");
+    private readonly Signal<double?> customRatio = new(16.0 / 9.0);
+    private readonly Signal<string> customRatioLabel = new("16/9");
+
+    private void SetCustomRatio(double? ratio, string label)
+    {
+        customRatio.Value = ratio;
+        customRatioLabel.Value = label;
+    }
+
+    private const string PresetSource = """
+        <div class="w-full max-w-sm">
+            <AspectRatio Preset="video" class="overflow-hidden rounded-lg border bg-muted">
+                <div class="flex size-full items-center justify-center">16:9 content</div>
+            </AspectRatio>
+        </div>
+        """;
+
+    private const string CustomSource = """
+        <div class="w-full max-w-sm">
+            <AspectRatio Ratio="@(16.0 / 9.0)" class="overflow-hidden rounded-lg border bg-muted">
+                <div class="flex size-full items-center justify-center">Custom 16/9</div>
+            </AspectRatio>
+        </div>
+        """;
+
+    private static readonly ApiTable.ApiRow[] AspectRatioRows =
+    [
+        new("Preset", "Prop<string>", "\"video\"", "Named Tailwind aspect-ratio preset: square, video, 4/3, 3/2, 16/10, 21/9, or portrait."),
+        new("Ratio", "Prop<double?>", "null", "Optional positive numeric width/height ratio overriding Preset via an inline aspect-ratio style."),
+        new("ChildContent", "Slot?", "null", "Media or layout content rendered inside the aspect-ratio container."),
+        new("Attributes", "Content[]", "[]", "Additional HTML attributes and classes splatted onto the aspect-ratio div."),
+    ];
+}

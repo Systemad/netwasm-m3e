@@ -1,0 +1,11 @@
+@namespace NetWasmBlueprint
+@* A semantic level-4 heading (<h4>) for compact subsection titles. *@
+<h4 data-slot="typography-h4" class="@(Classes)" @attributes="Attributes">@render(ChildContent)</h4>
+
+@code {
+    /// <summary>The base Tailwind classes for a level-4 typography heading.</summary>
+    public const string Classes = "scroll-m-20 text-xl font-semibold tracking-tight";
+
+    /// <summary>The heading text or inline markup.</summary>
+    public Slot? ChildContent { get; set; }
+}

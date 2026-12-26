@@ -1,0 +1,29 @@
+{
+  "name": "table",
+  "title": "Table",
+  "description": "A responsive semantic data table with header, body, footer, row, head, cell, and caption parts.",
+  "keywords": [
+    "table",
+    "data",
+    "grid",
+    "rows",
+    "columns",
+    "tabular"
+  ],
+  "files": [
+    "Table.nwui",
+    "TableHeader.nwui",
+    "TableBody.nwui",
+    "TableFooter.nwui",
+    "TableRow.nwui",
+    "TableHead.nwui",
+    "TableCell.nwui",
+    "TableCaption.nwui"
+  ],
+  "dependencies": {
+    "nuget": [
+      "NwUi"
+    ]
+  },
+  "registryDependencies": []
+}

@@ -1,0 +1,24 @@
+@namespace NetWasmBlueprint.Docs.Pages
+@using NetWasmBlueprint
+@using NetWasmBlueprint.Docs.Shared
+<DocPage RegistryName="marker" Title="Marker" Description="Pair compact labels with dots or icons in a legend.">
+    <Example Title="Publication status" Source="@Source">
+        <div class="flex w-full flex-col items-start gap-4">
+            <Marker Variant="default" Size="sm"><MarkerIcon /><MarkerContent>Published</MarkerContent></Marker>
+            <Marker Variant="secondary" Size="default"><MarkerIcon /><MarkerContent>In review</MarkerContent></Marker>
+            <Marker Variant="outline" Size="lg"><MarkerIcon /><MarkerContent>Draft</MarkerContent></Marker>
+            <Marker Variant="muted" Size="default"><MarkerIcon /><MarkerContent>Archived</MarkerContent></Marker>
+            <Marker Variant="destructive" Size="default"><MarkerIcon /><MarkerContent>Rejected</MarkerContent></Marker>
+        </div>
+    </Example>
+</DocPage>
+
+@code {
+    private const string Source = """
+        <Marker Variant="default" Size="sm"><MarkerIcon /><MarkerContent>Published</MarkerContent></Marker>
+        <Marker Variant="secondary" Size="default"><MarkerIcon /><MarkerContent>In review</MarkerContent></Marker>
+        <Marker Variant="outline" Size="lg"><MarkerIcon /><MarkerContent>Draft</MarkerContent></Marker>
+        <Marker Variant="muted" Size="default"><MarkerIcon /><MarkerContent>Archived</MarkerContent></Marker>
+        <Marker Variant="destructive" Size="default"><MarkerIcon /><MarkerContent>Rejected</MarkerContent></Marker>
+        """;
+}

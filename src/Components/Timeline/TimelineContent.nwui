@@ -1,0 +1,11 @@
+@namespace NetWasmBlueprint
+@* The main content container inside a TimelineItem holding a TimelineHeader, TimelineDescription, or custom markup. *@
+<div data-slot="timeline-content" class="@(Classes)" @attributes="Attributes">@render(ChildContent)</div>
+
+@code {
+    /// <summary>The base Tailwind classes for the timeline content column.</summary>
+    public const string Classes = "flex min-w-0 flex-1 flex-col gap-1 pt-0.5 text-start";
+
+    /// <summary>The content rendered inside the timeline entry, typically <see cref="TimelineHeader"/> and <see cref="TimelineDescription"/>.</summary>
+    public Slot? ChildContent { get; set; }
+}

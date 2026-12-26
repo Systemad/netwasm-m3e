@@ -1,0 +1,23 @@
+{
+  "name": "image",
+  "title": "Image",
+  "description": "A resilient image component with object-fit, aspect ratio, radius variants, loading placeholder, secondary fallback URL, and accessible fallback content.",
+  "keywords": [
+    "image",
+    "img",
+    "picture",
+    "media",
+    "photo",
+    "fallback",
+    "lazy"
+  ],
+  "files": [
+    "Image.nwui"
+  ],
+  "dependencies": {
+    "nuget": [
+      "NwUi"
+    ]
+  },
+  "registryDependencies": []
+}

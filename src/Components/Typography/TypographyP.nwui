@@ -1,0 +1,11 @@
+@namespace NetWasmBlueprint
+@* A semantic body paragraph (<p>) with comfortable line height and top spacing when preceded by sibling content. *@
+<p data-slot="typography-p" class="@(Classes)" @attributes="Attributes">@render(ChildContent)</p>
+
+@code {
+    /// <summary>The base Tailwind classes for a body typography paragraph.</summary>
+    public const string Classes = "leading-7 [&:not(:first-child)]:mt-6";
+
+    /// <summary>The paragraph text or inline markup.</summary>
+    public Slot? ChildContent { get; set; }
+}

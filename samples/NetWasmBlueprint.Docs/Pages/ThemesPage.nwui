@@ -1,0 +1,114 @@
+@namespace NetWasmBlueprint.Docs.Pages
+@using System
+@using NetWasmBlueprint
+@using NetWasmBlueprint.Docs.Components.UI
+@using NetWasmBlueprint.Docs.Shared
+<article class="flex flex-col gap-10">
+    <header class="flex flex-col gap-2">
+        <h1 class="text-3xl font-semibold tracking-tight">Themes</h1>
+        <p class="max-w-2xl text-muted-foreground">
+            NetWasmBlueprint components use NetWasm.UI.Kit's semantic Tailwind CSS tokens directly.
+            Pick any official Kit preset or compose your own below — both Kit components and extra registry components update together.
+        </p>
+    </header>
+
+    <CodeBlock Label="Apply this theme in your app" Source="@(new Prop<string>(() => "dotnet nwui apply " + SiteTheme.Current.Value.Code))" />
+
+    <section class="flex flex-col gap-4">
+        <h2 class="text-xl font-semibold tracking-tight">Live preview</h2>
+        <Card>
+            <CardHeader>
+                <CardTitle>Team workspace</CardTitle>
+                <CardDescription>Extra registry Avatar components alongside official NetWasm.UI.Kit controls.</CardDescription>
+            </CardHeader>
+            <CardContent class="flex flex-wrap items-center justify-between gap-6">
+                <div class="flex items-center gap-4">
+                    <Avatar Size="lg" ShowDot="@(true)" data-testid="theme-preview-avatar">
+                        <AvatarFallback>NB</AvatarFallback>
+                    </Avatar>
+                    <AvatarGroup class="[&>[data-slot=avatar]]:border-card">
+                        <Avatar>
+                            <AvatarFallback>AL</AvatarFallback>
+                        </Avatar>
+                        <Avatar>
+                            <AvatarFallback>GH</AvatarFallback>
+                        </Avatar>
+                        <Avatar>
+                            <AvatarFallback>+4</AvatarFallback>
+                        </Avatar>
+                    </AvatarGroup>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <Badge>Primary</Badge>
+                    <Badge Variant="secondary">Secondary</Badge>
+                    <Badge Variant="outline">Outline</Badge>
+                    <Button Size="sm">Save</Button>
+                    <Button Variant="outline" Size="sm">Cancel</Button>
+                </div>
+            </CardContent>
+        </Card>
+    </section>
+
+    <section class="flex flex-col gap-4">
+        <div class="flex items-center justify-between">
+            <h2 class="text-xl font-semibold tracking-tight">Ready-made Kit themes</h2>
+            <Button Variant="ghost" Size="sm" @onclick="() => SiteTheme.Use(SiteTheme.Neutral)">Reset to default</Button>
+        </div>
+        <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            @foreach (var item in SiteTheme.Presets) {
+                <button @key="item.Title"
+                        type="button"
+                        aria-pressed="@(SiteTheme.Current.Value.Code == item.Theme.Code ? "true" : "false")"
+                        class="flex flex-col gap-2 rounded-lg border bg-card p-4 text-start transition-colors hover:border-foreground/30 aria-pressed:border-primary aria-pressed:ring-2 aria-pressed:ring-ring/40"
+                        @onclick="@(() => SiteTheme.Use(item.Theme))">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="font-medium">@item.Title</span>
+                        <span class="flex items-center gap-1">
+                            <span class="size-4 rounded-full border" style="@("background:" + SiteTheme.Color(item.Theme, "--primary"))"></span>
+                            <span class="size-4 rounded-full border" style="@("background:" + SiteTheme.Color(item.Theme, "--muted"))"></span>
+                            <span class="size-4 rounded-full border" style="@("background:" + SiteTheme.Color(item.Theme, "--background"))"></span>
+                        </span>
+                    </div>
+                    <span class="text-xs text-muted-foreground">@item.Description</span>
+                </button>
+            }
+        </div>
+    </section>
+
+    <Separator />
+
+    <section class="flex flex-col gap-6">
+        <h2 class="text-xl font-semibold tracking-tight">Compose your own</h2>
+        <div class="grid gap-6 md:grid-cols-2">
+            <ThemeChoice Label="Base grey"
+                         Options="@KitTheme.Bases"
+                         Picked="@(new Prop<string>(() => SiteTheme.Current.Value.Base))"
+                         OnPick="@(v => Update(t => new KitTheme { Base = v, Accent = t.Accent, Radius = t.Radius, Shadow = t.Shadow, Density = t.Density, Font = t.Font }))" />
+            <ThemeChoice Label="Accent"
+                         Options="@KitTheme.Accents"
+                         Picked="@(new Prop<string>(() => SiteTheme.Current.Value.Accent))"
+                         Swatch="@(a => SiteTheme.Color(new KitTheme { Base = SiteTheme.Current.Value.Base, Accent = a }, "--primary"))"
+                         OnPick="@(v => Update(t => new KitTheme { Base = t.Base, Accent = v, Radius = t.Radius, Shadow = t.Shadow, Density = t.Density, Font = t.Font }))" />
+            <ThemeChoice Label="Radius (sixteenths of rem)"
+                         Options="@KitTheme.Radii"
+                         Picked="@(new Prop<string>(() => SiteTheme.Current.Value.Radius.ToString()))"
+                         OnPick="@(v => Update(t => new KitTheme { Base = t.Base, Accent = t.Accent, Radius = int.Parse(v), Shadow = t.Shadow, Density = t.Density, Font = t.Font }))" />
+            <ThemeChoice Label="Shadows"
+                         Options="@KitTheme.Shadows"
+                         Picked="@(new Prop<string>(() => SiteTheme.Current.Value.Shadow))"
+                         OnPick="@(v => Update(t => new KitTheme { Base = t.Base, Accent = t.Accent, Radius = t.Radius, Shadow = v, Density = t.Density, Font = t.Font }))" />
+            <ThemeChoice Label="Density"
+                         Options="@KitTheme.Densities"
+                         Picked="@(new Prop<string>(() => SiteTheme.Current.Value.Density))"
+                         OnPick="@(v => Update(t => new KitTheme { Base = t.Base, Accent = t.Accent, Radius = t.Radius, Shadow = t.Shadow, Density = v, Font = t.Font }))" />
+            <ThemeChoice Label="Font"
+                         Options="@KitTheme.Fonts"
+                         Picked="@(new Prop<string>(() => SiteTheme.Current.Value.Font))"
+                         OnPick="@(v => Update(t => new KitTheme { Base = t.Base, Accent = t.Accent, Radius = t.Radius, Shadow = t.Shadow, Density = t.Density, Font = v }))" />
+        </div>
+    </section>
+</article>
+
+@code {
+    private static void Update(Func<KitTheme, KitTheme> next) => SiteTheme.Use(next(SiteTheme.Current.Peek()));
+}

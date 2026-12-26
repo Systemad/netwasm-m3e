@@ -1,0 +1,8 @@
+@namespace NetWasmBlueprint
+@* Icon for a Marker display. *@
+<span data-slot="marker-icon" aria-hidden="true" class="inline-flex shrink-0 items-center empty:size-2 empty:rounded-full empty:bg-current [&>svg]:size-4" @attributes="Attributes">@render(ChildContent)</span>
+
+@code {
+    /// <summary>Content displayed inside this part.</summary>
+    public Slot? ChildContent { get; set; }
+}

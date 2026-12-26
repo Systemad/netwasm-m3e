@@ -1,0 +1,18 @@
+@namespace NetWasmBlueprint.Docs.Pages
+@using NetWasmBlueprint
+@using NetWasmBlueprint.Docs.Shared
+<DocPage RegistryName="highlighter" Title="Highlighter" Description="Mark literal search matches while preserving the original text.">
+    <Example Title="Case matching" Source="@Source">
+        <div class="flex w-full flex-col items-start gap-4">
+            <Highlighter Text="Search reports and saved searches" Query="search" />
+            <Highlighter Text="API keys and api examples" Query="API" CaseSensitive="@(true)" />
+        </div>
+    </Example>
+</DocPage>
+
+@code {
+    private const string Source = """
+        <Highlighter Text="Search reports and saved searches" Query="search" />
+        <Highlighter Text="API keys and api examples" Query="API" CaseSensitive="@(true)" />
+        """;
+}

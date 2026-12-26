@@ -1,0 +1,8 @@
+@namespace NetWasmBlueprint
+@* Content for a Marker display. *@
+<span data-slot="marker-content" class="min-w-0" @attributes="Attributes">@render(ChildContent)</span>
+
+@code {
+    /// <summary>Content displayed inside this part.</summary>
+    public Slot? ChildContent { get; set; }
+}

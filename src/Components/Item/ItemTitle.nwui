@@ -1,0 +1,11 @@
+@namespace NetWasmBlueprint
+@* Displays the primary title of an Item with medium font weight and inline gap spacing. *@
+<div data-slot="item-title" class="@(Classes)" @attributes="Attributes">@render(ChildContent)</div>
+
+@code {
+    /// <summary>The base Tailwind classes for the item title element.</summary>
+    public const string Classes = "flex items-center gap-2 font-medium leading-none text-foreground";
+
+    /// <summary>The primary title text or inline elements.</summary>
+    public Slot? ChildContent { get; set; }
+}

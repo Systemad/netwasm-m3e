@@ -1,0 +1,266 @@
+@namespace NetWasmBlueprint.Docs.Pages
+@using NetWasmBlueprint
+@using NetWasmBlueprint.Docs.Components.UI
+@using NetWasmBlueprint.Docs.Shared
+@using NwUi.Icons
+<DocPage RegistryName="bottomnav"
+         Title="BottomNav"
+         Description="A bottom navigation landmark with controlled or uncontrolled active selection, button or link destinations, badges, label visibility, and floating or docked variants.">
+    <Example Title="Controlled selection and disabled item"
+             Description="Bind a Signal to Value to synchronize active tab state and switch content in place. Previews use static positioning to stay inside the example frame."
+             Source="@BasicSource"
+             data-testid="bottom-nav-basic-example">
+        <div class="flex w-full max-w-md flex-col gap-3">
+            <div class="overflow-hidden rounded-lg border border-border bg-background">
+                <div class="p-4 text-sm text-muted-foreground" data-testid="bottom-nav-basic-panel">
+                    Active view: <span class="font-medium text-foreground">@(selectedTab.Value ?? "none")</span>
+                </div>
+                <BottomNav Value="@selectedTab"
+                           Position="static"
+                           SafeArea="@(false)"
+                           aria-label="Section navigation"
+                           data-testid="bottom-nav-basic">
+                    <BottomNavItem Value="home" Label="Home" data-testid="bottom-nav-item-home">
+                        <template slot="Icon">
+                            <Icon Of="@Lucide.House" />
+                        </template>
+                    </BottomNavItem>
+                    <BottomNavItem Value="saved" Label="Saved" data-testid="bottom-nav-item-saved">
+                        <template slot="Icon">
+                            <Icon Of="@Lucide.Bookmark" />
+                        </template>
+                    </BottomNavItem>
+                    <BottomNavItem Value="account" Label="Account" data-testid="bottom-nav-item-account">
+                        <template slot="Icon">
+                            <Icon Of="@Lucide.User" />
+                        </template>
+                    </BottomNavItem>
+                    <BottomNavItem Value="locked" Label="Locked" Disabled="@(true)" data-testid="bottom-nav-item-locked">
+                        <template slot="Icon">
+                            <Icon Of="@Lucide.Lock" />
+                        </template>
+                    </BottomNavItem>
+                </BottomNav>
+            </div>
+            <p role="status" class="text-sm text-muted-foreground" data-testid="bottom-nav-basic-status">Selected: @(selectedTab.Value ?? "none")</p>
+        </div>
+    </Example>
+
+    <Example Title="Floating variant with badges"
+             Description="Use the floating variant for a rounded pill dock and pass string Badge values or custom BadgeContent slots."
+             Source="@FloatingSource"
+             data-testid="bottom-nav-floating-example">
+        <div class="flex w-full max-w-md flex-col gap-3">
+            <BottomNav DefaultValue="inbox"
+                       Variant="floating"
+                       Position="static"
+                       SafeArea="@(false)"
+                       aria-label="Mail navigation"
+                       data-testid="bottom-nav-floating">
+                <BottomNavItem Value="inbox"
+                               Label="Inbox"
+                               Badge="@(new Prop<string?>(() => unreadCount.Value > 0 ? unreadCount.Value.ToString() : null))"
+                               OnClick="@(() => unreadCount.Value = 0)"
+                               data-testid="bottom-nav-floating-inbox">
+                    <template slot="Icon">
+                        <Icon Of="@Lucide.Inbox" />
+                    </template>
+                </BottomNavItem>
+                <BottomNavItem Value="explore" Label="Explore" data-testid="bottom-nav-floating-explore">
+                    <template slot="Icon">
+                        <Icon Of="@Lucide.Compass" />
+                    </template>
+                </BottomNavItem>
+                <BottomNavItem Value="alerts" Label="Alerts" data-testid="bottom-nav-floating-alerts">
+                    <template slot="Icon">
+                        <Icon Of="@Lucide.Bell" />
+                    </template>
+                    <template slot="BadgeContent">
+                        <span class="size-2 rounded-full bg-destructive" aria-hidden="true"></span>
+                    </template>
+                </BottomNavItem>
+                <BottomNavItem Value="settings" Label="Settings" data-testid="bottom-nav-floating-settings">
+                    <template slot="Icon">
+                        <Icon Of="@Lucide.Settings" />
+                    </template>
+                </BottomNavItem>
+            </BottomNav>
+            <div class="flex items-center justify-between text-xs text-muted-foreground">
+                <span data-testid="bottom-nav-unread-status">Unread inbox messages: @unreadCount</span>
+                <Button Variant="outline" Size="sm" data-testid="bottom-nav-reset-unread" @onclick="() => unreadCount.Value = 5">Reset count</Button>
+            </div>
+        </div>
+    </Example>
+
+    <Example Title="Link destinations"
+             Description="Set Href on BottomNavItem to render native anchor elements with aria-current page on the active destination."
+             Source="@LinksSource"
+             data-testid="bottom-nav-links-example">
+        <div class="w-full max-w-md overflow-hidden rounded-lg border border-border bg-background">
+            <BottomNav Value="@linkTab"
+                       Position="static"
+                       SafeArea="@(false)"
+                       aria-label="Shop navigation"
+                       data-testid="bottom-nav-links">
+                <BottomNavItem Value="home" Label="Home" Href="#home" data-testid="bottom-nav-link-home">
+                    <template slot="Icon">
+                        <Icon Of="@Lucide.House" />
+                    </template>
+                </BottomNavItem>
+                <BottomNavItem Value="orders" Label="Orders" Href="#orders" Badge="2" data-testid="bottom-nav-link-orders">
+                    <template slot="Icon">
+                        <Icon Of="@Lucide.Package" />
+                    </template>
+                </BottomNavItem>
+                <BottomNavItem Value="bag" Label="Bag" Href="#bag" data-testid="bottom-nav-link-bag">
+                    <template slot="Icon">
+                        <Icon Of="@Lucide.ShoppingBag" />
+                    </template>
+                </BottomNavItem>
+            </BottomNav>
+        </div>
+    </Example>
+
+    <Example Title="Interactive state"
+             Description="Switch variant, toggle label visibility (keeping sr-only labels for screen readers), and monitor OnValueChange calls."
+             data-testid="bottom-nav-interactive-example">
+        <div class="flex w-full max-w-md flex-col gap-5">
+            <div class="rounded-lg border border-dashed border-border bg-muted/20 p-3">
+                <BottomNav Value="@interactiveTab"
+                           OnValueChange="@((string v) => lastChange.Value = v)"
+                           Variant="@(new Prop<string>(() => interactiveVariant.Value ?? "default"))"
+                           Position="static"
+                           SafeArea="@(false)"
+                           ShowLabels="@showLabels"
+                           aria-label="Interactive navigation"
+                           data-testid="bottom-nav-interactive">
+                    <BottomNavItem Value="feed" Label="Feed" data-testid="bottom-nav-int-feed">
+                        <template slot="Icon">
+                            <Icon Of="@Lucide.House" />
+                        </template>
+                    </BottomNavItem>
+                    <BottomNavItem Value="search" Label="Search" data-testid="bottom-nav-int-search">
+                        <template slot="Icon">
+                            <Icon Of="@Lucide.Search" />
+                        </template>
+                    </BottomNavItem>
+                    <BottomNavItem Value="inbox" Label="Inbox" Badge="9+" data-testid="bottom-nav-int-inbox">
+                        <template slot="Icon">
+                            <Icon Of="@Lucide.Inbox" />
+                        </template>
+                    </BottomNavItem>
+                    <BottomNavItem Value="profile" Label="Profile" data-testid="bottom-nav-int-profile">
+                        <template slot="Icon">
+                            <Icon Of="@Lucide.User" />
+                        </template>
+                    </BottomNavItem>
+                </BottomNav>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <Select Value="@interactiveVariant">
+                    <SelectTrigger Size="sm" aria-label="BottomNav variant" data-testid="bottom-nav-variant-select" class="w-36">
+                        <SelectValue Placeholder="Variant" />
+                    </SelectTrigger>
+                    <SelectContent aria-label="BottomNav variant">
+                        <SelectItem Value="default" TextValue="Default">Default</SelectItem>
+                        <SelectItem Value="floating" TextValue="Floating">Floating</SelectItem>
+                    </SelectContent>
+                </Select>
+                <Button Variant="secondary" Size="sm" data-testid="bottom-nav-toggle-labels" @onclick="() => showLabels.Value = !showLabels.Value">
+                    @(showLabels.Value ? "Hide labels" : "Show labels")
+                </Button>
+                <Button Variant="outline" Size="sm" data-testid="bottom-nav-select-profile" @onclick="() => SelectProfile()">
+                    Jump to Profile
+                </Button>
+            </div>
+            <p role="status" class="text-sm text-muted-foreground" data-testid="bottom-nav-interactive-status">
+                Active: @(interactiveTab.Value ?? "none") | Last OnValueChange: @(lastChange.Value)
+            </p>
+        </div>
+    </Example>
+
+    <Separator />
+
+    <section class="flex flex-col gap-6">
+        <h2 class="text-xl font-semibold tracking-tight">API reference</h2>
+        <ApiTable Title="BottomNav" Rows="@BottomNavRows" />
+        <ApiTable Title="BottomNavItem" Rows="@BottomNavItemRows" />
+    </section>
+</DocPage>
+
+@code {
+    private readonly Signal<string?> selectedTab = new("home");
+    private readonly Signal<int> unreadCount = new(5);
+    private readonly Signal<string?> linkTab = new("orders");
+    private readonly Signal<string?> interactiveTab = new("feed");
+    private readonly Signal<string?> interactiveVariant = new("default");
+    private readonly Signal<bool> showLabels = new(true);
+    private readonly Signal<string> lastChange = new("none");
+
+    private void SelectProfile() => interactiveTab.Value = "profile";
+
+    private const string BasicSource = """
+        <BottomNav Value="@selectedTab" Position="static" aria-label="Section navigation">
+            <BottomNavItem Value="home" Label="Home">
+                <template slot="Icon"><Icon Of="@Lucide.House" /></template>
+            </BottomNavItem>
+            <BottomNavItem Value="saved" Label="Saved">
+                <template slot="Icon"><Icon Of="@Lucide.Bookmark" /></template>
+            </BottomNavItem>
+            <BottomNavItem Value="locked" Label="Locked" Disabled="@(true)">
+                <template slot="Icon"><Icon Of="@Lucide.Lock" /></template>
+            </BottomNavItem>
+        </BottomNav>
+        """;
+
+    private const string FloatingSource = """
+        <BottomNav DefaultValue="inbox" Variant="floating" Position="static">
+            <BottomNavItem Value="inbox" Label="Inbox" Badge="5">
+                <template slot="Icon"><Icon Of="@Lucide.Inbox" /></template>
+            </BottomNavItem>
+            <BottomNavItem Value="alerts" Label="Alerts">
+                <template slot="Icon"><Icon Of="@Lucide.Bell" /></template>
+                <template slot="BadgeContent">
+                    <span class="size-2 rounded-full bg-destructive" aria-hidden="true"></span>
+                </template>
+            </BottomNavItem>
+        </BottomNav>
+        """;
+
+    private const string LinksSource = """
+        <BottomNav Value="@linkTab" Position="static" aria-label="Shop navigation">
+            <BottomNavItem Value="home" Label="Home" Href="#home">
+                <template slot="Icon"><Icon Of="@Lucide.House" /></template>
+            </BottomNavItem>
+            <BottomNavItem Value="orders" Label="Orders" Href="#orders" Badge="2">
+                <template slot="Icon"><Icon Of="@Lucide.Package" /></template>
+            </BottomNavItem>
+        </BottomNav>
+        """;
+
+    private static readonly ApiTable.ApiRow[] BottomNavRows =
+    [
+        new("Value", "Signal<string?>?", "null", "Controlled active item value. Omit to run uncontrolled from DefaultValue."),
+        new("DefaultValue", "string?", "null", "Initial active item value when Value is not supplied."),
+        new("OnValueChange", "Action<string>?", "null", "Invoked when user activation selects a different destination value."),
+        new("Variant", "Prop<string>", "\"default\"", "Surface style: default (docked bar) or floating (rounded elevated pill)."),
+        new("Position", "Prop<string>", "\"fixed\"", "Positioning mode: fixed, sticky, or static. Unknown values normalize to fixed."),
+        new("ShowLabels", "Prop<bool>", "true", "Controls visible labels on child items; when false, labels switch to sr-only to keep accessible names."),
+        new("SafeArea", "Prop<bool>", "true", "Adds bottom spacing for env(safe-area-inset-bottom) on full-screen mobile layouts."),
+        new("ChildContent", "Slot?", "null", "Child BottomNavItem destinations rendered in an equal-width flex row."),
+        new("Attributes", "Content[]", "[]", "Additional HTML attributes (including aria-label overrides) and classes splatted onto the root nav."),
+    ];
+
+    private static readonly ApiTable.ApiRow[] BottomNavItemRows =
+    [
+        new("Value", "Prop<string>", "\"\"", "Unique destination value matched against the parent BottomNav active value."),
+        new("Label", "Prop<string>", "\"\"", "Visible and accessible label text for the destination."),
+        new("Href", "Prop<string?>", "null", "Optional URL. Renders an anchor with aria-current=\"page\" when set, or a button with aria-pressed otherwise."),
+        new("Badge", "Prop<string?>", "null", "Optional short badge text (such as an unread count) rendered as a primary pill."),
+        new("BadgeContent", "Slot?", "null", "Optional custom badge slot (such as a status dot) taking precedence over Badge."),
+        new("Icon", "Slot?", "null", "Optional icon slot rendered above the label."),
+        new("Disabled", "Prop<bool>", "false", "Prevents activation and callbacks; sets disabled on buttons or aria-disabled and tabindex=\"-1\" on links."),
+        new("OnClick", "Action?", "null", "Callback invoked on every enabled activation after parent selection updates."),
+        new("Attributes", "Content[]", "[]", "Additional HTML attributes and classes splatted onto the rendered button or anchor element."),
+    ];
+}

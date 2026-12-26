@@ -1,0 +1,229 @@
+@namespace NetWasmBlueprint.Docs.Pages
+@using System
+@using NetWasmBlueprint
+@using NetWasmBlueprint.Docs.Components.UI
+@using NetWasmBlueprint.Docs.Shared
+@using NwUi.Icons
+<DocPage RegistryName="stepper"
+         Title="Stepper"
+         Description="A multi-step progress indicator supporting horizontal and vertical orientations, controlled or uncontrolled active step state, clickable navigation, status overrides, and active step content.">
+    <Example Title="Horizontal progress (controlled)"
+             Description="Drive the active step from external navigation controls using a reactive Signal. Completed steps display an inline checkmark SVG automatically."
+             Source="@HorizontalSource"
+             data-testid="stepper-horizontal-example">
+        <div class="flex w-full flex-col gap-6">
+            <Stepper ActiveStep="@horizontalStep"
+                     aria-label="Checkout progress"
+                     data-testid="stepper-horizontal">
+                <Step Index="@(0)" Title="Account" Description="Create your profile" data-testid="stepper-h-0" />
+                <Step Index="@(1)" Title="Shipping" Description="Delivery address" data-testid="stepper-h-1" />
+                <Step Index="@(2)" Title="Payment" Description="Billing details" data-testid="stepper-h-2" />
+                <Step Index="@(3)" Title="Review" Description="Confirm order" data-testid="stepper-h-3" />
+            </Stepper>
+            <div class="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-muted/30 p-4">
+                <span class="text-sm text-muted-foreground" data-testid="stepper-horizontal-readout">
+                    Active step: <span class="font-medium text-foreground">@((horizontalStep.Value + 1).ToString()) of 4</span>
+                </span>
+                <div class="flex items-center gap-2">
+                    <Button Variant="outline"
+                            Size="sm"
+                            data-testid="stepper-horizontal-prev"
+                            @onclick="() => horizontalStep.Value = Math.Max(0, horizontalStep.Value - 1)">
+                        Back
+                    </Button>
+                    <Button Size="sm"
+                            data-testid="stepper-horizontal-next"
+                            @onclick="() => horizontalStep.Value = Math.Min(3, horizontalStep.Value + 1)">
+                        Next
+                    </Button>
+                </div>
+            </div>
+        </div>
+    </Example>
+
+    <Example Title="Clickable navigation and disabled steps"
+             Description="Enable Clickable to render native button triggers for enabled steps while keeping disabled steps non-interactive."
+             Source="@ClickableSource"
+             data-testid="stepper-clickable-example">
+        <div class="flex w-full flex-col gap-4">
+            <Stepper DefaultActiveStep="@(1)"
+                     Clickable="@(true)"
+                     OnActiveStepChange="@(index => clickableSelection.Value = index)"
+                     aria-label="Setup steps"
+                     data-testid="stepper-clickable">
+                <Step Index="@(0)" Title="Connect" Description="Link repository" data-testid="stepper-c-0" />
+                <Step Index="@(1)" Title="Configure" Description="Build settings" data-testid="stepper-c-1" />
+                <Step Index="@(2)" Title="Preview" Description="Verify staging" data-testid="stepper-c-2" />
+                <Step Index="@(3)" Title="Publish" Description="Requires approval" Disabled="@(true)" data-testid="stepper-c-3" />
+            </Stepper>
+            <p class="text-sm text-muted-foreground" data-testid="stepper-clickable-status">
+                Selected index: <span class="font-medium text-foreground">@(clickableSelection.Value.ToString())</span>
+            </p>
+        </div>
+    </Example>
+
+    <Example Title="Vertical with custom icons, error status, and active content"
+             Description="Stack steps vertically with inline step content rendered only for the active step, custom Icon slots, and explicit Status overrides."
+             Source="@VerticalSource"
+             data-testid="stepper-vertical-example">
+        <div class="w-full max-w-lg">
+            <Stepper ActiveStep="@verticalStep"
+                     Orientation="vertical"
+                     Clickable="@(true)"
+                     aria-label="Release checklist"
+                     data-testid="stepper-vertical">
+                <Step Index="@(0)" Title="Workspace connected" Description="Authenticated with registry" data-testid="stepper-v-0">
+                    <p class="rounded-md border border-border bg-muted/30 p-3 text-sm text-muted-foreground">
+                        Connected to the local NetWasmBlueprint source registry.
+                    </p>
+                </Step>
+                <Step Index="@(1)" Title="Verification checks" Description="One test requires attention" Status="error" data-testid="stepper-v-1">
+                    <template slot="Icon">
+                        <Icon Of="@Lucide.Bell" />
+                    </template>
+                    <p class="rounded-md border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive">
+                        Review the failing check before advancing to release.
+                    </p>
+                </Step>
+                <Step Index="@(2)" Title="Package artifacts" Description="Bundle source registry" data-testid="stepper-v-2">
+                    <template slot="Icon">
+                        <Icon Of="@Lucide.Package" />
+                    </template>
+                    <p class="rounded-md border border-border bg-muted/30 p-3 text-sm text-muted-foreground">
+                        Generates component manifests and copies assets into artifacts/.
+                    </p>
+                </Step>
+                <Step Index="@(3)" Title="Publish release" Description="Ready to ship" data-testid="stepper-v-3">
+                    <template slot="Icon">
+                        <Icon Of="@Lucide.Check" />
+                    </template>
+                    <p class="rounded-md border border-border bg-muted/30 p-3 text-sm text-muted-foreground">
+                        All steps complete. Release notes are ready.
+                    </p>
+                </Step>
+            </Stepper>
+        </div>
+    </Example>
+
+    <Example Title="Interactive playground"
+             Description="Toggle orientation, clickable triggers, and active step reactively without remounting child steps."
+             data-testid="stepper-interactive-example">
+        <div class="flex w-full flex-col gap-6">
+            <Stepper ActiveStep="@playgroundStep"
+                     Orientation="@(new Prop<string>(() => playgroundOrientation.Value ?? "horizontal"))"
+                     Clickable="@playgroundClickable"
+                     aria-label="Interactive stepper"
+                     data-testid="stepper-interactive">
+                <Step Index="@(0)" Title="Plan" Description="Audit Kit coverage" data-testid="stepper-p-0">
+                    <p class="text-xs text-muted-foreground">Inspect NetWasm.UI.Kit and NwUi.Primitives before implementing.</p>
+                </Step>
+                <Step Index="@(1)" Title="Build" Description="Author .nwui sources" data-testid="stepper-p-1">
+                    <p class="text-xs text-muted-foreground">Use semantic HTML, logical Tailwind utilities, and zero custom JS.</p>
+                </Step>
+                <Step Index="@(2)" Title="Verify" Description="Run TUnit and Playwright" data-testid="stepper-p-2">
+                    <p class="text-xs text-muted-foreground">Validate LTR, RTL, keyboard focus, and dark mode contrast.</p>
+                </Step>
+            </Stepper>
+            <div class="flex flex-wrap items-center gap-2">
+                <Select Value="@playgroundOrientation">
+                    <SelectTrigger Size="sm" aria-label="Orientation" data-testid="stepper-orientation-select" class="w-36">
+                        <SelectValue Placeholder="Orientation" />
+                    </SelectTrigger>
+                    <SelectContent aria-label="Orientation">
+                        <SelectItem Value="horizontal" TextValue="Horizontal">Horizontal</SelectItem>
+                        <SelectItem Value="vertical" TextValue="Vertical">Vertical</SelectItem>
+                    </SelectContent>
+                </Select>
+                <Button Variant="outline"
+                        Size="sm"
+                        data-testid="stepper-toggle-clickable"
+                        @onclick="() => playgroundClickable.Value = !playgroundClickable.Value">
+                    @(playgroundClickable.Value ? "Disable Clickable" : "Enable Clickable")
+                </Button>
+                <Button Variant="outline"
+                        Size="sm"
+                        data-testid="stepper-playground-prev"
+                        @onclick="() => playgroundStep.Value = Math.Max(0, playgroundStep.Value - 1)">
+                    Previous
+                </Button>
+                <Button Variant="secondary"
+                        Size="sm"
+                        data-testid="stepper-playground-next"
+                        @onclick="() => playgroundStep.Value = Math.Min(2, playgroundStep.Value + 1)">
+                    Next
+                </Button>
+                <span class="text-xs text-muted-foreground" data-testid="stepper-playground-value">
+                    Step: @((playgroundStep.Value + 1).ToString())
+                </span>
+            </div>
+        </div>
+    </Example>
+
+    <Separator />
+
+    <section class="flex flex-col gap-6">
+        <h2 class="text-xl font-semibold tracking-tight">API reference</h2>
+        <ApiTable Title="Stepper" Rows="@StepperRows" />
+        <ApiTable Title="Step" Rows="@StepRows" />
+    </section>
+</DocPage>
+
+@code {
+    private readonly Signal<int> horizontalStep = new(1);
+    private readonly Signal<int> clickableSelection = new(1);
+    private readonly Signal<int> verticalStep = new(1);
+    private readonly Signal<int> playgroundStep = new(1);
+    private readonly Signal<string?> playgroundOrientation = new("horizontal");
+    private readonly Signal<bool> playgroundClickable = new(true);
+
+    private const string HorizontalSource = """
+        <Stepper ActiveStep="@activeStep" aria-label="Checkout progress">
+            <Step Index="@(0)" Title="Account" Description="Create your profile" />
+            <Step Index="@(1)" Title="Shipping" Description="Delivery address" />
+            <Step Index="@(2)" Title="Payment" Description="Billing details" />
+            <Step Index="@(3)" Title="Review" Description="Confirm order" />
+        </Stepper>
+        """;
+
+    private const string ClickableSource = """
+        <Stepper DefaultActiveStep="@(1)" Clickable="@(true)" OnActiveStepChange="@(i => selected.Value = i)">
+            <Step Index="@(0)" Title="Connect" Description="Link repository" />
+            <Step Index="@(1)" Title="Configure" Description="Build settings" />
+            <Step Index="@(2)" Title="Preview" Description="Verify staging" />
+            <Step Index="@(3)" Title="Publish" Description="Requires approval" Disabled="@(true)" />
+        </Stepper>
+        """;
+
+    private const string VerticalSource = """
+        <Stepper ActiveStep="@step" Orientation="vertical" Clickable="@(true)">
+            <Step Index="@(0)" Title="Workspace connected" Description="Authenticated with registry" />
+            <Step Index="@(1)" Title="Verification checks" Status="error" Description="One test requires attention">
+                <p>Review the failing check before advancing.</p>
+            </Step>
+            <Step Index="@(2)" Title="Publish release" Description="Ready to ship" />
+        </Stepper>
+        """;
+
+    private static readonly ApiTable.ApiRow[] StepperRows =
+    [
+        new("ActiveStep", "Signal<int>?", "null", "Optional controlled zero-based active step signal."),
+        new("DefaultActiveStep", "int", "0", "Initial zero-based active step when ActiveStep is not provided."),
+        new("OnActiveStepChange", "Action<int>?", "null", "Callback invoked when the user activates a different step."),
+        new("Orientation", "Prop<string>", "\"horizontal\"", "Layout direction: horizontal or vertical."),
+        new("Clickable", "Prop<bool>", "false", "When true, enabled Step markers render native button triggers to switch steps."),
+        new("ChildContent", "Slot?", "null", "Step elements rendered inside the ordered list."),
+        new("Attributes", "Content[]", "[]", "Additional HTML attributes and classes splatted onto the root ol element."),
+    ];
+
+    private static readonly ApiTable.ApiRow[] StepRows =
+    [
+        new("Index", "int", "0", "Zero-based index of the step used to compute completed, active, and upcoming states."),
+        new("Title", "Prop<string?>", "null", "Primary label shown beside the step marker."),
+        new("Description", "Prop<string?>", "null", "Optional supporting text rendered beneath the title."),
+        new("Status", "Prop<string?>", "null", "Optional explicit override: completed, active, upcoming, or error."),
+        new("Disabled", "Prop<bool>", "false", "Prevents click activation and marks the step as disabled."),
+        new("Icon", "Slot?", "null", "Optional custom icon rendered inside the circular indicator."),
+        new("ChildContent", "Slot?", "null", "Optional body content displayed while this step is active."),
+        new("Attributes", "Content[]", "[]", "Additional HTML attributes and classes splatted onto the li element."),
+    ];
+}

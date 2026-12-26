@@ -1,0 +1,23 @@
+{
+  "name": "stat",
+  "title": "Stat",
+  "description": "Show a metric with its trend and comparison period.",
+  "keywords": [
+    "stat",
+    "metric"
+  ],
+  "files": [
+    "Stat.nwui",
+    "StatDelta.nwui",
+    "StatDescription.nwui",
+    "StatIcon.nwui",
+    "StatLabel.nwui",
+    "StatValue.nwui"
+  ],
+  "dependencies": {
+    "nuget": [
+      "NwUi"
+    ]
+  },
+  "registryDependencies": []
+}

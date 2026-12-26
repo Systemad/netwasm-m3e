@@ -1,0 +1,11 @@
+@namespace NetWasmBlueprint
+@* A semantic small text element (<small>) for compact labels, captions, and fine print. *@
+<small data-slot="typography-small" class="@(Classes)" @attributes="Attributes">@render(ChildContent)</small>
+
+@code {
+    /// <summary>The base Tailwind classes for small typography.</summary>
+    public const string Classes = "text-sm font-medium leading-none";
+
+    /// <summary>The small text or inline markup.</summary>
+    public Slot? ChildContent { get; set; }
+}

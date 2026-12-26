@@ -1,0 +1,34 @@
+@namespace NetWasmBlueprint.Docs.Pages
+@using NetWasmBlueprint
+@using NetWasmBlueprint.Docs.Shared
+<DocPage RegistryName="segmentedcontrol" Title="SegmentedControl" Description="Choose one option from a compact set of related views.">
+    <Example Title="Period and layout" Source="@Source">
+        <div class="flex w-full flex-col items-start gap-4">
+            <SegmentedControl DefaultValue="week" aria-label="Reporting period">
+                <SegmentedControlItem Value="day">Day</SegmentedControlItem>
+                <SegmentedControlItem Value="week">Week</SegmentedControlItem>
+                <SegmentedControlItem Value="month">Month</SegmentedControlItem>
+            </SegmentedControl>
+            <SegmentedControl Size="sm" FullWidth="@(true)" DefaultValue="list" aria-label="Layout">
+                <SegmentedControlItem Value="list">☰ List</SegmentedControlItem>
+                <SegmentedControlItem Value="grid">Grid</SegmentedControlItem>
+                <SegmentedControlItem Value="map" Disabled="@(true)">Map</SegmentedControlItem>
+            </SegmentedControl>
+        </div>
+    </Example>
+</DocPage>
+
+@code {
+    private const string Source = """
+        <SegmentedControl DefaultValue="week" aria-label="Reporting period">
+            <SegmentedControlItem Value="day">Day</SegmentedControlItem>
+            <SegmentedControlItem Value="week">Week</SegmentedControlItem>
+            <SegmentedControlItem Value="month">Month</SegmentedControlItem>
+        </SegmentedControl>
+        <SegmentedControl Size="sm" FullWidth="@(true)" DefaultValue="list" aria-label="Layout">
+            <SegmentedControlItem Value="list">☰ List</SegmentedControlItem>
+            <SegmentedControlItem Value="grid">Grid</SegmentedControlItem>
+            <SegmentedControlItem Value="map" Disabled="@(true)">Map</SegmentedControlItem>
+        </SegmentedControl>
+        """;
+}

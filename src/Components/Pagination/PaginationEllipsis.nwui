@@ -1,0 +1,13 @@
+@namespace NetWasmBlueprint
+@* An ellipsis indicator representing truncated page ranges inside a PaginationItem. *@
+<span aria-hidden="true" data-slot="pagination-ellipsis" class="@(Classes)" @attributes="Attributes">@render(ChildContent) { <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="size-4"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg> }<span class="sr-only">@(Label.Value)</span></span>
+
+@prop string Label = "More pages";
+
+@code {
+    /// <summary>The base Tailwind classes for the pagination ellipsis indicator.</summary>
+    public const string Classes = "flex size-9 items-center justify-center";
+
+    /// <summary>Optional custom icon content. Defaults to a horizontal three-dot ellipsis SVG.</summary>
+    public Slot? ChildContent { get; set; }
+}

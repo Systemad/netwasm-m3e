@@ -1,0 +1,23 @@
+{
+  "name": "chip",
+  "title": "Chip",
+  "description": "An interactive pill chip supporting selection, dismissal, visual variants, sizes, leading icons, and grouping via ChipSet.",
+  "keywords": [
+    "chip",
+    "tag",
+    "pill",
+    "filter",
+    "selectable",
+    "dismissible"
+  ],
+  "files": [
+    "Chip.nwui",
+    "ChipSet.nwui"
+  ],
+  "dependencies": {
+    "nuget": [
+      "NwUi"
+    ]
+  },
+  "registryDependencies": []
+}

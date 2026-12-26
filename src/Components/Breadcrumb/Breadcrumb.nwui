@@ -1,0 +1,8 @@
+@namespace NetWasmBlueprint
+@* A navigation landmark displaying the user's current location within a hierarchy. Compose with BreadcrumbList, BreadcrumbItem, BreadcrumbLink, BreadcrumbPage, BreadcrumbSeparator, and BreadcrumbEllipsis. *@
+<nav data-slot="breadcrumb" aria-label="breadcrumb" @attributes="Attributes">@render(ChildContent)</nav>
+
+@code {
+    /// <summary>The breadcrumb content, typically a <see cref="BreadcrumbList"/>.</summary>
+    public Slot? ChildContent { get; set; }
+}

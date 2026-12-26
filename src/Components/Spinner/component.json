@@ -1,0 +1,22 @@
+{
+  "name": "spinner",
+  "title": "Spinner",
+  "description": "An accessible circular loading indicator with five size presets, reduced-motion support, and screen-reader status text.",
+  "keywords": [
+    "spinner",
+    "loading",
+    "loader",
+    "status",
+    "activity",
+    "indicator"
+  ],
+  "files": [
+    "Spinner.nwui"
+  ],
+  "dependencies": {
+    "nuget": [
+      "NwUi"
+    ]
+  },
+  "registryDependencies": []
+}

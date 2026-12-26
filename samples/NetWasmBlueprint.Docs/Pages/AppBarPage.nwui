@@ -1,0 +1,233 @@
+@namespace NetWasmBlueprint.Docs.Pages
+@using NetWasmBlueprint
+@using NetWasmBlueprint.Docs.Components.UI
+@using NetWasmBlueprint.Docs.Shared
+@using NwUi.Icons
+<DocPage RegistryName="appbar"
+         Title="AppBar"
+         Description="A compact top app bar header with optional back navigation, custom leading and title slots, trailing actions, supplementary content, and position and surface variants.">
+    <Example Title="Title, subtitle, back button, and actions"
+             Description="Renders a semantic header with a 44px back button, truncated title and subtitle, and trailing action controls. Previews use static positioning to stay inside the example frame."
+             Source="@BasicSource"
+             data-testid="app-bar-basic-example">
+        <div class="flex w-full max-w-lg flex-col gap-3">
+            <div class="overflow-hidden rounded-lg border border-border bg-background">
+                <AppBar Title="Project notes"
+                        Subtitle="Updated just now"
+                        Position="static"
+                        SafeArea="@(false)"
+                        ShowBackButton="@(true)"
+                        BackAriaLabel="Back to projects"
+                        OnBack="@(() => OnBackTriggered())"
+                        data-testid="app-bar-basic">
+                    <template slot="Actions">
+                        <Button Variant="ghost"
+                                Size="icon"
+                                aria-label="Save notes"
+                                data-testid="app-bar-save-btn"
+                                @onclick="() => OnSaveNotes()">
+                            <Icon Of="@Lucide.Check" />
+                        </Button>
+                        <Button Variant="ghost"
+                                Size="icon"
+                                aria-label="Share notes"
+                                data-testid="app-bar-share-btn"
+                                @onclick="() => OnShareNotes()">
+                            <Icon Of="@Lucide.Share2" />
+                        </Button>
+                    </template>
+                </AppBar>
+            </div>
+            <p role="status" class="text-sm text-muted-foreground" data-testid="app-bar-basic-status">@basicStatus</p>
+        </div>
+    </Example>
+
+    <Example Title="Variants"
+             Description="Supports default, bordered, elevated, and transparent surface variants."
+             Source="@VariantsSource"
+             data-testid="app-bar-variants-example">
+        <div class="flex w-full max-w-lg flex-col gap-4">
+            <AppBar Position="static"
+                    SafeArea="@(false)"
+                    Variant="default"
+                    Title="Default variant"
+                    Subtitle="Bottom border with theme background"
+                    data-testid="app-bar-variant-default" />
+            <AppBar Position="static"
+                    SafeArea="@(false)"
+                    Variant="bordered"
+                    Title="Bordered variant"
+                    Subtitle="Full card border for framed containers"
+                    class="rounded-lg"
+                    data-testid="app-bar-variant-bordered" />
+            <AppBar Position="static"
+                    SafeArea="@(false)"
+                    Variant="elevated"
+                    Title="Elevated variant"
+                    Subtitle="Subtle drop shadow without border"
+                    class="rounded-lg"
+                    data-testid="app-bar-variant-elevated" />
+            <div class="rounded-lg bg-muted/50 p-2">
+                <AppBar Position="static"
+                        SafeArea="@(false)"
+                        Variant="transparent"
+                        Title="Transparent variant"
+                        Subtitle="Blends into underlying hero surfaces"
+                        data-testid="app-bar-variant-transparent" />
+            </div>
+        </div>
+    </Example>
+
+    <Example Title="Custom Leading, TitleContent, and ChildContent slots"
+             Description="Supply Leading to replace the back button, TitleContent to replace Title and Subtitle, and ChildContent for a secondary row inside the header."
+             Source="@SlotsSource"
+             data-testid="app-bar-slots-example">
+        <div class="w-full max-w-lg overflow-hidden rounded-lg border border-border bg-background">
+            <AppBar Position="static"
+                    SafeArea="@(false)"
+                    ShowBackButton="@(true)"
+                    data-testid="app-bar-slots">
+                <template slot="Leading">
+                    <Button Variant="ghost" Size="icon" aria-label="Open menu">
+                        <Icon Of="@Lucide.Menu" />
+                    </Button>
+                </template>
+                <template slot="TitleContent">
+                    <div class="flex items-center gap-2">
+                        <span class="truncate font-semibold text-foreground">Team journal</span>
+                        <Badge Variant="secondary">Shared</Badge>
+                    </div>
+                </template>
+                <template slot="Actions">
+                    <Button Variant="outline" Size="sm">Publish</Button>
+                </template>
+                <div class="flex w-full items-center justify-between gap-2 text-xs text-muted-foreground">
+                    <span>4 active collaborators</span>
+                    <span>Draft synced</span>
+                </div>
+            </AppBar>
+        </div>
+    </Example>
+
+    <Example Title="Interactive state"
+             Description="Toggle surface variant, back button visibility, subtitle text, and inspect live back callback count."
+             data-testid="app-bar-interactive-example">
+        <div class="flex w-full max-w-lg flex-col gap-5">
+            <div class="overflow-hidden rounded-lg border border-dashed border-border bg-muted/20 p-3">
+                <AppBar Position="static"
+                        SafeArea="@(false)"
+                        Variant="@(new Prop<string>(() => interactiveVariant.Value ?? "default"))"
+                        Title="Order #1042"
+                        Subtitle="@(new Prop<string?>(() => showSubtitle.Value ? "Shipped via express courier" : null))"
+                        ShowBackButton="@showBack"
+                        OnBack="@(() => backCount.Value++)"
+                        data-testid="app-bar-interactive">
+                    <template slot="Actions">
+                        <Button Variant="ghost" Size="icon" aria-label="Order settings">
+                            <Icon Of="@Lucide.Settings" />
+                        </Button>
+                    </template>
+                </AppBar>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <Select Value="@interactiveVariant">
+                    <SelectTrigger Size="sm" aria-label="AppBar variant" data-testid="app-bar-variant-select" class="w-40">
+                        <SelectValue Placeholder="Variant" />
+                    </SelectTrigger>
+                    <SelectContent aria-label="AppBar variant">
+                        <SelectItem Value="default" TextValue="Default">Default</SelectItem>
+                        <SelectItem Value="bordered" TextValue="Bordered">Bordered</SelectItem>
+                        <SelectItem Value="elevated" TextValue="Elevated">Elevated</SelectItem>
+                        <SelectItem Value="transparent" TextValue="Transparent">Transparent</SelectItem>
+                    </SelectContent>
+                </Select>
+                <Button Variant="secondary" Size="sm" data-testid="app-bar-toggle-back" @onclick="() => showBack.Value = !showBack.Value">
+                    @(showBack.Value ? "Hide back" : "Show back")
+                </Button>
+                <Button Variant="outline" Size="sm" data-testid="app-bar-toggle-subtitle" @onclick="() => showSubtitle.Value = !showSubtitle.Value">
+                    @(showSubtitle.Value ? "Hide subtitle" : "Show subtitle")
+                </Button>
+            </div>
+            <p role="status" class="text-sm text-muted-foreground" data-testid="app-bar-back-count">Back clicks: @backCount</p>
+        </div>
+    </Example>
+
+    <Separator />
+
+    <section class="flex flex-col gap-6">
+        <h2 class="text-xl font-semibold tracking-tight">API reference</h2>
+        <ApiTable Title="AppBar" Rows="@AppBarRows" />
+    </section>
+</DocPage>
+
+@code {
+    private readonly Signal<string> basicStatus = new("Use the back, save, or share actions.");
+    private readonly Signal<string?> interactiveVariant = new("default");
+    private readonly Signal<bool> showBack = new(true);
+    private readonly Signal<bool> showSubtitle = new(true);
+    private readonly Signal<int> backCount = new(0);
+
+    private void OnBackTriggered() => basicStatus.Value = "Back action triggered";
+
+    private void OnSaveNotes() => basicStatus.Value = "Notes saved";
+
+    private void OnShareNotes() => basicStatus.Value = "Share sheet opened";
+
+    private const string BasicSource = """
+        <AppBar Title="Project notes"
+                Subtitle="Updated just now"
+                ShowBackButton="@(true)"
+                BackAriaLabel="Back to projects"
+                OnBack="@(() => GoBack())">
+            <template slot="Actions">
+                <Button Variant="ghost" Size="icon" aria-label="Save notes">
+                    <Icon Of="@Lucide.Check" />
+                </Button>
+            </template>
+        </AppBar>
+        """;
+
+    private const string VariantsSource = """
+        <AppBar Position="static" Variant="default" Title="Default variant" />
+        <AppBar Position="static" Variant="bordered" Title="Bordered variant" />
+        <AppBar Position="static" Variant="elevated" Title="Elevated variant" />
+        <AppBar Position="static" Variant="transparent" Title="Transparent variant" />
+        """;
+
+    private const string SlotsSource = """
+        <AppBar Position="static">
+            <template slot="Leading">
+                <Button Variant="ghost" Size="icon" aria-label="Open menu">
+                    <Icon Of="@Lucide.Menu" />
+                </Button>
+            </template>
+            <template slot="TitleContent">
+                <div class="flex items-center gap-2">
+                    <span class="truncate font-semibold">Team journal</span>
+                    <Badge Variant="secondary">Shared</Badge>
+                </div>
+            </template>
+            <template slot="Actions">
+                <Button Variant="outline" Size="sm">Publish</Button>
+            </template>
+            <div class="text-xs text-muted-foreground">4 active collaborators</div>
+        </AppBar>
+        """;
+
+    private static readonly ApiTable.ApiRow[] AppBarRows =
+    [
+        new("Title", "Prop<string?>", "null", "Title text rendered in a truncated semibold container when TitleContent is not set."),
+        new("Subtitle", "Prop<string?>", "null", "Optional muted secondary text shown below Title when TitleContent is not set."),
+        new("ShowBackButton", "Prop<bool>", "false", "Displays a 44px back navigation button with an RTL-aware arrow icon when Leading is not set."),
+        new("BackAriaLabel", "Prop<string>", "\"Go back\"", "Accessible aria-label on the built-in back button; blank values fall back to \"Go back\"."),
+        new("OnBack", "Action?", "null", "Callback invoked when the built-in back button is clicked."),
+        new("Position", "Prop<string>", "\"sticky\"", "Header positioning mode: sticky, fixed, or static. Unknown values normalize to sticky."),
+        new("Variant", "Prop<string>", "\"default\"", "Surface variant: default, bordered, elevated, or transparent. Unknown values normalize to default."),
+        new("SafeArea", "Prop<bool>", "true", "Adds top padding for env(safe-area-inset-top) on full-screen mobile layouts."),
+        new("Leading", "Slot?", "null", "Optional leading slot at the start of the bar; takes precedence over ShowBackButton."),
+        new("TitleContent", "Slot?", "null", "Optional custom title slot replacing both Title and Subtitle."),
+        new("Actions", "Slot?", "null", "Optional non-shrinking trailing actions slot at the end of the bar."),
+        new("ChildContent", "Slot?", "null", "Optional supplementary content rendered inside the header below the primary row."),
+        new("Attributes", "Content[]", "[]", "Additional HTML attributes and classes splatted onto the root header element."),
+    ];
+}

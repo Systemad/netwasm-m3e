@@ -1,0 +1,15 @@
+@namespace NetWasmBlueprint.Docs.Shared
+@* A code snippet block for installation commands and component usage examples. *@
+<div data-slot="code-block" class="overflow-hidden rounded-lg border bg-muted/40">
+    @if (!string.IsNullOrWhiteSpace(Label)) {
+        <div class="border-b bg-muted/60 px-4 py-2 text-xs font-medium text-muted-foreground">@(Label!)</div>
+    }
+    <pre class="overflow-x-auto p-4 font-mono text-xs leading-relaxed text-foreground"><code>@(Source.Value)</code></pre>
+</div>
+
+@prop string Source = "";
+
+@code {
+    /// <summary>Optional header label shown above the snippet.</summary>
+    public string? Label { get; set; }
+}

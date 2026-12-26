@@ -1,0 +1,22 @@
+{
+  "name": "slider",
+  "title": "Slider",
+  "description": "An accessible range slider built on a native range input with a styled visual track, logical inline-start filled bar, size variants, and optional value readout.",
+  "keywords": [
+    "slider",
+    "range",
+    "input",
+    "form",
+    "number",
+    "volume"
+  ],
+  "files": [
+    "Slider.cs"
+  ],
+  "dependencies": {
+    "nuget": [
+      "NwUi"
+    ]
+  },
+  "registryDependencies": []
+}

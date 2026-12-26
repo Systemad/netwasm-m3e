@@ -1,0 +1,137 @@
+@namespace NetWasmBlueprint
+@using System
+@* A compact top app bar (<header>) with optional back button or custom leading content, title and subtitle or custom title content, trailing actions, supplementary content, and configurable position and surface variants. *@
+<header data-slot="app-bar"
+        data-position="@(NormalizePosition(Position.Value))"
+        data-variant="@(NormalizeVariant(Variant.Value))"
+        class="@(Classes(Position.Value, Variant.Value, SafeArea.Value))"
+        @attributes="Attributes">
+    @if (HasMainRow()) {
+        <div data-slot="app-bar-row" class="flex min-h-14 items-center gap-2 px-3">
+            @if (Leading is not null) {
+                <div data-slot="app-bar-leading" class="flex shrink-0 items-center">
+                    @render(Leading)
+                </div>
+            }
+            @if (Leading is null && ShowBackButton.Value) {
+                <button type="button"
+                        data-slot="app-bar-back"
+                        aria-label="@(ResolveBackAriaLabel(BackAriaLabel.Value))"
+                        class="@(BackButtonClasses)"
+                        @onclick="() => HandleBack()">
+                    <svg xmlns="http://www.w3.org/2000/svg"
+                         viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="2"
+                         stroke-linecap="round"
+                         stroke-linejoin="round"
+                         aria-hidden="true"
+                         class="size-5 rtl:rotate-180">
+                        <path d="m12 19-7-7 7-7"></path>
+                        <path d="M19 12H5"></path>
+                    </svg>
+                </button>
+            }
+            <div data-slot="app-bar-title-group" class="min-w-0 flex-1">
+                @render(TitleContent)
+                @if (TitleContent is null && !string.IsNullOrWhiteSpace(Title.Value)) {
+                    <div data-slot="app-bar-title" class="truncate text-base font-semibold leading-tight text-foreground">@(Title.Value ?? "")</div>
+                }
+                @if (TitleContent is null && !string.IsNullOrWhiteSpace(Subtitle.Value)) {
+                    <div data-slot="app-bar-subtitle" class="truncate text-xs text-muted-foreground">@(Subtitle.Value ?? "")</div>
+                }
+            </div>
+            @if (Actions is not null) {
+                <div data-slot="app-bar-actions" class="flex shrink-0 items-center gap-1">
+                    @render(Actions)
+                </div>
+            }
+        </div>
+    }
+    @if (ChildContent is not null) {
+        <div data-slot="app-bar-content" class="flex min-h-12 items-center gap-2 px-3 pb-2">
+            @render(ChildContent)
+        </div>
+    }
+</header>
+
+@prop string? Title;
+@prop string? Subtitle;
+@prop bool ShowBackButton = false;
+@prop string BackAriaLabel = "Go back";
+@prop string Position = "sticky";
+@prop string Variant = "default";
+@prop bool SafeArea = true;
+
+@code {
+    /// <summary>The base Tailwind classes for the built-in back navigation button, maintaining a 44px minimum touch target.</summary>
+    public const string BackButtonClasses =
+        "inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-md text-foreground transition-colors " +
+        "hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2";
+
+    /// <summary>Callback invoked when the built-in back button is clicked. Performs no navigation on its own.</summary>
+    public Action? OnBack { get; set; }
+
+    /// <summary>Optional custom content at the start of the bar. Takes precedence over <see cref="ShowBackButton"/>.</summary>
+    public Slot? Leading { get; set; }
+
+    /// <summary>Optional custom title area replacing both <see cref="Title"/> and <see cref="Subtitle"/>.</summary>
+    public Slot? TitleContent { get; set; }
+
+    /// <summary>Optional trailing actions rendered in a non-shrinking flex row at the end of the bar.</summary>
+    public Slot? Actions { get; set; }
+
+    /// <summary>Optional supplementary content rendered below the primary app bar row inside the header.</summary>
+    public Slot? ChildContent { get; set; }
+
+    /// <summary>Normalizes the position mode to <c>sticky</c>, <c>fixed</c>, or <c>static</c>, defaulting to <c>sticky</c>.</summary>
+    public static string NormalizePosition(string? position) => position switch
+    {
+        "fixed" => "fixed",
+        "static" => "static",
+        _ => "sticky",
+    };
+
+    /// <summary>Normalizes the surface variant to <c>default</c>, <c>bordered</c>, <c>elevated</c>, or <c>transparent</c>.</summary>
+    public static string NormalizeVariant(string? variant) => variant switch
+    {
+        "bordered" => "bordered",
+        "elevated" => "elevated",
+        "transparent" => "transparent",
+        _ => "default",
+    };
+
+    /// <summary>Resolves the accessible label for the back button, falling back to <c>Go back</c> when blank.</summary>
+    public static string ResolveBackAriaLabel(string? label) =>
+        label is null || string.IsNullOrWhiteSpace(label) ? "Go back" : label;
+
+    /// <summary>The app bar root classes for the given position, variant, and safe-area inset setting.</summary>
+    public static string Classes(string? position = "sticky", string? variant = "default", bool safeArea = true) =>
+        "w-full " +
+        NormalizePosition(position) switch
+        {
+            "fixed" => "fixed inset-x-0 top-0 z-30",
+            "static" => "relative",
+            _ => "sticky top-0 z-30",
+        } +
+        " " +
+        NormalizeVariant(variant) switch
+        {
+            "bordered" => "border border-border bg-card text-card-foreground",
+            "elevated" => "bg-background text-foreground shadow-md",
+            "transparent" => "bg-transparent text-foreground",
+            _ => "border-b border-border bg-background text-foreground",
+        } +
+        (safeArea ? " pt-[env(safe-area-inset-top)]" : "");
+
+    private bool HasMainRow() =>
+        Leading is not null
+        || ShowBackButton.Value
+        || TitleContent is not null
+        || !string.IsNullOrWhiteSpace(Title.Value)
+        || !string.IsNullOrWhiteSpace(Subtitle.Value)
+        || Actions is not null;
+
+    private void HandleBack() => OnBack?.Invoke();
+}

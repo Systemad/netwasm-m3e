@@ -1,0 +1,245 @@
+@namespace NetWasmBlueprint.Docs.Pages
+@using System
+@using NetWasmBlueprint
+@using NetWasmBlueprint.Docs.Components.UI
+@using NetWasmBlueprint.Docs.Shared
+@using NwUi.Icons
+<DocPage RegistryName="toggle"
+         Title="Toggle"
+         Description="A two-state toggle button and single- or multiple-selection toggle group with default and outline variants, size presets, and full ARIA pressed semantics.">
+    <Example Title="Default & outline toggle"
+             Description="Standalone native toggle buttons supporting controlled Signal binding, uncontrolled default state, variants, icons, and disabled state."
+             Source="@ToggleBasicSource"
+             data-testid="toggle-basic-example">
+        <div class="flex flex-wrap items-center gap-3">
+            <Toggle Pressed="@bookmarkPressed"
+                    aria-label="Toggle bookmark"
+                    data-testid="toggle-default">
+                <Icon Of="@Lucide.Bookmark" />
+                <span>Bookmark</span>
+            </Toggle>
+            <Toggle Variant="outline"
+                    DefaultPressed="@(true)"
+                    OnPressedChange="@(pressed => alertStatus.Value = pressed)"
+                    aria-label="Toggle alerts"
+                    data-testid="toggle-outline">
+                <Icon Of="@Lucide.Bell" />
+                <span>Alerts</span>
+            </Toggle>
+            <Toggle Variant="outline"
+                    Disabled="@(true)"
+                    aria-label="Locked toggle"
+                    data-testid="toggle-disabled">
+                <Icon Of="@Lucide.Lock" />
+                <span>Locked</span>
+            </Toggle>
+            <span class="text-xs text-muted-foreground" data-testid="toggle-basic-status">
+                Bookmark: @(bookmarkPressed.Value ? "on" : "off") · Alerts: @(alertStatus.Value ? "on" : "off")
+            </span>
+        </div>
+    </Example>
+
+    <Example Title="Sizes"
+             Description="Supports sm, default, and lg size presets on both standalone toggles and toggle groups."
+             Source="@SizesSource"
+             data-testid="toggle-sizes-example">
+        <div class="flex flex-wrap items-center gap-3">
+            <Toggle Variant="outline" Size="sm" DefaultPressed="@(true)" data-testid="toggle-size-sm">Small</Toggle>
+            <Toggle Variant="outline" Size="default" DefaultPressed="@(true)" data-testid="toggle-size-default">Default</Toggle>
+            <Toggle Variant="outline" Size="lg" DefaultPressed="@(true)" data-testid="toggle-size-lg">Large</Toggle>
+        </div>
+    </Example>
+
+    <Example Title="ToggleGroup — single selection (segmented control)"
+             Description="Use Type='single' with Variant='outline' for a connected segmented control that mirrors automatically in RTL."
+             Source="@SingleGroupSource"
+             data-testid="toggle-group-single-example">
+        <div class="flex flex-col items-center gap-3">
+            <ToggleGroup Type="single"
+                         Variant="outline"
+                         Value="@alignment"
+                         aria-label="Text alignment"
+                         data-testid="toggle-group-single">
+                <ToggleGroupItem Value="start" data-testid="toggle-group-single-start">Start</ToggleGroupItem>
+                <ToggleGroupItem Value="center" data-testid="toggle-group-single-center">Center</ToggleGroupItem>
+                <ToggleGroupItem Value="end" data-testid="toggle-group-single-end">End</ToggleGroupItem>
+            </ToggleGroup>
+            <span class="text-xs text-muted-foreground" data-testid="toggle-group-single-status">
+                Alignment: @(alignment.Value ?? "none")
+            </span>
+        </div>
+    </Example>
+
+    <Example Title="ToggleGroup — multiple selection"
+             Description="Use Type='multiple' to allow independent multi-select toggles with reactive IReadOnlyList&lt;string&gt; binding."
+             Source="@MultipleGroupSource"
+             data-testid="toggle-group-multiple-example">
+        <div class="flex flex-col items-center gap-3">
+            <ToggleGroup Type="multiple"
+                         Variant="outline"
+                         Values="@formats"
+                         aria-label="Text formatting"
+                         data-testid="toggle-group-multiple">
+                <ToggleGroupItem Value="bold" data-testid="toggle-group-multiple-bold">Bold</ToggleGroupItem>
+                <ToggleGroupItem Value="italic" data-testid="toggle-group-multiple-italic">Italic</ToggleGroupItem>
+                <ToggleGroupItem Value="underline" data-testid="toggle-group-multiple-underline">Underline</ToggleGroupItem>
+            </ToggleGroup>
+            <span class="text-xs text-muted-foreground" data-testid="toggle-group-multiple-status">
+                Formats: @(FormatList(formats.Value))
+            </span>
+        </div>
+    </Example>
+
+    <Example Title="Interactive playground"
+             Description="Switch variant, size, orientation, and disabled state reactively; ToggleGroupItem children update from scoped context without remounting."
+             data-testid="toggle-interactive-example">
+        <div class="flex w-full flex-col items-center gap-6">
+            <ToggleGroup Type="single"
+                         Variant="@(new Prop<string>(() => interactiveVariant.Value ?? "outline"))"
+                         Size="@(new Prop<string>(() => interactiveSize.Value ?? "default"))"
+                         Orientation="@(new Prop<string>(() => interactiveOrientation.Value ?? "horizontal"))"
+                         Disabled="@interactiveDisabled"
+                         Value="@interactiveSelection"
+                         aria-label="Workspace view"
+                         data-testid="toggle-group-interactive">
+                <ToggleGroupItem Value="list" data-testid="toggle-interactive-list">List</ToggleGroupItem>
+                <ToggleGroupItem Value="grid" data-testid="toggle-interactive-grid">Grid</ToggleGroupItem>
+                <ToggleGroupItem Value="board" data-testid="toggle-interactive-board">Board</ToggleGroupItem>
+            </ToggleGroup>
+
+            <div class="flex flex-wrap items-center justify-center gap-2">
+                <Select Value="@interactiveVariant">
+                    <SelectTrigger Size="sm" aria-label="Variant" data-testid="toggle-variant-select" class="w-32">
+                        <SelectValue Placeholder="Variant" />
+                    </SelectTrigger>
+                    <SelectContent aria-label="Variant">
+                        <SelectItem Value="default" TextValue="Default">Default</SelectItem>
+                        <SelectItem Value="outline" TextValue="Outline">Outline</SelectItem>
+                    </SelectContent>
+                </Select>
+                <Select Value="@interactiveSize">
+                    <SelectTrigger Size="sm" aria-label="Size" data-testid="toggle-size-select" class="w-32">
+                        <SelectValue Placeholder="Size" />
+                    </SelectTrigger>
+                    <SelectContent aria-label="Size">
+                        <SelectItem Value="sm" TextValue="Small (sm)">Small (sm)</SelectItem>
+                        <SelectItem Value="default" TextValue="Default">Default</SelectItem>
+                        <SelectItem Value="lg" TextValue="Large (lg)">Large (lg)</SelectItem>
+                    </SelectContent>
+                </Select>
+                <Select Value="@interactiveOrientation">
+                    <SelectTrigger Size="sm" aria-label="Orientation" data-testid="toggle-orientation-select" class="w-36">
+                        <SelectValue Placeholder="Orientation" />
+                    </SelectTrigger>
+                    <SelectContent aria-label="Orientation">
+                        <SelectItem Value="horizontal" TextValue="Horizontal">Horizontal</SelectItem>
+                        <SelectItem Value="vertical" TextValue="Vertical">Vertical</SelectItem>
+                    </SelectContent>
+                </Select>
+                <Button Variant="outline"
+                        Size="sm"
+                        data-testid="toggle-group-toggle-disabled"
+                        @onclick="() => interactiveDisabled.Value = !interactiveDisabled.Value">
+                    @(interactiveDisabled.Value ? "Enable group" : "Disable group")
+                </Button>
+                <span class="text-xs text-muted-foreground" data-testid="toggle-interactive-value">
+                    Selected: @(interactiveSelection.Value ?? "none")
+                </span>
+            </div>
+        </div>
+    </Example>
+
+    <Separator />
+
+    <section class="flex flex-col gap-6">
+        <h2 class="text-xl font-semibold tracking-tight">API reference</h2>
+        <ApiTable Title="Toggle" Rows="@ToggleRows" />
+        <ApiTable Title="ToggleGroup" Rows="@ToggleGroupRows" />
+        <ApiTable Title="ToggleGroupItem" Rows="@ToggleGroupItemRows" />
+    </section>
+</DocPage>
+
+@code {
+    private readonly Signal<bool> bookmarkPressed = new(false);
+    private readonly Signal<bool> alertStatus = new(true);
+    private readonly Signal<string?> alignment = new("center");
+    private readonly Signal<IReadOnlyList<string>> formats = new(new[] { "bold" });
+    private readonly Signal<string?> interactiveSelection = new("list");
+    private readonly Signal<string?> interactiveVariant = new("outline");
+    private readonly Signal<string?> interactiveSize = new("default");
+    private readonly Signal<string?> interactiveOrientation = new("horizontal");
+    private readonly Signal<bool> interactiveDisabled = new(false);
+
+    private static string FormatList(IReadOnlyList<string>? values) =>
+        values is null || values.Count == 0 ? "none" : string.Join(", ", values);
+
+    private const string ToggleBasicSource = """
+        <Toggle Pressed="@bookmarkPressed" aria-label="Toggle bookmark">
+            <Icon Of="@Lucide.Bookmark" />
+            <span>Bookmark</span>
+        </Toggle>
+        <Toggle Variant="outline" DefaultPressed="@(true)" aria-label="Toggle alerts">
+            <Icon Of="@Lucide.Bell" />
+            <span>Alerts</span>
+        </Toggle>
+        """;
+
+    private const string SizesSource = """
+        <Toggle Variant="outline" Size="sm" DefaultPressed="@(true)">Small</Toggle>
+        <Toggle Variant="outline" Size="default" DefaultPressed="@(true)">Default</Toggle>
+        <Toggle Variant="outline" Size="lg" DefaultPressed="@(true)">Large</Toggle>
+        """;
+
+    private const string SingleGroupSource = """
+        <ToggleGroup Type="single" Variant="outline" Value="@alignment" aria-label="Text alignment">
+            <ToggleGroupItem Value="start">Start</ToggleGroupItem>
+            <ToggleGroupItem Value="center">Center</ToggleGroupItem>
+            <ToggleGroupItem Value="end">End</ToggleGroupItem>
+        </ToggleGroup>
+        """;
+
+    private const string MultipleGroupSource = """
+        <ToggleGroup Type="multiple" Variant="outline" Values="@formats" aria-label="Text formatting">
+            <ToggleGroupItem Value="bold">Bold</ToggleGroupItem>
+            <ToggleGroupItem Value="italic">Italic</ToggleGroupItem>
+            <ToggleGroupItem Value="underline">Underline</ToggleGroupItem>
+        </ToggleGroup>
+        """;
+
+    private static readonly ApiTable.ApiRow[] ToggleRows =
+    [
+        new("Pressed", "Signal<bool>?", "null", "Controlled pressed state signal."),
+        new("DefaultPressed", "bool", "false", "Initial pressed state when Pressed is not supplied."),
+        new("OnPressedChange", "Action<bool>?", "null", "Callback invoked with the new pressed state on click."),
+        new("Variant", "Prop<string>", "\"default\"", "Visual style: default or outline."),
+        new("Size", "Prop<string>", "\"default\"", "Size preset: sm, default, or lg."),
+        new("Disabled", "Prop<bool>", "false", "Disables the toggle button and blocks click handling."),
+        new("ChildContent", "Slot?", "null", "Icon, label, or mixed content rendered inside the button."),
+        new("Attributes", "Content[]", "[]", "Additional HTML attributes and classes splatted onto the root button."),
+    ];
+
+    private static readonly ApiTable.ApiRow[] ToggleGroupRows =
+    [
+        new("Type", "Prop<string>", "\"single\"", "Selection mode: single or multiple."),
+        new("Variant", "Prop<string>", "\"default\"", "Shared visual style inherited by items: default or outline."),
+        new("Size", "Prop<string>", "\"default\"", "Shared size preset inherited by items: sm, default, or lg."),
+        new("Orientation", "Prop<string>", "\"horizontal\"", "Layout orientation: horizontal or vertical."),
+        new("Disabled", "Prop<bool>", "false", "Disables all items in the group."),
+        new("Value", "Signal<string?>?", "null", "Controlled selected value signal for single mode."),
+        new("DefaultValue", "string?", "null", "Initial selected value for uncontrolled single mode."),
+        new("OnValueChange", "Action<string?>?", "null", "Callback invoked when selection changes in single mode."),
+        new("Values", "Signal<IReadOnlyList<string>>?", "null", "Controlled selected values signal for multiple mode."),
+        new("DefaultValues", "IReadOnlyList<string>?", "null", "Initial selected values for uncontrolled multiple mode."),
+        new("OnValuesChange", "Action<IReadOnlyList<string>>?", "null", "Callback invoked when selection changes in multiple mode."),
+        new("ChildContent", "Slot?", "null", "ToggleGroupItem children rendered inside the group container."),
+        new("Attributes", "Content[]", "[]", "Additional HTML attributes and classes splatted onto the role=\"group\" container."),
+    ];
+
+    private static readonly ApiTable.ApiRow[] ToggleGroupItemRows =
+    [
+        new("Value", "Prop<string>", "\"\"", "Unique key toggled in the parent ToggleGroup."),
+        new("Disabled", "Prop<bool>", "false", "Disables this item independently of the parent group."),
+        new("ChildContent", "Slot?", "null", "Content rendered inside the item button."),
+        new("Attributes", "Content[]", "[]", "Additional HTML attributes and classes splatted onto the item button."),
+    ];
+}

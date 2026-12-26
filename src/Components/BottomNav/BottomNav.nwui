@@ -1,0 +1,120 @@
+@namespace NetWasmBlueprint
+@using System
+@* A bottom navigation landmark (<nav>) coordinating active selection, label visibility, and layout for child BottomNavItem destinations. *@
+<nav data-slot="bottom-nav"
+     data-variant="@(NormalizeVariant(Variant.Value))"
+     data-position="@(NormalizePosition(Position.Value))"
+     data-show-labels="@(ShowLabels.Value ? "true" : "false")"
+     aria-label="Bottom navigation"
+     class="@(Classes(Position.Value, Variant.Value, SafeArea.Value))"
+     @attributes="Attributes">
+    <div data-slot="bottom-nav-list" class="flex items-stretch gap-1">
+        @render(ChildContent)
+    </div>
+</nav>
+
+@prop string Variant = "default";
+@prop string Position = "fixed";
+@prop bool ShowLabels = true;
+@prop bool SafeArea = true;
+
+@code {
+    /// <summary>Shared reactive navigation context propagated from <see cref="BottomNav"/> to child <see cref="BottomNavItem"/> elements.</summary>
+    internal sealed class NavContext
+    {
+        internal static readonly Context<NavContext?> Current = new("NetWasmBlueprint.BottomNav.NavContext", null);
+
+        private readonly Func<string?> getActiveValue;
+        private readonly Func<bool> getShowLabels;
+        private readonly Action<string> select;
+
+        internal NavContext(Func<string?> getActiveValue, Func<bool> getShowLabels, Action<string> select)
+        {
+            this.getActiveValue = getActiveValue;
+            this.getShowLabels = getShowLabels;
+            this.select = select;
+        }
+
+        internal string? ActiveValue => getActiveValue();
+
+        internal bool ShowLabels => getShowLabels();
+
+        internal void Select(string value) => select(value);
+    }
+
+    /// <summary>Controlled active item value. Omit to let <see cref="BottomNav"/> manage selection from <see cref="DefaultValue"/>.</summary>
+    public Signal<string?>? Value { get; set; }
+
+    /// <summary>Initial active item value used when <see cref="Value"/> is not supplied.</summary>
+    public string? DefaultValue { get; set; }
+
+    /// <summary>Callback invoked when user activation selects a different item value.</summary>
+    public Action<string>? OnValueChange { get; set; }
+
+    /// <summary>The navigation destinations, typically <see cref="BottomNavItem"/> elements.</summary>
+    public Slot? ChildContent { get; set; }
+
+    private Signal<string?>? internalValue;
+
+    partial void OnInit()
+    {
+        var active = Value ?? (internalValue ??= new Signal<string?>(DefaultValue));
+        Provide(
+            NavContext.Current,
+            new NavContext(
+                () => active.Value,
+                () => ShowLabels.Value,
+                SelectValue));
+    }
+
+    /// <summary>Normalizes the surface variant to <c>default</c> or <c>floating</c>.</summary>
+    public static string NormalizeVariant(string? variant) => variant == "floating" ? "floating" : "default";
+
+    /// <summary>Normalizes the position mode to <c>fixed</c>, <c>sticky</c>, or <c>static</c>, defaulting to <c>fixed</c>.</summary>
+    public static string NormalizePosition(string? position) => position switch
+    {
+        "sticky" => "sticky",
+        "static" => "static",
+        _ => "fixed",
+    };
+
+    /// <summary>The bottom navigation root classes for the given position, variant, and safe-area inset setting.</summary>
+    public static string Classes(string? position = "fixed", string? variant = "default", bool safeArea = true)
+    {
+        var normalizedPosition = NormalizePosition(position);
+        var normalizedVariant = NormalizeVariant(variant);
+
+        if (normalizedVariant == "floating")
+        {
+            return normalizedPosition switch
+            {
+                "sticky" => "sticky bottom-4 z-30 mx-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-border bg-background/95 p-1 text-foreground shadow-lg backdrop-blur supports-[backdrop-filter]:bg-background/85" +
+                    (safeArea ? " mb-[env(safe-area-inset-bottom)]" : ""),
+                "static" => "relative mx-auto w-full max-w-md rounded-2xl border border-border bg-background/95 p-1 text-foreground shadow-lg backdrop-blur supports-[backdrop-filter]:bg-background/85",
+                _ => "fixed inset-x-0 bottom-4 z-30 mx-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-border bg-background/95 p-1 text-foreground shadow-lg backdrop-blur supports-[backdrop-filter]:bg-background/85" +
+                    (safeArea ? " mb-[env(safe-area-inset-bottom)]" : ""),
+            };
+        }
+
+        return "w-full border-t border-border bg-background text-foreground " +
+            normalizedPosition switch
+            {
+                "sticky" => "sticky bottom-0 z-30",
+                "static" => "relative",
+                _ => "fixed inset-x-0 bottom-0 z-30",
+            } +
+            (safeArea ? " pb-[env(safe-area-inset-bottom)]" : "");
+    }
+
+    private void SelectValue(string value)
+    {
+        var active = Value ?? (internalValue ??= new Signal<string?>(DefaultValue));
+        if (string.Equals(active.Peek(), value, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        active.Value = value;
+        OnValueChange?.Invoke(value);
+    }
+}

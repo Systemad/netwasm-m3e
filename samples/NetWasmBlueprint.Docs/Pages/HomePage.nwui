@@ -1,0 +1,267 @@
+@namespace NetWasmBlueprint.Docs.Pages
+@using NetWasmBlueprint
+@using NetWasmBlueprint.Docs.Components.UI
+@using NetWasmBlueprint.Docs.Shared
+<article class="flex flex-col gap-10">
+    <header class="flex flex-col gap-3">
+        <div class="flex items-center gap-2">
+            <Badge Variant="secondary">Extension Registry</Badge>
+            <Badge Variant="outline">NetWasm.UI.Kit v0.2.0</Badge>
+        </div>
+        <h1 class="text-3xl font-semibold tracking-tight">Extra components for NetWasm.UI.Kit</h1>
+        <p class="max-w-2xl text-muted-foreground">
+            NetWasmBlueprint ports missing Blazor Blueprint components as a third-party source registry for NetWasm.UI.Kit.
+            Install official Kit components directly, then pull extra components from this registry with the same CLI and theme tokens.
+        </p>
+    </header>
+
+    <CodeBlock Label="Register and install" Source="@("dotnet nwui registry add blueprint <registry-url>\ndotnet nwui add @blueprint/avatar @blueprint/progress @blueprint/table")" />
+
+    <section class="flex flex-col gap-4">
+        <h2 class="text-xl font-semibold tracking-tight">Extra</h2>
+        <div class="grid gap-4 sm:grid-cols-2">
+            <Link href="/appbar" class="block rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                <Card class="h-full transition-colors hover:border-foreground/30">
+                    <CardHeader>
+                        <CardTitle>App Bar</CardTitle>
+                        <CardDescription>Top navigation header with optional back button, title/subtitle, and action slots.</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <AppBar Position="static" Variant="bordered" Title="Workspace" Subtitle="12 components" ShowBackButton="@(true)" class="rounded-lg" />
+                    </CardContent>
+                </Card>
+            </Link>
+
+            <Link href="/avatar" class="block rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                <Card class="h-full transition-colors hover:border-foreground/30">
+                    <CardHeader>
+                        <CardTitle>Avatar</CardTitle>
+                        <CardDescription>Circular user avatar with automatic image fallback, status dots, and overlapping groups.</CardDescription>
+                    </CardHeader>
+                    <CardContent class="flex items-center gap-4">
+                        <Avatar ShowDot="@(true)" DotClass="bg-emerald-500">
+                            <AvatarFallback>AL</AvatarFallback>
+                        </Avatar>
+                        <AvatarGroup class="[&>[data-slot=avatar]]:border-card">
+                            <Avatar>
+                                <AvatarFallback>AL</AvatarFallback>
+                            </Avatar>
+                            <Avatar>
+                                <AvatarFallback>MK</AvatarFallback>
+                            </Avatar>
+                            <Avatar>
+                                <AvatarFallback>+3</AvatarFallback>
+                            </Avatar>
+                        </AvatarGroup>
+                    </CardContent>
+                </Card>
+            </Link>
+
+            <Link href="/bottomnav" class="block rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                <Card class="h-full transition-colors hover:border-foreground/30">
+                    <CardHeader>
+                        <CardTitle>Bottom Nav</CardTitle>
+                        <CardDescription>Mobile bottom navigation bar with active state, floating variant, and badges.</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <BottomNav Position="static" DefaultValue="home" class="rounded-lg border">
+                            <BottomNavItem Value="home" Label="Home" />
+                            <BottomNavItem Value="inbox" Label="Inbox" Badge="3" />
+                            <BottomNavItem Value="profile" Label="Profile" />
+                        </BottomNav>
+                    </CardContent>
+                </Card>
+            </Link>
+
+            <Link href="/breadcrumb" class="block rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                <Card class="h-full transition-colors hover:border-foreground/30">
+                    <CardHeader>
+                        <CardTitle>Breadcrumb</CardTitle>
+                        <CardDescription>Hierarchical trail with semantic nav landmark, RTL-aware separators, and ellipsis.</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <Breadcrumb>
+                            <BreadcrumbList>
+                                <BreadcrumbItem><BreadcrumbLink>Home</BreadcrumbLink></BreadcrumbItem>
+                                <BreadcrumbSeparator />
+                                <BreadcrumbItem><BreadcrumbLink>Extra</BreadcrumbLink></BreadcrumbItem>
+                                <BreadcrumbSeparator />
+                                <BreadcrumbItem><BreadcrumbPage>Breadcrumb</BreadcrumbPage></BreadcrumbItem>
+                            </BreadcrumbList>
+                        </Breadcrumb>
+                    </CardContent>
+                </Card>
+            </Link>
+
+            <Link href="/descriptionlist" class="block rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                <Card class="h-full transition-colors hover:border-foreground/30">
+                    <CardHeader>
+                        <CardTitle>Description List</CardTitle>
+                        <CardDescription>Semantic key-value metadata lists with vertical, horizontal, striped, and bordered layouts.</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <DescriptionList Orientation="horizontal" Columns="@(2)">
+                            <DescriptionListItem>
+                                <DescriptionListTerm>Registry</DescriptionListTerm>
+                                <DescriptionListDetails>blueprint</DescriptionListDetails>
+                            </DescriptionListItem>
+                            <DescriptionListItem>
+                                <DescriptionListTerm>Runtime</DescriptionListTerm>
+                                <DescriptionListDetails>NetWasm</DescriptionListDetails>
+                            </DescriptionListItem>
+                        </DescriptionList>
+                    </CardContent>
+                </Card>
+            </Link>
+
+            <Link href="/empty" class="block rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                <Card class="h-full transition-colors hover:border-foreground/30">
+                    <CardHeader>
+                        <CardTitle>Empty</CardTitle>
+                        <CardDescription>Empty state placeholder with optional icon, title, description, and action slots.</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <Empty Size="sm" Title="No items yet" Description="Create your first record to get started." class="py-4" />
+                    </CardContent>
+                </Card>
+            </Link>
+
+            <Link href="/image" class="block rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                <Card class="h-full transition-colors hover:border-foreground/30">
+                    <CardHeader>
+                        <CardTitle>Image</CardTitle>
+                        <CardDescription>Responsive image with aspect ratios, object-fit, loading placeholder, and error fallback.</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <Image Source="@PreviewImageSvg" Alt="Preview graphic" AspectRatio="video" Radius="md" class="max-h-24 w-full" />
+                    </CardContent>
+                </Card>
+            </Link>
+
+            <Link href="/item" class="block rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                <Card class="h-full transition-colors hover:border-foreground/30">
+                    <CardHeader>
+                        <CardTitle>Item</CardTitle>
+                        <CardDescription>Composable list row with media, title, description, actions, and separator parts.</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <Item Variant="outline" Size="sm">
+                            <ItemContent>
+                                <ItemTitle>Release notes</ItemTitle>
+                                <ItemDescription>Batch 2 components verified.</ItemDescription>
+                            </ItemContent>
+                        </Item>
+                    </CardContent>
+                </Card>
+            </Link>
+
+            <Link href="/navtabs" class="block rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                <Card class="h-full transition-colors hover:border-foreground/30">
+                    <CardHeader>
+                        <CardTitle>Nav Tabs</CardTitle>
+                        <CardDescription>Route-linked and stateful navigation tabs in underline and pill styles.</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <NavTabs Variant="pill" Size="sm" DefaultValue="overview">
+                            <NavTab Value="overview">Overview</NavTab>
+                            <NavTab Value="activity">Activity</NavTab>
+                            <NavTab Value="settings">Settings</NavTab>
+                        </NavTabs>
+                    </CardContent>
+                </Card>
+            </Link>
+
+            <Link href="/progress" class="block rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                <Card class="h-full transition-colors hover:border-foreground/30">
+                    <CardHeader>
+                        <CardTitle>Progress</CardTitle>
+                        <CardDescription>Accessible determinate and indeterminate progress bars with RTL support and labels.</CardDescription>
+                    </CardHeader>
+                    <CardContent class="flex flex-col gap-3">
+                        <Progress Value="@(68d)" ShowLabel="@(true)" aria-label="Example progress" />
+                    </CardContent>
+                </Card>
+            </Link>
+
+            <Link href="/sectionheader" class="block rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                <Card class="h-full transition-colors hover:border-foreground/30">
+                    <CardHeader>
+                        <CardTitle>Section Header</CardTitle>
+                        <CardDescription>Page and section header with configurable heading levels, eyebrow, description, and actions.</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <SectionHeader Size="sm" Title="Team members" Description="Manage workspace access." Separator="@(true)" />
+                    </CardContent>
+                </Card>
+            </Link>
+
+            <Link href="/table" class="block rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                <Card class="h-full transition-colors hover:border-foreground/30">
+                    <CardHeader>
+                        <CardTitle>Table</CardTitle>
+                        <CardDescription>Composable semantic HTML table with responsive scroll container and row selection states.</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <Table>
+                            <TableHeader>
+                                <TableRow>
+                                    <TableHead>Component</TableHead>
+                                    <TableHead class="text-end">Parts</TableHead>
+                                </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                                <TableRow>
+                                    <TableCell class="font-medium">Table</TableCell>
+                                    <TableCell class="text-end">8</TableCell>
+                                </TableRow>
+                            </TableBody>
+                        </Table>
+                    </CardContent>
+                </Card>
+            </Link>
+
+            @foreach (var item in MoreCards) {
+                <Link @key="item.Href" href="@item.Href" class="block rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                    <Card class="h-full transition-colors hover:border-foreground/30">
+                        <CardHeader>
+                            <CardTitle>@item.Title</CardTitle>
+                            <CardDescription>@item.Description</CardDescription>
+                        </CardHeader>
+                    </Card>
+                </Link>
+            }
+        </div>
+    </section>
+</article>
+
+@code {
+    private sealed record CardSummary(string Href, string Title, string Description);
+
+    private static readonly CardSummary[] MoreCards =
+    [
+        new("/aspectratio", "Aspect Ratio", "Responsive aspect-ratio container with standard presets and custom numeric ratios."),
+        new("/buttongroup", "Button Group", "Joins buttons seamlessly in horizontal or vertical layouts with logical RTL borders."),
+        new("/banner", "Banner", "Announce service changes with optional actions and dismissal."),
+        new("/highlighter", "Highlighter", "Mark literal search matches while preserving the original text."),
+        new("/link", "Link", "Style internal, external and unavailable links."),
+        new("/marker", "Marker", "Pair compact labels with dots or icons in a legend."),
+        new("/segmentedcontrol", "SegmentedControl", "Choose one option from a compact set of related views."),
+        new("/stat", "Stat", "Show a metric with its trend and comparison period."),
+        new("/chip", "Chip", "Interactive selectable and dismissible chips with variants, icons, and ChipSet."),
+        new("/kbd", "Kbd", "Semantic keyboard shortcut keys and grouped key combinations."),
+        new("/notificationbadge", "Notification Badge", "Positioned counter and dot indicator badge anchored to icons or avatars."),
+        new("/pagination", "Pagination", "Composable page links, active state, previous/next controls, and ellipsis."),
+        new("/rating", "Rating", "Accessible star rating with roving keyboard navigation and allow-clear support."),
+        new("/scrollarea", "Scroll Area", "CSS-first styled scroll viewport with vertical, horizontal, and hidden scrollbar modes."),
+        new("/slider", "Slider", "Accessible native range slider with inline-start fill track and live value readout."),
+        new("/spinner", "Spinner", "Accessible animated loading spinner with size scale and reduced-motion support."),
+        new("/stepper", "Stepper", "Multi-step workflow indicator with horizontal/vertical layouts and clickable steps."),
+        new("/timeinput", "Time Input", "Native time input styled with Kit tokens, Field binding, and validation states."),
+        new("/timeline", "Timeline", "Chronological event feed with status dots, connectors, headers, and timestamps."),
+        new("/toggle", "Toggle", "Pressable toggle buttons and ToggleGroup segmented controls (single & multiple)."),
+        new("/typography", "Typography", "Eleven semantic heading, prose, lead, muted, blockquote, and inline-code styles."),
+    ];
+
+    private const string PreviewImageSvg =
+        "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230ea5e9'/%3E%3Cstop offset='100%25' stop-color='%236366f1'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='320' height='180' fill='url(%23g)'/%3E%3Ccircle cx='248' cy='54' r='22' fill='%23ffffff' fill-opacity='0.85'/%3E%3Cpath d='M0 148 L96 86 L168 134 L224 98 L320 154 L320 180 L0 180 Z' fill='%230f172a' fill-opacity='0.3'/%3E%3C/svg%3E";
+}

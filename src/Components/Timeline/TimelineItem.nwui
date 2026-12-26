@@ -1,0 +1,59 @@
+@namespace NetWasmBlueprint
+@* An individual timeline entry (<li>) aligned along the logical inline-start rail with spacing inherited from its parent Timeline. *@
+<li data-slot="timeline-item"
+    data-state="@(NormalizeStatus(Status.Value))"
+    class="@(Classes(CurrentVariant(), CurrentSize()))"
+    @attributes="Attributes">@render(ChildContent)</li>
+
+@prop string Status = "default";
+
+@code {
+    /// <summary>The timeline item parts, typically <see cref="TimelineConnector"/>, <see cref="TimelineIcon"/>, and <see cref="TimelineContent"/>.</summary>
+    public Slot? ChildContent { get; set; }
+
+    private Timeline.LayoutContext? layout;
+
+    partial void OnInit()
+    {
+        layout = Use(Timeline.LayoutContext.Current);
+    }
+
+    private string CurrentVariant() => layout?.Variant ?? "default";
+
+    private string CurrentSize() => layout?.Size ?? "default";
+
+    /// <summary>Normalizes the item status to <c>default</c>, <c>completed</c>, <c>active</c>, <c>pending</c>, or <c>error</c>.</summary>
+    public static string NormalizeStatus(string? status) => status switch
+    {
+        "completed" => "completed",
+        "active" => "active",
+        "pending" => "pending",
+        "error" => "error",
+        _ => "default",
+    };
+
+    /// <summary>The timeline item container classes for the given variant and size.</summary>
+    public static string Classes(string? variant = "default", string? size = "default")
+    {
+        var normalizedVariant = Timeline.NormalizeVariant(variant);
+        var normalizedSize = Timeline.NormalizeSize(size);
+
+        var inset = normalizedSize switch
+        {
+            "sm" => "min-h-6 ps-9",
+            "lg" => "min-h-10 ps-14",
+            _ => "min-h-8 ps-12",
+        };
+
+        var spacing = normalizedVariant == "compact"
+            ? "pb-4 last:pb-0"
+            : normalizedSize switch
+            {
+                "sm" => "pb-5 last:pb-0",
+                "lg" => "pb-8 last:pb-0",
+                _ => "pb-6 last:pb-0",
+            };
+
+        return "group relative flex flex-col " + inset + " " + spacing;
+    }
+}

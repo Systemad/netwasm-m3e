@@ -1,0 +1,8 @@
+@namespace NetWasmBlueprint
+@* Title for a Banner display. *@
+<div data-slot="banner-title" class="font-semibold" @attributes="Attributes">@render(ChildContent)</div>
+
+@code {
+    /// <summary>Content displayed inside this part.</summary>
+    public Slot? ChildContent { get; set; }
+}

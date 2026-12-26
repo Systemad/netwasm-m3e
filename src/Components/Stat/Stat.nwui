@@ -1,0 +1,24 @@
+@namespace NetWasmBlueprint
+@* Metric with supporting context and trend. *@
+<div data-slot="stat" data-variant="@(Style)" data-size="@(Scale)"
+     class="@(Classes())" @attributes="Attributes">@render(ChildContent)</div>
+
+@prop string Variant = "card";
+@prop string Size = "default";
+
+@code {
+    /// <summary>Content displayed inside this part.</summary>
+    public Slot? ChildContent { get; set; }
+
+    private string Scale => Size.Value is "sm" or "lg" ? Size.Value : "default";
+    private string Style => Variant.Value == "plain" ? "plain" : "card";
+
+    private string Classes() => "flex flex-col gap-1 " +
+        (Style == "card" ? "rounded-lg border bg-card p-4 text-card-foreground " : "") +
+        (Scale switch
+        {
+            "sm" => "[&_[data-slot=stat-value]]:text-xl",
+            "lg" => "[&_[data-slot=stat-value]]:text-4xl",
+            _ => "[&_[data-slot=stat-value]]:text-3xl",
+        });
+}

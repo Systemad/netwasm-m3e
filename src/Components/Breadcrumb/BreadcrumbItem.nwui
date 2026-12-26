@@ -1,0 +1,11 @@
+@namespace NetWasmBlueprint
+@* An individual item within a BreadcrumbList, typically containing a BreadcrumbLink, BreadcrumbPage, or BreadcrumbEllipsis. *@
+<li data-slot="breadcrumb-item" class="@(Classes)" @attributes="Attributes">@render(ChildContent)</li>
+
+@code {
+    /// <summary>The base Tailwind classes for a breadcrumb list item.</summary>
+    public const string Classes = "inline-flex items-center gap-1.5";
+
+    /// <summary>The item content, typically a <see cref="BreadcrumbLink"/>, <see cref="BreadcrumbPage"/>, or <see cref="BreadcrumbEllipsis"/>.</summary>
+    public Slot? ChildContent { get; set; }
+}

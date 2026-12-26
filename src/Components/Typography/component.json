@@ -1,0 +1,39 @@
+{
+  "name": "typography",
+  "title": "Typography",
+  "description": "A collection of 11 semantic HTML typography components with consistent Tailwind v4 prose scales, logical RTL-safe borders and padding, and attribute forwarding.",
+  "keywords": [
+    "typography",
+    "heading",
+    "h1",
+    "h2",
+    "h3",
+    "h4",
+    "paragraph",
+    "blockquote",
+    "code",
+    "lead",
+    "muted",
+    "text",
+    "prose"
+  ],
+  "files": [
+    "TypographyH1.nwui",
+    "TypographyH2.nwui",
+    "TypographyH3.nwui",
+    "TypographyH4.nwui",
+    "TypographyP.nwui",
+    "TypographyBlockquote.nwui",
+    "TypographyInlineCode.nwui",
+    "TypographyLead.nwui",
+    "TypographyLarge.nwui",
+    "TypographySmall.nwui",
+    "TypographyMuted.nwui"
+  ],
+  "dependencies": {
+    "nuget": [
+      "NwUi"
+    ]
+  },
+  "registryDependencies": []
+}

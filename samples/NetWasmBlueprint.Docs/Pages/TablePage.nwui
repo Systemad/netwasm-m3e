@@ -1,0 +1,240 @@
+@namespace NetWasmBlueprint.Docs.Pages
+@using System
+@using NetWasmBlueprint
+@using NetWasmBlueprint.Docs.Components.UI
+@using NetWasmBlueprint.Docs.Shared
+<DocPage RegistryName="table"
+         Title="Table"
+         Description="A responsive semantic data table with header, body, footer, row, head, cell, and caption parts.">
+    <Example Title="Invoices"
+             Description="Compose Table with TableCaption, TableHeader, TableBody, TableFooter, TableRow, TableHead, and TableCell. Use logical text-start and text-end alignment for LTR and RTL layouts."
+             Source="@BasicSource"
+             data-testid="table-basic-example">
+        <div class="w-full">
+            <Table data-testid="invoices-table">
+                <TableCaption>A list of your recent invoices.</TableCaption>
+                <TableHeader>
+                    <TableRow>
+                        <TableHead class="w-[100px]">Invoice</TableHead>
+                        <TableHead>Status</TableHead>
+                        <TableHead>Method</TableHead>
+                        <TableHead class="text-end">Amount</TableHead>
+                    </TableRow>
+                </TableHeader>
+                <TableBody>
+                    @foreach (var invoice in Invoices) {
+                        <TableRow @key="invoice.Id">
+                            <TableCell class="font-medium">@(invoice.Id)</TableCell>
+                            <TableCell>
+                                <Badge Variant="@(invoice.Status == "Paid" ? "secondary" : "outline")">@(invoice.Status)</Badge>
+                            </TableCell>
+                            <TableCell>@(invoice.Method)</TableCell>
+                            <TableCell class="text-end">@(invoice.Amount)</TableCell>
+                        </TableRow>
+                    }
+                </TableBody>
+                <TableFooter>
+                    <TableRow>
+                        <TableCell colspan="3">Total</TableCell>
+                        <TableCell class="text-end">$2,500.00</TableCell>
+                    </TableRow>
+                </TableFooter>
+            </Table>
+        </div>
+    </Example>
+
+    <Example Title="Interactive row selection"
+             Description="Bind Selected on TableRow to reactively apply data-state='selected' and semantic muted highlighting."
+             Source="@SelectionSource"
+             data-testid="table-selection-example">
+        <div class="flex w-full flex-col gap-4">
+            <Table data-testid="selectable-table">
+                <TableHeader>
+                    <TableRow>
+                        <TableHead>Invoice</TableHead>
+                        <TableHead>Status</TableHead>
+                        <TableHead class="text-end">Amount</TableHead>
+                    </TableRow>
+                </TableHeader>
+                <TableBody>
+                    @foreach (var invoice in Invoices) {
+                        <TableRow @key="invoice.Id"
+                                  Selected="@(new Prop<bool>(() => string.Equals(selectedInvoice.Value, invoice.Id, StringComparison.Ordinal)))"
+                                  data-testid="@("selectable-row-" + invoice.Id)"
+                                  class="cursor-pointer"
+                                  @onclick="() => ToggleInvoice(invoice.Id)">
+                            <TableCell class="font-medium">@(invoice.Id)</TableCell>
+                            <TableCell>@(invoice.Status)</TableCell>
+                            <TableCell class="text-end">@(invoice.Amount)</TableCell>
+                        </TableRow>
+                    }
+                </TableBody>
+            </Table>
+            <div class="flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground">
+                <span data-testid="selected-invoice-label">Selected: @(selectedInvoice.Value ?? "None")</span>
+                <Button Variant="outline" Size="sm" data-testid="clear-selection" @onclick="() => selectedInvoice.Value = null">Clear selection</Button>
+            </div>
+        </div>
+    </Example>
+
+    <Example Title="Horizontal scroll container"
+             Description="Table wraps its native table element in an overflow-x-auto container so wide tables stay scrollable on narrow viewports."
+             data-testid="table-overflow-example">
+        <div class="w-full max-w-md">
+            <Table ContainerClass="rounded-md border" data-testid="wide-table">
+                <TableHeader>
+                    <TableRow>
+                        <TableHead>Invoice</TableHead>
+                        <TableHead>Customer</TableHead>
+                        <TableHead>Status</TableHead>
+                        <TableHead>Method</TableHead>
+                        <TableHead>Region</TableHead>
+                        <TableHead class="text-end">Amount</TableHead>
+                    </TableRow>
+                </TableHeader>
+                <TableBody>
+                    <TableRow>
+                        <TableCell class="font-medium">INV001</TableCell>
+                        <TableCell>Ada Lovelace</TableCell>
+                        <TableCell>Paid</TableCell>
+                        <TableCell>Credit Card</TableCell>
+                        <TableCell>Europe</TableCell>
+                        <TableCell class="text-end">$250.00</TableCell>
+                    </TableRow>
+                    <TableRow>
+                        <TableCell class="font-medium">INV002</TableCell>
+                        <TableCell>Grace Hopper</TableCell>
+                        <TableCell>Pending</TableCell>
+                        <TableCell>Bank Transfer</TableCell>
+                        <TableCell>North America</TableCell>
+                        <TableCell class="text-end">$150.00</TableCell>
+                    </TableRow>
+                </TableBody>
+            </Table>
+        </div>
+    </Example>
+
+    <Separator />
+
+    <section class="flex flex-col gap-6">
+        <h2 class="text-xl font-semibold tracking-tight">API reference</h2>
+        <ApiTable Title="Table" Rows="@TableRows" />
+        <ApiTable Title="TableHeader" Rows="@HeaderRows" />
+        <ApiTable Title="TableBody" Rows="@BodyRows" />
+        <ApiTable Title="TableFooter" Rows="@FooterRows" />
+        <ApiTable Title="TableRow" Rows="@RowRows" />
+        <ApiTable Title="TableHead" Rows="@HeadRows" />
+        <ApiTable Title="TableCell" Rows="@CellRows" />
+        <ApiTable Title="TableCaption" Rows="@CaptionRows" />
+    </section>
+</DocPage>
+
+@code {
+    private sealed record Invoice(string Id, string Status, string Method, string Amount);
+
+    private static readonly Invoice[] Invoices =
+    [
+        new("INV001", "Paid", "Credit Card", "$250.00"),
+        new("INV002", "Pending", "PayPal", "$150.00"),
+        new("INV003", "Unpaid", "Bank Transfer", "$350.00"),
+        new("INV004", "Paid", "Credit Card", "$450.00"),
+        new("INV005", "Paid", "PayPal", "$550.00"),
+        new("INV006", "Pending", "Bank Transfer", "$200.00"),
+        new("INV007", "Unpaid", "Credit Card", "$550.00"),
+    ];
+
+    private readonly Signal<string?> selectedInvoice = new("INV002");
+
+    private void ToggleInvoice(string id)
+    {
+        selectedInvoice.Value = string.Equals(selectedInvoice.Value, id, StringComparison.Ordinal)
+            ? null
+            : id;
+    }
+
+    private const string BasicSource = """
+        <Table>
+            <TableCaption>A list of your recent invoices.</TableCaption>
+            <TableHeader>
+                <TableRow>
+                    <TableHead class="w-[100px]">Invoice</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Method</TableHead>
+                    <TableHead class="text-end">Amount</TableHead>
+                </TableRow>
+            </TableHeader>
+            <TableBody>
+                <TableRow>
+                    <TableCell class="font-medium">INV001</TableCell>
+                    <TableCell>Paid</TableCell>
+                    <TableCell>Credit Card</TableCell>
+                    <TableCell class="text-end">$250.00</TableCell>
+                </TableRow>
+            </TableBody>
+            <TableFooter>
+                <TableRow>
+                    <TableCell colspan="3">Total</TableCell>
+                    <TableCell class="text-end">$2,500.00</TableCell>
+                </TableRow>
+            </TableFooter>
+        </Table>
+        """;
+
+    private const string SelectionSource = """
+        <TableRow Selected="@isSelected" @onclick="() => isSelected.Value = !isSelected.Value">
+            <TableCell class="font-medium">INV002</TableCell>
+            <TableCell>Pending</TableCell>
+            <TableCell class="text-end">$150.00</TableCell>
+        </TableRow>
+        """;
+
+    private static readonly ApiTable.ApiRow[] TableRows =
+    [
+        new("ContainerClass", "Prop<string?>", "null", "Optional Tailwind classes appended to the outer overflow-x-auto wrapper div."),
+        new("ChildContent", "Slot?", "null", "Table sections such as TableCaption, TableHeader, TableBody, and TableFooter."),
+        new("Attributes", "Content[]", "[]", "Additional HTML attributes and classes splatted onto the table element."),
+    ];
+
+    private static readonly ApiTable.ApiRow[] HeaderRows =
+    [
+        new("ChildContent", "Slot?", "null", "Header rows, typically TableRow containing TableHead cells."),
+        new("Attributes", "Content[]", "[]", "Additional HTML attributes and classes splatted onto the thead element."),
+    ];
+
+    private static readonly ApiTable.ApiRow[] BodyRows =
+    [
+        new("ChildContent", "Slot?", "null", "Data rows, typically TableRow containing TableCell elements."),
+        new("Attributes", "Content[]", "[]", "Additional HTML attributes and classes splatted onto the tbody element."),
+    ];
+
+    private static readonly ApiTable.ApiRow[] FooterRows =
+    [
+        new("ChildContent", "Slot?", "null", "Summary rows rendered in the table footer."),
+        new("Attributes", "Content[]", "[]", "Additional HTML attributes and classes splatted onto the tfoot element."),
+    ];
+
+    private static readonly ApiTable.ApiRow[] RowRows =
+    [
+        new("Selected", "Prop<bool>", "false", "Sets data-state=\"selected\" to apply selected row styling."),
+        new("ChildContent", "Slot?", "null", "Cells in the row (TableHead or TableCell)."),
+        new("Attributes", "Content[]", "[]", "Additional HTML attributes, classes, and events splatted onto the tr element."),
+    ];
+
+    private static readonly ApiTable.ApiRow[] HeadRows =
+    [
+        new("ChildContent", "Slot?", "null", "Column or row header label content."),
+        new("Attributes", "Content[]", "[]", "Additional HTML attributes and classes splatted onto the th element (defaults to scope=\"col\")."),
+    ];
+
+    private static readonly ApiTable.ApiRow[] CellRows =
+    [
+        new("ChildContent", "Slot?", "null", "Cell content."),
+        new("Attributes", "Content[]", "[]", "Additional HTML attributes and classes splatted onto the td element (for example colspan or text-end)."),
+    ];
+
+    private static readonly ApiTable.ApiRow[] CaptionRows =
+    [
+        new("ChildContent", "Slot?", "null", "Caption text describing the table."),
+        new("Attributes", "Content[]", "[]", "Additional HTML attributes and classes splatted onto the caption element."),
+    ];
+}

@@ -1,0 +1,389 @@
+@namespace NetWasmBlueprint.Docs.Pages
+@using NetWasmBlueprint
+@using NetWasmBlueprint.Docs.Components.UI
+@using NetWasmBlueprint.Docs.Shared
+@using NwUi.Icons
+<DocPage RegistryName="timeline"
+         Title="Timeline"
+         Description="A semantic chronological timeline with customizable icons, logical inline-start connectors, titles, timestamps, and descriptions that mirror cleanly in RTL.">
+    <Example Title="Default activity timeline"
+             Description="Compose TimelineItem with TimelineConnector, TimelineIcon, TimelineContent, TimelineHeader, TimelineTitle, TimelineTime, and TimelineDescription."
+             Source="@DefaultSource"
+             data-testid="timeline-default-example">
+        <div class="w-full max-w-2xl">
+            <Timeline data-testid="timeline-default">
+                <TimelineItem Status="completed">
+                    <TimelineConnector Color="primary" />
+                    <TimelineIcon Color="primary">
+                        <Icon Of="@Lucide.Check" />
+                    </TimelineIcon>
+                    <TimelineContent>
+                        <TimelineHeader>
+                            <TimelineTitle>Release v0.2.0 tagged</TimelineTitle>
+                            <TimelineTime DateTime="2026-03-14">Mar 14, 2026</TimelineTime>
+                        </TimelineHeader>
+                        <TimelineDescription>Published the updated NetWasmBlueprint source registry with zero custom JavaScript.</TimelineDescription>
+                    </TimelineContent>
+                </TimelineItem>
+                <TimelineItem Status="active">
+                    <TimelineConnector />
+                    <TimelineIcon Color="secondary">
+                        <Icon Of="@Lucide.Package" />
+                    </TimelineIcon>
+                    <TimelineContent>
+                        <TimelineHeader>
+                            <TimelineTitle>Consumer verification running</TimelineTitle>
+                            <TimelineTime DateTime="2026-03-15">Mar 15, 2026</TimelineTime>
+                        </TimelineHeader>
+                        <TimelineDescription>Installing components into a clean NwUi template via dotnet nwui add and checking Playwright assertions.</TimelineDescription>
+                    </TimelineContent>
+                </TimelineItem>
+                <TimelineItem Status="pending">
+                    <TimelineConnector />
+                    <TimelineIcon Color="muted" Variant="outline">
+                        <Icon Of="@Lucide.Compass" />
+                    </TimelineIcon>
+                    <TimelineContent>
+                        <TimelineHeader>
+                            <TimelineTitle>Documentation site deployment</TimelineTitle>
+                            <TimelineTime DateTime="2026-03-16">Mar 16, 2026</TimelineTime>
+                        </TimelineHeader>
+                        <TimelineDescription>Scheduled after all LTR, RTL, light, and dark visual checks pass.</TimelineDescription>
+                    </TimelineContent>
+                </TimelineItem>
+            </Timeline>
+        </div>
+    </Example>
+
+    <Example Title="Semantic icon colors and connector styles"
+             Description="Use default, primary, secondary, destructive, and muted tokens across solid or outline icons and solid, dashed, or dotted connectors."
+             Source="@ColorsSource"
+             data-testid="timeline-colors-example">
+        <div class="w-full max-w-2xl">
+            <Timeline data-testid="timeline-colors">
+                <TimelineItem Status="completed">
+                    <TimelineConnector Color="primary" Style="solid" />
+                    <TimelineIcon Color="primary" />
+                    <TimelineContent>
+                        <TimelineHeader>
+                            <TimelineTitle>Build succeeded</TimelineTitle>
+                            <TimelineTime>09:12</TimelineTime>
+                        </TimelineHeader>
+                        <TimelineDescription>Default indicator dot fallback with primary solid styling.</TimelineDescription>
+                    </TimelineContent>
+                </TimelineItem>
+                <TimelineItem Status="error">
+                    <TimelineConnector Color="destructive" Style="dashed" />
+                    <TimelineIcon Color="destructive">
+                        <Icon Of="@Lucide.Bell" />
+                    </TimelineIcon>
+                    <TimelineContent>
+                        <TimelineHeader>
+                            <TimelineTitle>Canary alert triggered</TimelineTitle>
+                            <TimelineTime>09:18</TimelineTime>
+                        </TimelineHeader>
+                        <TimelineDescription>Elevated latency detected in staging; dashed destructive connector highlights the incident window.</TimelineDescription>
+                    </TimelineContent>
+                </TimelineItem>
+                <TimelineItem Status="default">
+                    <TimelineConnector Style="dotted" />
+                    <TimelineIcon Color="default" Variant="outline" />
+                    <TimelineContent>
+                        <TimelineHeader>
+                            <TimelineTitle>Rollback completed</TimelineTitle>
+                            <TimelineTime>09:24</TimelineTime>
+                        </TimelineHeader>
+                        <TimelineDescription>Traffic restored to previous healthy revision.</TimelineDescription>
+                    </TimelineContent>
+                </TimelineItem>
+                <TimelineItem Status="pending">
+                    <TimelineIcon Color="muted" Variant="outline" />
+                    <TimelineContent>
+                        <TimelineHeader>
+                            <TimelineTitle>Post-mortem scheduled</TimelineTitle>
+                            <TimelineTime>Tomorrow</TimelineTime>
+                        </TimelineHeader>
+                        <TimelineDescription>Muted outline icon indicates an upcoming follow-up item.</TimelineDescription>
+                    </TimelineContent>
+                </TimelineItem>
+            </Timeline>
+        </div>
+    </Example>
+
+    <Example Title="Variants (compact and bordered)"
+             Description="Switch between default, compact, and bordered surfaces for audit logs or card-framed feeds."
+             Source="@VariantsSource"
+             data-testid="timeline-variants-example">
+        <div class="grid w-full grid-cols-1 gap-6 md:grid-cols-2">
+            <div class="flex flex-col gap-2">
+                <span class="text-xs font-medium text-muted-foreground">Compact (sm)</span>
+                <Timeline Variant="compact" Size="sm" data-testid="timeline-compact">
+                    <TimelineItem>
+                        <TimelineConnector />
+                        <TimelineIcon Color="primary" />
+                        <TimelineContent>
+                            <TimelineHeader>
+                                <TimelineTitle>PR opened</TimelineTitle>
+                                <TimelineTime>2h ago</TimelineTime>
+                            </TimelineHeader>
+                        </TimelineContent>
+                    </TimelineItem>
+                    <TimelineItem>
+                        <TimelineConnector />
+                        <TimelineIcon Color="secondary" />
+                        <TimelineContent>
+                            <TimelineHeader>
+                                <TimelineTitle>Review approved</TimelineTitle>
+                                <TimelineTime>1h ago</TimelineTime>
+                            </TimelineHeader>
+                        </TimelineContent>
+                    </TimelineItem>
+                    <TimelineItem>
+                        <TimelineIcon Color="primary" />
+                        <TimelineContent>
+                            <TimelineHeader>
+                                <TimelineTitle>Merged to main</TimelineTitle>
+                                <TimelineTime>15m ago</TimelineTime>
+                            </TimelineHeader>
+                        </TimelineContent>
+                    </TimelineItem>
+                </Timeline>
+            </div>
+            <div class="flex flex-col gap-2">
+                <span class="text-xs font-medium text-muted-foreground">Bordered</span>
+                <Timeline Variant="bordered" data-testid="timeline-bordered">
+                    <TimelineItem>
+                        <TimelineConnector Color="primary" />
+                        <TimelineIcon Color="primary">
+                            <Icon Of="@Lucide.User" />
+                        </TimelineIcon>
+                        <TimelineContent>
+                            <TimelineHeader>
+                                <TimelineTitle>Account created</TimelineTitle>
+                                <TimelineTime>Day 1</TimelineTime>
+                            </TimelineHeader>
+                            <TimelineDescription>Workspace provisioned for team onboarding.</TimelineDescription>
+                        </TimelineContent>
+                    </TimelineItem>
+                    <TimelineItem>
+                        <TimelineIcon Color="secondary">
+                            <Icon Of="@Lucide.Settings" />
+                        </TimelineIcon>
+                        <TimelineContent>
+                            <TimelineHeader>
+                                <TimelineTitle>Theme configured</TimelineTitle>
+                                <TimelineTime>Day 2</TimelineTime>
+                            </TimelineHeader>
+                            <TimelineDescription>Applied Tailwind v4 semantic tokens and RTL support.</TimelineDescription>
+                        </TimelineContent>
+                    </TimelineItem>
+                </Timeline>
+            </div>
+        </div>
+    </Example>
+
+    <Example Title="Interactive playground"
+             Description="Switch timeline variant, scale, connector line style, and icon variant reactively across descendant items."
+             data-testid="timeline-interactive-example">
+        <div class="flex w-full flex-col gap-6">
+            <Timeline Variant="@(new Prop<string>(() => interactiveVariant.Value ?? "default"))"
+                      Size="@(new Prop<string>(() => interactiveSize.Value ?? "default"))"
+                      data-testid="timeline-interactive">
+                <TimelineItem Status="completed">
+                    <TimelineConnector Style="@(new Prop<string>(() => interactiveConnectorStyle.Value ?? "solid"))"
+                                       Color="primary" />
+                    <TimelineIcon Color="primary"
+                                  Variant="@(new Prop<string>(() => interactiveIconOutline.Value ? "outline" : "solid"))">
+                        <Icon Of="@Lucide.Check" />
+                    </TimelineIcon>
+                    <TimelineContent>
+                        <TimelineHeader>
+                            <TimelineTitle>Design tokens audited</TimelineTitle>
+                            <TimelineTime DateTime="2026-04-01">Apr 1, 2026</TimelineTime>
+                        </TimelineHeader>
+                        <TimelineDescription>Verified logical CSS classes and dark mode surfaces.</TimelineDescription>
+                    </TimelineContent>
+                </TimelineItem>
+                <TimelineItem Status="active">
+                    <TimelineConnector Style="@(new Prop<string>(() => interactiveConnectorStyle.Value ?? "solid"))" />
+                    <TimelineIcon Color="secondary"
+                                  Variant="@(new Prop<string>(() => interactiveIconOutline.Value ? "outline" : "solid"))">
+                        <Icon Of="@Lucide.FileText" />
+                    </TimelineIcon>
+                    <TimelineContent>
+                        <TimelineHeader>
+                            <TimelineTitle>Component docs authored</TimelineTitle>
+                            <TimelineTime DateTime="2026-04-02">Apr 2, 2026</TimelineTime>
+                        </TimelineHeader>
+                        <TimelineDescription>Added interactive demos, API tables, and TUnit test suites.</TimelineDescription>
+                    </TimelineContent>
+                </TimelineItem>
+                <TimelineItem Status="pending">
+                    <TimelineConnector Style="@(new Prop<string>(() => interactiveConnectorStyle.Value ?? "solid"))" />
+                    <TimelineIcon Color="muted"
+                                  Variant="@(new Prop<string>(() => interactiveIconOutline.Value ? "outline" : "solid"))" />
+                    <TimelineContent>
+                        <TimelineHeader>
+                            <TimelineTitle>Final sign-off</TimelineTitle>
+                            <TimelineTime DateTime="2026-04-03">Apr 3, 2026</TimelineTime>
+                        </TimelineHeader>
+                        <TimelineDescription>Awaiting final browser check across desktop and mobile viewports.</TimelineDescription>
+                    </TimelineContent>
+                </TimelineItem>
+            </Timeline>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <Select Value="@interactiveVariant">
+                    <SelectTrigger Size="sm" aria-label="Variant" data-testid="timeline-variant-select" class="w-36">
+                        <SelectValue Placeholder="Variant" />
+                    </SelectTrigger>
+                    <SelectContent aria-label="Variant">
+                        <SelectItem Value="default" TextValue="Default">Default</SelectItem>
+                        <SelectItem Value="compact" TextValue="Compact">Compact</SelectItem>
+                        <SelectItem Value="bordered" TextValue="Bordered">Bordered</SelectItem>
+                    </SelectContent>
+                </Select>
+                <Select Value="@interactiveSize">
+                    <SelectTrigger Size="sm" aria-label="Size" data-testid="timeline-size-select" class="w-32">
+                        <SelectValue Placeholder="Size" />
+                    </SelectTrigger>
+                    <SelectContent aria-label="Size">
+                        <SelectItem Value="sm" TextValue="Small (sm)">Small (sm)</SelectItem>
+                        <SelectItem Value="default" TextValue="Default">Default</SelectItem>
+                        <SelectItem Value="lg" TextValue="Large (lg)">Large (lg)</SelectItem>
+                    </SelectContent>
+                </Select>
+                <Select Value="@interactiveConnectorStyle">
+                    <SelectTrigger Size="sm" aria-label="Connector style" data-testid="timeline-connector-select" class="w-36">
+                        <SelectValue Placeholder="Connector" />
+                    </SelectTrigger>
+                    <SelectContent aria-label="Connector style">
+                        <SelectItem Value="solid" TextValue="Solid">Solid</SelectItem>
+                        <SelectItem Value="dashed" TextValue="Dashed">Dashed</SelectItem>
+                        <SelectItem Value="dotted" TextValue="Dotted">Dotted</SelectItem>
+                    </SelectContent>
+                </Select>
+                <Button Variant="outline"
+                        Size="sm"
+                        data-testid="timeline-toggle-outline"
+                        @onclick="() => interactiveIconOutline.Value = !interactiveIconOutline.Value">
+                    @(interactiveIconOutline.Value ? "Solid Icons" : "Outline Icons")
+                </Button>
+            </div>
+        </div>
+    </Example>
+
+    <Separator />
+
+    <section class="flex flex-col gap-6">
+        <h2 class="text-xl font-semibold tracking-tight">API reference</h2>
+        <ApiTable Title="Timeline" Rows="@TimelineRows" />
+        <ApiTable Title="TimelineItem" Rows="@ItemRows" />
+        <ApiTable Title="TimelineConnector" Rows="@ConnectorRows" />
+        <ApiTable Title="TimelineIcon" Rows="@IconRows" />
+        <ApiTable Title="TimelineTime" Rows="@TimeRows" />
+        <ApiTable Title="TimelineContent, TimelineHeader, TimelineTitle, TimelineDescription" Rows="@PartRows" />
+    </section>
+</DocPage>
+
+@code {
+    private readonly Signal<string?> interactiveVariant = new("default");
+    private readonly Signal<string?> interactiveSize = new("default");
+    private readonly Signal<string?> interactiveConnectorStyle = new("solid");
+    private readonly Signal<bool> interactiveIconOutline = new(false);
+
+    private const string DefaultSource = """
+        <Timeline>
+            <TimelineItem Status="completed">
+                <TimelineConnector Color="primary" />
+                <TimelineIcon Color="primary">
+                    <Icon Of="@Lucide.Check" />
+                </TimelineIcon>
+                <TimelineContent>
+                    <TimelineHeader>
+                        <TimelineTitle>Release v0.2.0 tagged</TimelineTitle>
+                        <TimelineTime DateTime="2026-03-14">Mar 14, 2026</TimelineTime>
+                    </TimelineHeader>
+                    <TimelineDescription>Published the updated source registry.</TimelineDescription>
+                </TimelineContent>
+            </TimelineItem>
+        </Timeline>
+        """;
+
+    private const string ColorsSource = """
+        <Timeline>
+            <TimelineItem Status="error">
+                <TimelineConnector Color="destructive" Style="dashed" />
+                <TimelineIcon Color="destructive">
+                    <Icon Of="@Lucide.Bell" />
+                </TimelineIcon>
+                <TimelineContent>
+                    <TimelineHeader>
+                        <TimelineTitle>Canary alert triggered</TimelineTitle>
+                        <TimelineTime>09:18</TimelineTime>
+                    </TimelineHeader>
+                    <TimelineDescription>Elevated latency detected in staging.</TimelineDescription>
+                </TimelineContent>
+            </TimelineItem>
+        </Timeline>
+        """;
+
+    private const string VariantsSource = """
+        <Timeline Variant="compact" Size="sm">
+            <TimelineItem>
+                <TimelineConnector />
+                <TimelineIcon Color="primary" />
+                <TimelineContent>
+                    <TimelineHeader>
+                        <TimelineTitle>Merged to main</TimelineTitle>
+                        <TimelineTime>15m ago</TimelineTime>
+                    </TimelineHeader>
+                </TimelineContent>
+            </TimelineItem>
+        </Timeline>
+        """;
+
+    private static readonly ApiTable.ApiRow[] TimelineRows =
+    [
+        new("Variant", "Prop<string>", "\"default\"", "Container layout and surface: default, compact, or bordered."),
+        new("Size", "Prop<string>", "\"default\"", "Marker and rail scale inherited by children: sm, default, or lg."),
+        new("ChildContent", "Slot?", "null", "TimelineItem entries rendered inside the ordered list."),
+        new("Attributes", "Content[]", "[]", "Additional HTML attributes and classes splatted onto the root ol element."),
+    ];
+
+    private static readonly ApiTable.ApiRow[] ItemRows =
+    [
+        new("Status", "Prop<string>", "\"default\"", "Semantic state recorded on data-state: default, completed, active, pending, or error."),
+        new("ChildContent", "Slot?", "null", "TimelineConnector, TimelineIcon, and TimelineContent parts."),
+        new("Attributes", "Content[]", "[]", "Additional HTML attributes and classes splatted onto the li element."),
+    ];
+
+    private static readonly ApiTable.ApiRow[] ConnectorRows =
+    [
+        new("Style", "Prop<string>", "\"solid\"", "Line style: solid, dashed, or dotted."),
+        new("Color", "Prop<string>", "\"default\"", "Semantic color token: default, primary, secondary, destructive, or muted."),
+        new("Attributes", "Content[]", "[]", "Additional HTML attributes and classes splatted onto the decorative connector div."),
+    ];
+
+    private static readonly ApiTable.ApiRow[] IconRows =
+    [
+        new("Color", "Prop<string>", "\"default\"", "Semantic color token: default, primary, secondary, destructive, or muted."),
+        new("Variant", "Prop<string>", "\"solid\"", "Visual style: solid fill or outline ring."),
+        new("Size", "Prop<string?>", "null", "Optional size override (sm, default, lg); inherits parent Timeline size when null."),
+        new("ChildContent", "Slot?", "null", "Custom icon or glyph inside the circle; defaults to a centered dot."),
+        new("Attributes", "Content[]", "[]", "Additional HTML attributes and classes splatted onto the icon div."),
+    ];
+
+    private static readonly ApiTable.ApiRow[] TimeRows =
+    [
+        new("DateTime", "Prop<string?>", "null", "Optional machine-readable ISO date/time written to the HTML datetime attribute."),
+        new("ChildContent", "Slot?", "null", "Human-readable date or timestamp text."),
+        new("Attributes", "Content[]", "[]", "Additional HTML attributes and classes splatted onto the time element."),
+    ];
+
+    private static readonly ApiTable.ApiRow[] PartRows =
+    [
+        new("ChildContent", "Slot?", "null", "Content rendered inside TimelineContent (div), TimelineHeader (div), TimelineTitle (h3), or TimelineDescription (p)."),
+        new("Attributes", "Content[]", "[]", "Additional HTML attributes and classes splatted onto each part's semantic root element."),
+    ];
+}

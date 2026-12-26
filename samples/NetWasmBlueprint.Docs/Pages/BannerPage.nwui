@@ -1,0 +1,40 @@
+@namespace NetWasmBlueprint.Docs.Pages
+@using NetWasmBlueprint
+@using NetWasmBlueprint.Docs.Shared
+@using StyledLink = NetWasmBlueprint.Link
+<DocPage RegistryName="banner" Title="Banner" Description="Announce service changes with optional actions and dismissal.">
+    <Example Title="Service notices" Source="@Source">
+        <div class="flex w-full flex-col items-start gap-4">
+            <Banner Variant="info" Dismissible="@(true)">
+                <BannerIcon>ⓘ</BannerIcon>
+                <BannerContent>
+                    <BannerTitle>Scheduled maintenance</BannerTitle>
+                    <BannerDescription>Reports will be offline from 02:00 to 03:00 UTC.</BannerDescription>
+                </BannerContent>
+                <BannerActions><StyledLink Href="/stat" Underline="always">View metrics</StyledLink></BannerActions>
+            </Banner>
+            <Banner Variant="warning">Save your work before maintenance starts.</Banner>
+            <Banner Variant="destructive">The last export failed.</Banner>
+            <Banner Variant="muted">Updates appear here.</Banner>
+            <Banner>All systems operational.</Banner>
+        </div>
+    </Example>
+</DocPage>
+
+@code {
+    private const string Source = """
+        @using StyledLink = NetWasmBlueprint.Link
+        <Banner Variant="info" Dismissible="@(true)">
+            <BannerIcon>ⓘ</BannerIcon>
+            <BannerContent>
+                <BannerTitle>Scheduled maintenance</BannerTitle>
+                <BannerDescription>Reports will be offline from 02:00 to 03:00 UTC.</BannerDescription>
+            </BannerContent>
+            <BannerActions><StyledLink Href="/stat" Underline="always">View metrics</StyledLink></BannerActions>
+        </Banner>
+        <Banner Variant="warning">Save your work before maintenance starts.</Banner>
+        <Banner Variant="destructive">The last export failed.</Banner>
+        <Banner Variant="muted">Updates appear here.</Banner>
+        <Banner>All systems operational.</Banner>
+        """;
+}

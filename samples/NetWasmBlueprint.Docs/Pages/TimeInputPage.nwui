@@ -1,0 +1,172 @@
+@namespace NetWasmBlueprint.Docs.Pages
+@using System
+@using NetWasmBlueprint
+@using NetWasmBlueprint.Docs.Components.UI
+@using NetWasmBlueprint.Docs.Shared
+<DocPage RegistryName="timeinput"
+         Title="TimeInput"
+         Description="A native time-of-day input styled with Kit Input tokens, size variants, Signal and Form Field binding, and min/max/step constraints.">
+    <Example Title="Default"
+             Description="Native time input supporting uncontrolled defaults and min/max/step constraints."
+             Source="@BasicSource"
+             data-testid="time-input-basic-example">
+        <div class="flex w-full max-w-xs flex-col gap-4">
+            <div class="flex flex-col gap-1.5">
+                <label for="time-basic-standup" class="text-sm font-medium">Daily standup</label>
+                <TimeInput id="time-basic-standup" DefaultValue="09:30" data-testid="time-input-basic" />
+            </div>
+            <div class="flex flex-col gap-1.5">
+                <label for="time-basic-bounds" class="text-sm font-medium">Business hours (09:00–17:00, 15m step)</label>
+                <TimeInput id="time-basic-bounds" DefaultValue="10:15" Min="09:00" Max="17:00" Step="900" data-testid="time-input-bounded" />
+            </div>
+        </div>
+    </Example>
+
+    <Example Title="Sizes"
+             Description="Supports sm, default, and lg size variants matching Kit Input density."
+             Source="@SizesSource"
+             data-testid="time-input-sizes-example">
+        <div class="flex w-full max-w-xs flex-col gap-4">
+            <div class="flex flex-col gap-1.5">
+                <span class="text-xs text-muted-foreground">sm</span>
+                <TimeInput Size="sm" DefaultValue="08:00" aria-label="Small time input" data-testid="time-input-size-sm" />
+            </div>
+            <div class="flex flex-col gap-1.5">
+                <span class="text-xs text-muted-foreground">default</span>
+                <TimeInput Size="default" DefaultValue="12:30" aria-label="Default time input" data-testid="time-input-size-default" />
+            </div>
+            <div class="flex flex-col gap-1.5">
+                <span class="text-xs text-muted-foreground">lg</span>
+                <TimeInput Size="lg" DefaultValue="18:45" aria-label="Large time input" data-testid="time-input-size-lg" />
+            </div>
+        </div>
+    </Example>
+
+    <Example Title="States and validation"
+             Description="Supports Disabled, Invalid, and NetWasm.UI Form Field binding with automatic error wiring."
+             Source="@StatesSource"
+             data-testid="time-input-states-example">
+        <div class="flex w-full max-w-xs flex-col gap-4">
+            <div class="flex flex-col gap-1.5">
+                <span class="text-xs text-muted-foreground">Disabled</span>
+                <TimeInput DefaultValue="11:00" Disabled="@(true)" aria-label="Disabled time input" data-testid="time-input-disabled" />
+            </div>
+            <div class="flex flex-col gap-1.5">
+                <span class="text-xs text-muted-foreground">Invalid</span>
+                <TimeInput DefaultValue="23:45" Invalid="@(true)" aria-label="Invalid time input" data-testid="time-input-invalid" />
+            </div>
+            <form class="flex flex-col gap-2" @onsubmit="HandleFormSubmit">
+                <label for="@scheduleField.Id" class="text-sm font-medium">Required meeting time</label>
+                <TimeInput Field="@scheduleField" data-testid="time-input-field" />
+                @if (scheduleField.ShowError) {
+                    <p id="@scheduleField.ErrorId" class="text-xs text-destructive" data-testid="time-input-field-error">@(scheduleField.ShownError ?? "")</p>
+                }
+                <div class="flex items-center gap-2">
+                    <Button type="submit" Size="sm" data-testid="time-input-form-submit">Validate</Button>
+                    <Button type="button" Variant="outline" Size="sm" data-testid="time-input-form-clear" @onclick="() => scheduleField.Value = string.Empty">Clear</Button>
+                </div>
+            </form>
+        </div>
+    </Example>
+
+    <Example Title="Interactive state"
+             Description="Bind a Signal<string?> to inspect live edits, toggle disabled/invalid states, or apply quick presets."
+             data-testid="time-input-interactive-example">
+        <div class="flex w-full max-w-md flex-col items-center gap-6">
+            <div class="w-full max-w-xs">
+                <TimeInput Value="@interactiveTime"
+                           Size="@(new Prop<string>(() => interactiveSize.Value ?? "default"))"
+                           Disabled="@interactiveDisabled"
+                           Invalid="@interactiveInvalid"
+                           OnValueChange="@(v => lastChange.Value = v ?? "(cleared)")"
+                           aria-label="Interactive time input"
+                           data-testid="time-input-interactive" />
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-3 text-sm text-muted-foreground">
+                <span>Value: <strong class="font-mono text-foreground" data-testid="time-input-value-readout">@(interactiveTime.Value ?? "(empty)")</strong></span>
+                <span>Last event: <strong class="font-mono text-foreground" data-testid="time-input-event-readout">@(lastChange.Value)</strong></span>
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-2">
+                <Button Variant="outline" Size="sm" data-testid="time-input-preset-morning" @onclick='() => interactiveTime.Value = "09:00"'>09:00</Button>
+                <Button Variant="outline" Size="sm" data-testid="time-input-preset-noon" @onclick='() => interactiveTime.Value = "12:30"'>12:30</Button>
+                <Button Variant="outline" Size="sm" data-testid="time-input-preset-clear" @onclick="() => interactiveTime.Value = null">Clear</Button>
+                <Button Variant="secondary" Size="sm" data-testid="time-input-toggle-disabled" @onclick="() => interactiveDisabled.Value = !interactiveDisabled.Value">
+                    @(interactiveDisabled.Value ? "Enable" : "Disable")
+                </Button>
+                <Button Variant="secondary" Size="sm" data-testid="time-input-toggle-invalid" @onclick="() => interactiveInvalid.Value = !interactiveInvalid.Value">
+                    @(interactiveInvalid.Value ? "Clear invalid" : "Mark invalid")
+                </Button>
+                <Select Value="@interactiveSize">
+                    <SelectTrigger Size="sm" aria-label="TimeInput size" data-testid="time-input-size-select" class="w-32">
+                        <SelectValue Placeholder="Size" />
+                    </SelectTrigger>
+                    <SelectContent aria-label="TimeInput size">
+                        <SelectItem Value="sm" TextValue="Small">Small</SelectItem>
+                        <SelectItem Value="default" TextValue="Default">Default</SelectItem>
+                        <SelectItem Value="lg" TextValue="Large">Large</SelectItem>
+                    </SelectContent>
+                </Select>
+            </div>
+        </div>
+    </Example>
+
+    <Separator />
+
+    <section class="flex flex-col gap-6">
+        <h2 class="text-xl font-semibold tracking-tight">API reference</h2>
+        <ApiTable Title="TimeInput" Rows="@TimeInputRows" />
+    </section>
+</DocPage>
+
+@code {
+    private readonly Form scheduleForm;
+    private readonly Field<string> scheduleField;
+    private readonly Signal<string?> interactiveTime = new("14:15");
+    private readonly Signal<string> lastChange = new("none");
+    private readonly Signal<bool> interactiveDisabled = new(false);
+    private readonly Signal<bool> interactiveInvalid = new(false);
+    private readonly Signal<string?> interactiveSize = new("default");
+
+    public TimeInputPage()
+    {
+        scheduleForm = new Form();
+        scheduleField = scheduleForm.Field("", Validators.Required("Please choose a meeting time."));
+    }
+
+    private void HandleFormSubmit()
+    {
+        scheduleForm.Submit(() => { });
+    }
+
+    private const string BasicSource = """
+        <TimeInput DefaultValue="09:30" />
+        <TimeInput DefaultValue="10:15" Min="09:00" Max="17:00" Step="900" />
+        """;
+
+    private const string SizesSource = """
+        <TimeInput Size="sm" DefaultValue="08:00" />
+        <TimeInput Size="default" DefaultValue="12:30" />
+        <TimeInput Size="lg" DefaultValue="18:45" />
+        """;
+
+    private const string StatesSource = """
+        <TimeInput DefaultValue="11:00" Disabled="@(true)" />
+        <TimeInput DefaultValue="23:45" Invalid="@(true)" />
+        <TimeInput Field="@scheduleField" />
+        """;
+
+    private static readonly ApiTable.ApiRow[] TimeInputRows =
+    [
+        new("Value", "Signal<string?>?", "null", "Controlled time value signal in HH:mm or HH:mm:ss format."),
+        new("DefaultValue", "string?", "null", "Initial time value used in uncontrolled mode."),
+        new("Field", "Field<string>?", "null", "Optional NetWasm.UI form field for two-way binding and validation attributes."),
+        new("OnValueChange", "Action<string?>?", "null", "Callback invoked when user input or commit changes the value (null when cleared)."),
+        new("Size", "Prop<string>", "\"default\"", "Input height and density variant: sm, default, or lg."),
+        new("Min", "Prop<string?>", "null", "Optional inclusive minimum time attribute (for example \"09:00\")."),
+        new("Max", "Prop<string?>", "null", "Optional inclusive maximum time attribute (for example \"17:30\")."),
+        new("Step", "Prop<string?>", "null", "Optional step interval in seconds (for example \"1\" or \"900\")."),
+        new("Disabled", "Prop<bool>", "false", "Disables interaction and blocks value updates."),
+        new("Invalid", "Prop<bool>", "false", "Sets aria-invalid=\"true\" and applies destructive border and ring tokens."),
+        new("Attributes", "Content[]", "[]", "Additional HTML attributes and classes splatted onto the <input type=\"time\"> element."),
+    ];
+}

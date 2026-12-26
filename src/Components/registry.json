@@ -1,0 +1,5 @@
+{
+  "namespace": "NetWasmBlueprint",
+  "version": "0.1.0",
+  "nwUi": "[0.23.0, 0.24.0)"
+}

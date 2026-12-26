@@ -1,0 +1,38 @@
+@namespace NetWasmBlueprint
+@using System
+@* Literal, non-overlapping search matches in plain text. *@
+<span data-slot="highlighter" @attributes="Attributes">@foreach (var part in Parts()) {
+    <span>@if (part.Match) {
+        <mark data-slot="highlighter-match" class="@(HighlightClass.Value ?? "rounded-xs bg-primary/15 px-0.5 text-foreground font-medium")">@(part.Text)</mark>
+    } else {
+        @(part.Text)
+    }</span>
+}</span>
+
+@prop string? Text;
+@prop string? Query;
+@prop bool CaseSensitive = false;
+@prop string? HighlightClass;
+
+@code {
+    private List<(string Text, bool Match)> Parts()
+    {
+        var parts = new List<(string, bool)>();
+        var text = Text.Value ?? "";
+        var query = Query.Value;
+        var start = 0;
+        if (!string.IsNullOrEmpty(query))
+        {
+            var comparison = CaseSensitive.Value ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
+            int index;
+            while ((index = text.IndexOf(query, start, comparison)) >= 0)
+            {
+                if (index > start) parts.Add((text.Substring(start, index - start), false));
+                parts.Add((text.Substring(index, query.Length), true));
+                start = index + query.Length;
+            }
+        }
+        if (start < text.Length) parts.Add((text.Substring(start), false));
+        return parts;
+    }
+}

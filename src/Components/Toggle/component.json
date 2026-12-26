@@ -1,0 +1,25 @@
+{
+  "name": "toggle",
+  "title": "Toggle",
+  "description": "A two-state toggle button and single- or multiple-selection toggle group with default and outline variants, size presets, and full ARIA pressed semantics.",
+  "keywords": [
+    "toggle",
+    "toggle-group",
+    "button",
+    "pressed",
+    "segmented",
+    "selection",
+    "toolbar"
+  ],
+  "files": [
+    "Toggle.cs",
+    "ToggleGroup.nwui",
+    "ToggleGroupItem.cs"
+  ],
+  "dependencies": {
+    "nuget": [
+      "NwUi"
+    ]
+  },
+  "registryDependencies": []
+}

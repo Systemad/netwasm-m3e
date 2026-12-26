@@ -1,0 +1,23 @@
+{
+  "name": "sectionheader",
+  "title": "SectionHeader",
+  "description": "A responsive section heading row with configurable heading level, size variants, eyebrow slot, supporting description, trailing actions, and optional bottom separator.",
+  "keywords": [
+    "section",
+    "header",
+    "heading",
+    "title",
+    "subheader",
+    "toolbar",
+    "actions"
+  ],
+  "files": [
+    "SectionHeader.nwui"
+  ],
+  "dependencies": {
+    "nuget": [
+      "NwUi"
+    ]
+  },
+  "registryDependencies": []
+}

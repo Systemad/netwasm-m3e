@@ -1,0 +1,25 @@
+{
+  "name": "buttongroup",
+  "title": "ButtonGroup",
+  "description": "A container that visually connects related buttons with shared logical borders, joined corners, separators, and text labels.",
+  "keywords": [
+    "button-group",
+    "buttongroup",
+    "button",
+    "group",
+    "toolbar",
+    "segmented",
+    "actions"
+  ],
+  "files": [
+    "ButtonGroup.nwui",
+    "ButtonGroupSeparator.nwui",
+    "ButtonGroupText.nwui"
+  ],
+  "dependencies": {
+    "nuget": [
+      "NwUi"
+    ]
+  },
+  "registryDependencies": []
+}

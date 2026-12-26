@@ -1,0 +1,27 @@
+{
+  "name": "descriptionlist",
+  "title": "DescriptionList",
+  "description": "A semantic description list for displaying key-value metadata with vertical or horizontal orientation, visual variants, and multi-column grids.",
+  "keywords": [
+    "description",
+    "list",
+    "definition",
+    "metadata",
+    "key-value",
+    "dl",
+    "details",
+    "summary"
+  ],
+  "files": [
+    "DescriptionList.nwui",
+    "DescriptionListItem.nwui",
+    "DescriptionListTerm.nwui",
+    "DescriptionListDetails.nwui"
+  ],
+  "dependencies": {
+    "nuget": [
+      "NwUi"
+    ]
+  },
+  "registryDependencies": []
+}

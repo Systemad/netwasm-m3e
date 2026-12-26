@@ -1,0 +1,28 @@
+@namespace NetWasmBlueprint
+@* A flex group that visually joins related buttons, separators, and text addons using logical border and corner utilities for both LTR and RTL layouts. *@
+<div role="group"
+     data-slot="button-group"
+     data-orientation="@(NormalizeOrientation(Orientation.Value))"
+     class="@(Classes(Orientation.Value))"
+     @attributes="Attributes">@render(ChildContent)</div>
+
+@prop string Orientation = "horizontal";
+
+@code {
+    /// <summary>The grouped buttons, <see cref="ButtonGroupSeparator"/>, <see cref="ButtonGroupText"/>, or nested <see cref="ButtonGroup"/> elements.</summary>
+    public Slot? ChildContent { get; set; }
+
+    /// <summary>Normalizes the group orientation to <c>horizontal</c> or <c>vertical</c>.</summary>
+    public static string NormalizeOrientation(string? orientation) => orientation switch
+    {
+        "vertical" => "vertical",
+        _ => "horizontal",
+    };
+
+    /// <summary>Returns the logical Tailwind classes for the button group in the given orientation.</summary>
+    public static string Classes(string? orientation = "horizontal") =>
+        "flex w-fit items-stretch [&>[data-slot=button]]:transition-colors [&>[data-slot=button]]:border [&>[data-slot=button].bg-primary]:border-transparent [&>*]:focus-visible:relative [&>*]:focus-visible:z-10 [&:has(>[data-slot=button-group])]:gap-2 " +
+        (NormalizeOrientation(orientation) == "vertical"
+            ? "flex-col [&>*:not(:first-child)]:rounded-t-none [&>*:not(:first-child)]:border-t-0 [&>*:not(:last-child)]:rounded-b-none"
+            : "flex-row [&>*:not(:first-child)]:rounded-s-none [&>*:not(:first-child)]:border-s-0 [&>*:not(:last-child)]:rounded-e-none");
+}

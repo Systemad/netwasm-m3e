@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/NetWasmBlueprint.csproj" />
+  </Folder>
+  <Folder Name="/samples/">
+    <Project Path="samples/NetWasmBlueprint.Docs/NetWasmBlueprint.Docs.csproj" />
+    <Project Path="samples/NetWasmBlueprint.AppHost/NetWasmBlueprint.AppHost.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/NetWasmBlueprint.Tests/NetWasmBlueprint.Tests.csproj" />
+    <Project Path="tests/NetWasmBlueprint.BrowserTests/NetWasmBlueprint.BrowserTests.csproj" />
+  </Folder>
+</Solution>

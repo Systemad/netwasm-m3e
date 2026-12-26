@@ -1,0 +1,8 @@
+@namespace NetWasmBlueprint
+@* Icon for a Banner display. *@
+<div data-slot="banner-icon" aria-hidden="true" class="shrink-0 [&>svg]:size-5" @attributes="Attributes">@render(ChildContent)</div>
+
+@code {
+    /// <summary>Content displayed inside this part.</summary>
+    public Slot? ChildContent { get; set; }
+}

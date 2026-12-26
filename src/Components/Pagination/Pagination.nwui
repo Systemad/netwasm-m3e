@@ -1,0 +1,11 @@
+@namespace NetWasmBlueprint
+@* A pagination navigation landmark. Compose with PaginationContent, PaginationItem, PaginationLink, PaginationPrevious, PaginationNext, and PaginationEllipsis. *@
+<nav role="navigation" aria-label="pagination" data-slot="pagination" class="@(Classes)" @attributes="Attributes">@render(ChildContent)</nav>
+
+@code {
+    /// <summary>The base Tailwind classes for the pagination navigation landmark.</summary>
+    public const string Classes = "mx-auto flex w-full justify-center";
+
+    /// <summary>The pagination content, typically a <see cref="PaginationContent"/>.</summary>
+    public Slot? ChildContent { get; set; }
+}

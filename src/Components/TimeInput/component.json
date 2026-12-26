@@ -1,0 +1,22 @@
+{
+  "name": "timeinput",
+  "title": "TimeInput",
+  "description": "A native time-of-day input styled with Kit Input tokens, size variants, Signal and Form Field binding, and min/max/step constraints.",
+  "keywords": [
+    "time",
+    "time-input",
+    "input",
+    "form",
+    "clock",
+    "schedule"
+  ],
+  "files": [
+    "TimeInput.cs"
+  ],
+  "dependencies": {
+    "nuget": [
+      "NwUi"
+    ]
+  },
+  "registryDependencies": []
+}

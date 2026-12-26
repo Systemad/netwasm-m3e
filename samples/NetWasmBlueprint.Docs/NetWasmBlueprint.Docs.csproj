@@ -1,0 +1,24 @@
+<Project Sdk="NetWasm.Sdk/0.17.1">
+  <PropertyGroup>
+    <TargetFramework>net10.0-netwasm</TargetFramework>
+    <OutputType>JsModule</OutputType>
+    <NetWasmJavaScriptHosts>page</NetWasmJavaScriptHosts>
+    <NetWasmTypeNames>false</NetWasmTypeNames>
+    <RootNamespace>NetWasmBlueprint.Docs</RootNamespace>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="NwUi" Version="0.23.0" />
+    <PackageReference Include="NwUi.Browser" Version="0.23.0" />
+    <PackageReference Include="NwUi.Tailwind" Version="0.2.0" PrivateAssets="all" />
+    <PackageReference Include="NwUi.Icons" Version="0.2.0" />
+    <PackageReference Include="NwUi.Primitives" Version="0.23.0" />
+    <ProjectReference Include="..\..\src\NetWasmBlueprint.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="wwwroot\**" CopyToPublishDirectory="PreserveNewest" Link="%(RecursiveDir)%(Filename)%(Extension)" />
+    <TailwindSource Include="..\..\src\Components" />
+    <NetWasmJavaScriptModule Include="site.interop.mjs" Module="blueprint.site" />
+  </ItemGroup>
+</Project>

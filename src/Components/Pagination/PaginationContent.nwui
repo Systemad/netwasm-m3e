@@ -1,0 +1,11 @@
+@namespace NetWasmBlueprint
+@* An unordered list container for PaginationItem elements inside Pagination. *@
+<ul data-slot="pagination-content" class="@(Classes)" @attributes="Attributes">@render(ChildContent)</ul>
+
+@code {
+    /// <summary>The base Tailwind classes for the pagination item list.</summary>
+    public const string Classes = "flex flex-row items-center gap-1";
+
+    /// <summary>The <see cref="PaginationItem"/> elements rendered inside the list.</summary>
+    public Slot? ChildContent { get; set; }
+}

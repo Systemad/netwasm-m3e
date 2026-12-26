@@ -1,0 +1,35 @@
+@namespace NetWasmBlueprint
+@* A text link with optional external navigation. *@
+<a data-slot="link" data-variant="@(Style)" data-underline="@(Line)"
+   href="@(Disabled.Value ? null : Href.Value)"
+   target="@(External.Value && !Disabled.Value ? "_blank" : null)"
+   rel="@(External.Value && !Disabled.Value ? "noopener noreferrer" : null)"
+   role="@(Disabled.Value ? "link" : null)"
+   aria-disabled="@(Disabled.Value ? "true" : null)"
+   class="@(Classes())" @attributes="Attributes">@render(ChildContent)@if (External.Value && !Disabled.Value) {
+    <span class="sr-only"> (opens in a new tab)</span>
+}</a>
+
+@prop string? Href;
+@prop string Variant = "default";
+@prop string Underline = "hover";
+@prop bool External = false;
+@prop bool Disabled = false;
+
+@code {
+    /// <summary>Content displayed inside this part.</summary>
+    public Slot? ChildContent { get; set; }
+
+    private string Style => Variant.Value is "muted" or "destructive" ? Variant.Value : "default";
+    private string Line => Underline.Value is "always" or "none" ? Underline.Value : "hover";
+
+    private string Classes() => "rounded-xs font-medium underline-offset-4 focus-visible:ring-2 focus-visible:ring-ring " +
+        (Style switch
+        {
+            "muted" => "text-muted-foreground hover:text-foreground",
+            "destructive" => "text-destructive",
+            _ => "text-primary",
+        }) +
+        (Line switch { "always" => " underline", "none" => " no-underline", _ => " hover:underline" }) +
+        (Disabled.Value ? " pointer-events-none opacity-50" : "");
+}

@@ -1,0 +1,68 @@
+@namespace NetWasmBlueprint
+@using System
+@* A semantic chronological timeline (<ol>) with default, compact, and bordered variants and sm, default, and lg scale options using pure logical CSS for automatic RTL mirroring. *@
+<ol data-slot="timeline"
+    data-variant="@(NormalizeVariant(Variant.Value))"
+    data-size="@(NormalizeSize(Size.Value))"
+    class="@(Classes(Variant.Value))"
+    @attributes="Attributes">@render(ChildContent)</ol>
+
+@prop string Variant = "default";
+@prop string Size = "default";
+
+@code {
+    /// <summary>Shared reactive layout context propagated from <see cref="Timeline"/> to descendant timeline parts.</summary>
+    internal sealed class LayoutContext
+    {
+        internal static readonly Context<LayoutContext?> Current = new("NetWasmBlueprint.Timeline.LayoutContext", null);
+
+        private readonly Func<string> getVariant;
+        private readonly Func<string> getSize;
+
+        internal LayoutContext(Func<string> getVariant, Func<string> getSize)
+        {
+            this.getVariant = getVariant;
+            this.getSize = getSize;
+        }
+
+        internal string Variant => getVariant();
+
+        internal string Size => getSize();
+    }
+
+    /// <summary>The <see cref="TimelineItem"/> entries rendered inside the timeline.</summary>
+    public Slot? ChildContent { get; set; }
+
+    partial void OnInit()
+    {
+        Provide(
+            LayoutContext.Current,
+            new LayoutContext(
+                () => NormalizeVariant(Variant.Value),
+                () => NormalizeSize(Size.Value)));
+    }
+
+    /// <summary>Normalizes the visual variant to <c>default</c>, <c>compact</c>, or <c>bordered</c>.</summary>
+    public static string NormalizeVariant(string? variant) => variant switch
+    {
+        "compact" => "compact",
+        "bordered" => "bordered",
+        _ => "default",
+    };
+
+    /// <summary>Normalizes the scale variant to <c>sm</c>, <c>default</c>, or <c>lg</c>.</summary>
+    public static string NormalizeSize(string? size) => size switch
+    {
+        "sm" => "sm",
+        "lg" => "lg",
+        _ => "default",
+    };
+
+    /// <summary>The timeline root list classes for the given visual variant.</summary>
+    public static string Classes(string? variant = "default") => NormalizeVariant(variant) switch
+    {
+        "bordered" => "relative flex w-full flex-col rounded-lg border border-border bg-card p-6",
+        "compact" => "relative flex w-full flex-col",
+        _ => "relative flex w-full flex-col",
+    };
+}

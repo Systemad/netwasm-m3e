@@ -1,0 +1,11 @@
+@namespace NetWasmBlueprint
+@* Full-width footer section within an Item with space-between justification. *@
+<div data-slot="item-footer" class="@(Classes)" @attributes="Attributes">@render(ChildContent)</div>
+
+@code {
+    /// <summary>The base Tailwind classes for the item footer container.</summary>
+    public const string Classes = "flex basis-full items-center justify-between gap-2";
+
+    /// <summary>The footer content.</summary>
+    public Slot? ChildContent { get; set; }
+}

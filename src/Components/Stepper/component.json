@@ -1,0 +1,25 @@
+{
+  "name": "stepper",
+  "title": "Stepper",
+  "description": "A multi-step progress indicator supporting horizontal and vertical orientations, controlled or uncontrolled active step signals, clickable navigation, status overrides, and active step content.",
+  "keywords": [
+    "stepper",
+    "step",
+    "wizard",
+    "progress",
+    "multistep",
+    "sequence",
+    "onboarding",
+    "indicator"
+  ],
+  "files": [
+    "Stepper.nwui",
+    "Step.nwui"
+  ],
+  "dependencies": {
+    "nuget": [
+      "NwUi"
+    ]
+  },
+  "registryDependencies": []
+}

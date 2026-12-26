@@ -1,0 +1,11 @@
+@namespace NetWasmBlueprint
+@* A responsive header row inside TimelineContent pairing a TimelineTitle with an optional TimelineTime. *@
+<div data-slot="timeline-header" class="@(Classes)" @attributes="Attributes">@render(ChildContent)</div>
+
+@code {
+    /// <summary>The base Tailwind classes for the timeline entry header row.</summary>
+    public const string Classes = "flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1";
+
+    /// <summary>The header elements, typically <see cref="TimelineTitle"/> and <see cref="TimelineTime"/>.</summary>
+    public Slot? ChildContent { get; set; }
+}

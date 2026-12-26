@@ -1,0 +1,11 @@
+@namespace NetWasmBlueprint
+@* Ordered list container for breadcrumb items and separators. *@
+<ol data-slot="breadcrumb-list" class="@(Classes)" @attributes="Attributes">@render(ChildContent)</ol>
+
+@code {
+    /// <summary>The base Tailwind classes for the breadcrumb ordered list.</summary>
+    public const string Classes = "flex flex-wrap items-center gap-1.5 text-sm break-words text-muted-foreground sm:gap-2.5";
+
+    /// <summary>The <see cref="BreadcrumbItem"/> and <see cref="BreadcrumbSeparator"/> elements.</summary>
+    public Slot? ChildContent { get; set; }
+}
