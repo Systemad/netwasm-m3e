@@ -9,13 +9,9 @@
             <Badge Variant="outline">NetWasm.UI.Kit v0.2.0</Badge>
         </div>
         <h1 class="text-3xl font-semibold tracking-tight">Extra components for NetWasm.UI.Kit</h1>
-        <p class="max-w-2xl text-muted-foreground">
-            NetWasmBlueprint ports missing Blazor Blueprint components as a third-party source registry for NetWasm.UI.Kit.
-            Install official Kit components directly, then pull extra components from this registry with the same CLI and theme tokens.
-        </p>
     </header>
 
-    <CodeBlock Label="Register and install" Source="@("dotnet nwui registry add blueprint <registry-url>\ndotnet nwui add @blueprint/avatar @blueprint/progress @blueprint/table")" />
+    <CodeBlock Label="Register and install" Source="@("dotnet nwui registry add blueprint https://systemad.github.io/netwasmblueprint/r\ndotnet nwui add @blueprint/avatar @blueprint/segmentedcontrol @blueprint/stat")" />
 
     <section class="flex flex-col gap-4">
         <h2 class="text-xl font-semibold tracking-tight">Extra</h2>

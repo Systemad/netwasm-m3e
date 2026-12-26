@@ -1,0 +1,66 @@
+name: Pages
+
+# Publishes the Docs showcase and CLI registry (/r/) to https://systemad.github.io/netwasmblueprint/.
+# Requires Settings > Pages > Source = GitHub Actions.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "samples/NetWasmBlueprint.Docs/**"
+      - "Directory.Build.props"
+      - "global.json"
+      - "dotnet-tools.json"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Restore local tools
+        run: dotnet tool restore
+
+      - name: Publish Docs showcase
+        run: dotnet publish samples/NetWasmBlueprint.Docs/NetWasmBlueprint.Docs.csproj -c Release -p:NetWasmOptimization=Oz
+
+      - name: Prepare site and CLI registry
+        run: |
+          mkdir -p _site
+          rsync -a --exclude '*.dll' --exclude '*.pdb' samples/NetWasmBlueprint.Docs/bin/Release/net10.0-netwasm/publish/ _site/
+          dotnet nwui registry build src/Components _site/r
+          sed -i 's#<base href="/" />#<base href="/netwasmblueprint/" />#' _site/index.html
+          grep -q '<base href="/netwasmblueprint/" />' _site/index.html
+          test -f _site/r/index.json
+          cp _site/index.html _site/404.html
+          touch _site/.nojekyll
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -6,10 +6,6 @@
 <article class="flex flex-col gap-10">
     <header class="flex flex-col gap-2">
         <h1 class="text-3xl font-semibold tracking-tight">Themes</h1>
-        <p class="max-w-2xl text-muted-foreground">
-            NetWasmBlueprint components use NetWasm.UI.Kit's semantic Tailwind CSS tokens directly.
-            Pick any official Kit preset or compose your own below — both Kit components and extra registry components update together.
-        </p>
     </header>
 
     <CodeBlock Label="Apply this theme in your app" Source="@(new Prop<string>(() => "dotnet nwui apply " + SiteTheme.Current.Value.Code))" />

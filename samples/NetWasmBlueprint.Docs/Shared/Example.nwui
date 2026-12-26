@@ -1,12 +1,7 @@
 @namespace NetWasmBlueprint.Docs.Shared
 @* A live example section with a title, optional description, interactive preview area, and source code snippet. *@
 <section class="flex flex-col gap-3">
-    <div class="flex flex-col gap-1">
-        <h2 class="text-lg font-semibold tracking-tight">@(Title)</h2>
-        @if (!string.IsNullOrWhiteSpace(Description)) {
-            <p class="text-sm text-muted-foreground">@(Description!)</p>
-        }
-    </div>
+    <h2 class="text-lg font-semibold tracking-tight">@(Title)</h2>
     <div class="flex min-h-32 flex-wrap items-center justify-center gap-6 rounded-lg border bg-card p-8 text-card-foreground" @attributes="Attributes">@render(ChildContent)</div>
     @if (!string.IsNullOrWhiteSpace(Source)) {
         <CodeBlock Label="@(Title + " source")" Source="@(Source!)" />
