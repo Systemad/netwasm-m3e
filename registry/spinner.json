@@ -1,0 +1,20 @@
+{
+  "name": "spinner",
+  "title": "Spinner",
+  "description": "An accessible circular loading indicator with five size presets, reduced-motion support, and screen-reader status text.",
+  "version": "0.1.0",
+  "namespace": "NetWasmBlueprint",
+  "nwUi": "[0.23.0, 0.24.0)",
+  "dependencies": {
+    "nuget": {
+      "NwUi": "[0.23.0, 0.24.0)"
+    }
+  },
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "Spinner/Spinner.nwui",
+      "content": "@namespace NetWasmBlueprint\n@* An accessible circular loading indicator using an inline animated SVG with reduced-motion fallback and screen-reader status text. *@\n\u003Cspan role=\u0022status\u0022\n      data-slot=\u0022spinner\u0022\n      data-size=\u0022@(NormalizeSize(Size.Value))\u0022\n      class=\u0022@(Classes(Size.Value))\u0022\n      @attributes=\u0022Attributes\u0022\u003E\n    \u003Csvg xmlns=\u0022http://www.w3.org/2000/svg\u0022\n         viewBox=\u00220 0 24 24\u0022\n         fill=\u0022none\u0022\n         stroke=\u0022currentColor\u0022\n         stroke-width=\u00222\u0022\n         stroke-linecap=\u0022round\u0022\n         stroke-linejoin=\u0022round\u0022\n         aria-hidden=\u0022true\u0022\n         class=\u0022size-full animate-spin motion-reduce:animate-none\u0022\u003E\n        \u003Ccircle cx=\u002212\u0022 cy=\u002212\u0022 r=\u002210\u0022 class=\u0022opacity-25\u0022\u003E\u003C/circle\u003E\n        \u003Cpath d=\u0022M22 12a10 10 0 0 0-10-10\u0022\u003E\u003C/path\u003E\n    \u003C/svg\u003E\n    \u003Cspan class=\u0022sr-only\u0022\u003E@(Label.Value)\u003C/span\u003E\n\u003C/span\u003E\n\n@prop string Size = \u0022default\u0022;\n@prop string Label = \u0022Loading...\u0022;\n\n@code {\n    /// \u003Csummary\u003ENormalizes the size preset to \u003Cc\u003Exs\u003C/c\u003E, \u003Cc\u003Esm\u003C/c\u003E, \u003Cc\u003Edefault\u003C/c\u003E, \u003Cc\u003Elg\u003C/c\u003E, or \u003Cc\u003Exl\u003C/c\u003E.\u003C/summary\u003E\n    public static string NormalizeSize(string? size) =\u003E size switch\n    {\n        \u0022xs\u0022 =\u003E \u0022xs\u0022,\n        \u0022sm\u0022 =\u003E \u0022sm\u0022,\n        \u0022lg\u0022 =\u003E \u0022lg\u0022,\n        \u0022xl\u0022 =\u003E \u0022xl\u0022,\n        _ =\u003E \u0022default\u0022,\n    };\n\n    /// \u003Csummary\u003EThe Tailwind utility classes for a spinner container with the given size preset.\u003C/summary\u003E\n    public static string Classes(string? size = \u0022default\u0022) =\u003E\n        \u0022inline-flex shrink-0 items-center justify-center \u0022 \u002B NormalizeSize(size) switch\n        {\n            \u0022xs\u0022 =\u003E \u0022size-3\u0022,\n            \u0022sm\u0022 =\u003E \u0022size-4\u0022,\n            \u0022lg\u0022 =\u003E \u0022size-6\u0022,\n            \u0022xl\u0022 =\u003E \u0022size-8\u0022,\n            _ =\u003E \u0022size-5\u0022,\n        };\n}\n"
+    }
+  ]
+}

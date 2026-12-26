@@ -1,0 +1,48 @@
+{
+  "name": "table",
+  "title": "Table",
+  "description": "A responsive semantic data table with header, body, footer, row, head, cell, and caption parts.",
+  "version": "0.1.0",
+  "namespace": "NetWasmBlueprint",
+  "nwUi": "[0.23.0, 0.24.0)",
+  "dependencies": {
+    "nuget": {
+      "NwUi": "[0.23.0, 0.24.0)"
+    }
+  },
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "Table/Table.nwui",
+      "content": "@namespace NetWasmBlueprint\n@* A responsive semantic data table wrapped in a horizontal scroll container. Compose with TableHeader, TableBody, TableFooter, TableRow, TableHead, TableCell, and TableCaption. *@\n\u003Cdiv data-slot=\u0022table-container\u0022 tabindex=\u00220\u0022 class=\u0022@(ContainerClassesFor(ContainerClass.Value))\u0022\u003E\n    \u003Ctable data-slot=\u0022table\u0022 class=\u0022@(Classes)\u0022 @attributes=\u0022Attributes\u0022\u003E@render(ChildContent)\u003C/table\u003E\n\u003C/div\u003E\n\n@prop string? ContainerClass;\n\n@code {\n    /// \u003Csummary\u003EThe base Tailwind classes for the scrollable container wrapping the table.\u003C/summary\u003E\n    public const string ContainerClasses = \u0022relative w-full overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring\u0022;\n\n    /// \u003Csummary\u003EThe base Tailwind classes for the table element.\u003C/summary\u003E\n    public const string Classes = \u0022w-full caption-bottom text-sm\u0022;\n\n    /// \u003Csummary\u003EThe table sections, such as \u003Csee cref=\u0022TableCaption\u0022/\u003E, \u003Csee cref=\u0022TableHeader\u0022/\u003E, \u003Csee cref=\u0022TableBody\u0022/\u003E, and \u003Csee cref=\u0022TableFooter\u0022/\u003E.\u003C/summary\u003E\n    public Slot? ChildContent { get; set; }\n\n    /// \u003Csummary\u003EReturns the container classes combined with any optional caller-supplied container classes.\u003C/summary\u003E\n    public static string ContainerClassesFor(string? containerClass = null) =\u003E\n        string.IsNullOrWhiteSpace(containerClass)\n            ? ContainerClasses\n            : ContainerClasses \u002B \u0022 \u0022 \u002B containerClass;\n}\n"
+    },
+    {
+      "path": "Table/TableHeader.nwui",
+      "content": "@namespace NetWasmBlueprint\n@* The header section of a Table, typically containing one or more TableRow elements with TableHead cells. *@\n\u003Cthead data-slot=\u0022table-header\u0022 class=\u0022@(Classes)\u0022 @attributes=\u0022Attributes\u0022\u003E@render(ChildContent)\u003C/thead\u003E\n\n@code {\n    /// \u003Csummary\u003EThe base Tailwind classes for the table header section.\u003C/summary\u003E\n    public const string Classes = \u0022[\u0026_tr]:border-b\u0022;\n\n    /// \u003Csummary\u003EThe header rows, typically \u003Csee cref=\u0022TableRow\u0022/\u003E containing \u003Csee cref=\u0022TableHead\u0022/\u003E cells.\u003C/summary\u003E\n    public Slot? ChildContent { get; set; }\n}\n"
+    },
+    {
+      "path": "Table/TableBody.nwui",
+      "content": "@namespace NetWasmBlueprint\n@* The body section of a Table containing data rows. *@\n\u003Ctbody data-slot=\u0022table-body\u0022 class=\u0022@(Classes)\u0022 @attributes=\u0022Attributes\u0022\u003E@render(ChildContent)\u003C/tbody\u003E\n\n@code {\n    /// \u003Csummary\u003EThe base Tailwind classes for the table body section.\u003C/summary\u003E\n    public const string Classes = \u0022[\u0026_tr:last-child]:border-0\u0022;\n\n    /// \u003Csummary\u003EThe data rows, typically \u003Csee cref=\u0022TableRow\u0022/\u003E containing \u003Csee cref=\u0022TableCell\u0022/\u003E elements.\u003C/summary\u003E\n    public Slot? ChildContent { get; set; }\n}\n"
+    },
+    {
+      "path": "Table/TableFooter.nwui",
+      "content": "@namespace NetWasmBlueprint\n@* The footer section of a Table for summary or aggregate rows. *@\n\u003Ctfoot data-slot=\u0022table-footer\u0022 class=\u0022@(Classes)\u0022 @attributes=\u0022Attributes\u0022\u003E@render(ChildContent)\u003C/tfoot\u003E\n\n@code {\n    /// \u003Csummary\u003EThe base Tailwind classes for the table footer section.\u003C/summary\u003E\n    public const string Classes = \u0022border-t bg-muted/50 font-medium [\u0026\u003Etr]:last:border-b-0\u0022;\n\n    /// \u003Csummary\u003EThe footer rows, typically \u003Csee cref=\u0022TableRow\u0022/\u003E containing \u003Csee cref=\u0022TableCell\u0022/\u003E elements.\u003C/summary\u003E\n    public Slot? ChildContent { get; set; }\n}\n"
+    },
+    {
+      "path": "Table/TableRow.nwui",
+      "content": "@namespace NetWasmBlueprint\n@* A single row within a TableHeader, TableBody, or TableFooter. Supports hover highlighting and selected state styling via Selected or data-state=\u0022selected\u0022. *@\n\u003Ctr data-slot=\u0022table-row\u0022 data-state=\u0022@(DataState())\u0022 class=\u0022@(Classes)\u0022 @attributes=\u0022Attributes\u0022\u003E@render(ChildContent)\u003C/tr\u003E\n\n@prop bool Selected = false;\n\n@code {\n    /// \u003Csummary\u003EThe base Tailwind classes for a table row.\u003C/summary\u003E\n    public const string Classes = \u0022border-b transition-colors hover:bg-muted/50 data-[state=selected]:bg-muted\u0022;\n\n    /// \u003Csummary\u003EThe cells in this row, typically \u003Csee cref=\u0022TableHead\u0022/\u003E or \u003Csee cref=\u0022TableCell\u0022/\u003E elements.\u003C/summary\u003E\n    public Slot? ChildContent { get; set; }\n\n    private string? DataState() =\u003E Selected.Value ? \u0022selected\u0022 : null;\n}\n"
+    },
+    {
+      "path": "Table/TableHead.nwui",
+      "content": "@namespace NetWasmBlueprint\n@* A column or row header cell inside a TableRow. Uses logical start text alignment for LTR and RTL layouts. *@\n\u003Cth data-slot=\u0022table-head\u0022 scope=\u0022col\u0022 class=\u0022@(Classes)\u0022 @attributes=\u0022Attributes\u0022\u003E@render(ChildContent)\u003C/th\u003E\n\n@code {\n    /// \u003Csummary\u003EThe base Tailwind classes for a table header cell.\u003C/summary\u003E\n    public const string Classes = \u0022h-10 px-2 text-start align-middle font-medium whitespace-nowrap text-foreground [\u0026:has([role=checkbox])]:pe-0 [\u0026\u003E[role=checkbox]]:translate-y-[2px]\u0022;\n\n    /// \u003Csummary\u003EThe header cell label or content.\u003C/summary\u003E\n    public Slot? ChildContent { get; set; }\n}\n"
+    },
+    {
+      "path": "Table/TableCell.nwui",
+      "content": "@namespace NetWasmBlueprint\n@* A data cell inside a TableRow. *@\n\u003Ctd data-slot=\u0022table-cell\u0022 class=\u0022@(Classes)\u0022 @attributes=\u0022Attributes\u0022\u003E@render(ChildContent)\u003C/td\u003E\n\n@code {\n    /// \u003Csummary\u003EThe base Tailwind classes for a table data cell.\u003C/summary\u003E\n    public const string Classes = \u0022p-2 align-middle whitespace-nowrap [\u0026:has([role=checkbox])]:pe-0 [\u0026\u003E[role=checkbox]]:translate-y-[2px]\u0022;\n\n    /// \u003Csummary\u003EThe cell content.\u003C/summary\u003E\n    public Slot? ChildContent { get; set; }\n}\n"
+    },
+    {
+      "path": "Table/TableCaption.nwui",
+      "content": "@namespace NetWasmBlueprint\n@* A caption describing the contents of a Table. *@\n\u003Ccaption data-slot=\u0022table-caption\u0022 class=\u0022@(Classes)\u0022 @attributes=\u0022Attributes\u0022\u003E@render(ChildContent)\u003C/caption\u003E\n\n@code {\n    /// \u003Csummary\u003EThe base Tailwind classes for the table caption element.\u003C/summary\u003E\n    public const string Classes = \u0022mt-4 text-sm text-muted-foreground\u0022;\n\n    /// \u003Csummary\u003EThe caption text or content.\u003C/summary\u003E\n    public Slot? ChildContent { get; set; }\n}\n"
+    }
+  ]
+}

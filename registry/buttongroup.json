@@ -1,0 +1,28 @@
+{
+  "name": "buttongroup",
+  "title": "ButtonGroup",
+  "description": "A container that visually connects related buttons with shared logical borders, joined corners, separators, and text labels.",
+  "version": "0.1.0",
+  "namespace": "NetWasmBlueprint",
+  "nwUi": "[0.23.0, 0.24.0)",
+  "dependencies": {
+    "nuget": {
+      "NwUi": "[0.23.0, 0.24.0)"
+    }
+  },
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "ButtonGroup/ButtonGroup.nwui",
+      "content": "@namespace NetWasmBlueprint\n@* A flex group that visually joins related buttons, separators, and text addons using logical border and corner utilities for both LTR and RTL layouts. *@\n\u003Cdiv role=\u0022group\u0022\n     data-slot=\u0022button-group\u0022\n     data-orientation=\u0022@(NormalizeOrientation(Orientation.Value))\u0022\n     class=\u0022@(Classes(Orientation.Value))\u0022\n     @attributes=\u0022Attributes\u0022\u003E@render(ChildContent)\u003C/div\u003E\n\n@prop string Orientation = \u0022horizontal\u0022;\n\n@code {\n    /// \u003Csummary\u003EThe grouped buttons, \u003Csee cref=\u0022ButtonGroupSeparator\u0022/\u003E, \u003Csee cref=\u0022ButtonGroupText\u0022/\u003E, or nested \u003Csee cref=\u0022ButtonGroup\u0022/\u003E elements.\u003C/summary\u003E\n    public Slot? ChildContent { get; set; }\n\n    /// \u003Csummary\u003ENormalizes the group orientation to \u003Cc\u003Ehorizontal\u003C/c\u003E or \u003Cc\u003Evertical\u003C/c\u003E.\u003C/summary\u003E\n    public static string NormalizeOrientation(string? orientation) =\u003E orientation switch\n    {\n        \u0022vertical\u0022 =\u003E \u0022vertical\u0022,\n        _ =\u003E \u0022horizontal\u0022,\n    };\n\n    /// \u003Csummary\u003EReturns the logical Tailwind classes for the button group in the given orientation.\u003C/summary\u003E\n    public static string Classes(string? orientation = \u0022horizontal\u0022) =\u003E\n        \u0022flex w-fit items-stretch [\u0026\u003E[data-slot=button]]:transition-colors [\u0026\u003E[data-slot=button]]:border [\u0026\u003E[data-slot=button].bg-primary]:border-transparent [\u0026\u003E*]:focus-visible:relative [\u0026\u003E*]:focus-visible:z-10 [\u0026:has(\u003E[data-slot=button-group])]:gap-2 \u0022 \u002B\n        (NormalizeOrientation(orientation) == \u0022vertical\u0022\n            ? \u0022flex-col [\u0026\u003E*:not(:first-child)]:rounded-t-none [\u0026\u003E*:not(:first-child)]:border-t-0 [\u0026\u003E*:not(:last-child)]:rounded-b-none\u0022\n            : \u0022flex-row [\u0026\u003E*:not(:first-child)]:rounded-s-none [\u0026\u003E*:not(:first-child)]:border-s-0 [\u0026\u003E*:not(:last-child)]:rounded-e-none\u0022);\n}\n"
+    },
+    {
+      "path": "ButtonGroup/ButtonGroupSeparator.nwui",
+      "content": "@namespace NetWasmBlueprint\n@* A visual divider separating related control sections inside a ButtonGroup. *@\n\u003Cdiv role=\u0022separator\u0022\n     data-slot=\u0022button-group-separator\u0022\n     data-orientation=\u0022@(NormalizeOrientation(Orientation.Value))\u0022\n     aria-orientation=\u0022@(NormalizeOrientation(Orientation.Value))\u0022\n     class=\u0022@(Classes(Orientation.Value))\u0022\n     @attributes=\u0022Attributes\u0022\u003E\u003C/div\u003E\n\n@prop string Orientation = \u0022vertical\u0022;\n\n@code {\n    /// \u003Csummary\u003ENormalizes the separator orientation to \u003Cc\u003Evertical\u003C/c\u003E or \u003Cc\u003Ehorizontal\u003C/c\u003E.\u003C/summary\u003E\n    public static string NormalizeOrientation(string? orientation) =\u003E orientation switch\n    {\n        \u0022horizontal\u0022 =\u003E \u0022horizontal\u0022,\n        _ =\u003E \u0022vertical\u0022,\n    };\n\n    /// \u003Csummary\u003EReturns the Tailwind classes for the separator in the given orientation.\u003C/summary\u003E\n    public static string Classes(string? orientation = \u0022vertical\u0022) =\u003E\n        NormalizeOrientation(orientation) == \u0022horizontal\u0022\n            ? \u0022relative m-0 h-px w-full shrink-0 self-stretch bg-border\u0022\n            : \u0022relative m-0 w-px shrink-0 self-stretch bg-border\u0022;\n}\n"
+    },
+    {
+      "path": "ButtonGroup/ButtonGroupText.nwui",
+      "content": "@namespace NetWasmBlueprint\n@* A styled non-interactive text or label addon rendered inside a ButtonGroup. *@\n\u003Cdiv data-slot=\u0022button-group-text\u0022\n     class=\u0022@(Classes)\u0022\n     @attributes=\u0022Attributes\u0022\u003E@render(ChildContent)\u003C/div\u003E\n\n@code {\n    /// \u003Csummary\u003EThe base Tailwind classes for the button group text addon.\u003C/summary\u003E\n    public const string Classes = \u0022flex items-center gap-2 rounded-md border bg-muted px-3 text-sm font-medium text-muted-foreground shadow-xs [\u0026_svg]:pointer-events-none [\u0026_svg:not([class*=\u0027size-\u0027])]:size-4\u0022;\n\n    /// \u003Csummary\u003EThe label or icon content rendered inside the addon container.\u003C/summary\u003E\n    public Slot? ChildContent { get; set; }\n}\n"
+    }
+  ]
+}

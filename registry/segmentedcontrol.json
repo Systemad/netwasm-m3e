@@ -1,0 +1,24 @@
+{
+  "name": "segmentedcontrol",
+  "title": "SegmentedControl",
+  "description": "Choose one option from a compact set of related views.",
+  "version": "0.1.0",
+  "namespace": "NetWasmBlueprint",
+  "nwUi": "[0.23.0, 0.24.0)",
+  "dependencies": {
+    "nuget": {
+      "NwUi": "[0.23.0, 0.24.0)"
+    }
+  },
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "SegmentedControl/SegmentedControl.nwui",
+      "content": "@namespace NetWasmBlueprint\n@using System\n@* A single choice among related options. *@\n\u003Cdiv role=\u0022radiogroup\u0022 data-slot=\u0022segmented-control\u0022 data-size=\u0022@(Scale)\u0022\n     aria-disabled=\u0022@(Disabled.Value ? \u0022true\u0022 : null)\u0022\n     class=\u0022@(FullWidth.Value ? \u0022flex w-full rounded-lg bg-muted p-1\u0022 : \u0022inline-flex rounded-lg bg-muted p-1\u0022)\u0022\n     @attributes=\u0022Attributes\u0022\u003E@render(ChildContent)\u003C/div\u003E\n\n@prop string Size = \u0022default\u0022;\n@prop bool FullWidth = false;\n@prop bool Disabled = false;\n\n@code {\n    /// \u003Csummary\u003EContent displayed inside this part.\u003C/summary\u003E\n    public Slot? ChildContent { get; set; }\n    /// \u003Csummary\u003EOptional shared selection signal.\u003C/summary\u003E\n    public Signal\u003Cstring?\u003E? Value { get; set; }\n    /// \u003Csummary\u003EInitial selection without a supplied signal.\u003C/summary\u003E\n    public string? DefaultValue { get; set; }\n    /// \u003Csummary\u003ECalled after a different item is selected by the user.\u003C/summary\u003E\n    public Action\u003Cstring?\u003E? OnValueChange { get; set; }\n\n    internal static readonly Context\u003CSegmentedControl?\u003E Current = new(\u0022NetWasmBlueprint.SegmentedControl\u0022, null);\n    private static int nextId;\n    internal readonly string GroupName = \u0022segment-\u0022 \u002B \u002B\u002BnextId;\n    internal string Scale =\u003E Size.Value is \u0022sm\u0022 or \u0022lg\u0022 ? Size.Value : \u0022default\u0022;\n    private readonly Signal\u003Cstring?\u003E local = new(null);\n    private Signal\u003Cstring?\u003E Selection =\u003E Value ?? local;\n    internal string? Selected =\u003E Selection.Value;\n\n    partial void OnInit()\n    {\n        local.Value = DefaultValue;\n        Provide(Current, this);\n    }\n\n    internal void Select(string value)\n    {\n        if (Disabled.Value || Selected == value) return;\n        Selection.Value = value;\n        OnValueChange?.Invoke(value);\n    }\n}\n"
+    },
+    {
+      "path": "SegmentedControl/SegmentedControlItem.nwui",
+      "content": "@namespace NetWasmBlueprint\n@* A native radio with a visible segment label. *@\n\u003Clabel class=\u0022@(Classes())\u0022 data-state=\u0022@(Active ? \u0022active\u0022 : \u0022inactive\u0022)\u0022\u003E\n    \u003Cinput type=\u0022radio\u0022 role=\u0022radio\u0022 data-slot=\u0022segmented-control-item\u0022\n           name=\u0022@(group?.GroupName)\u0022 value=\u0022@(Value.Value)\u0022 class=\u0022sr-only\u0022\n           checked=\u0022@(Active)\u0022 aria-checked=\u0022@(Active ? \u0022true\u0022 : \u0022false\u0022)\u0022\n           data-state=\u0022@(Active ? \u0022active\u0022 : \u0022inactive\u0022)\u0022 disabled=\u0022@(Unavailable)\u0022\n           @onchange=\u0022() =\u003E Choose()\u0022 @attributes=\u0022Attributes\u0022 /\u003E\n    @render(ChildContent)\n\u003C/label\u003E\n\n@prop string Value = \u0022\u0022;\n@prop bool Disabled = false;\n\n@code {\n    /// \u003Csummary\u003EContent displayed inside this part.\u003C/summary\u003E\n    public Slot? ChildContent { get; set; }\n\n    private SegmentedControl? group;\n    partial void OnInit() =\u003E group = Use(SegmentedControl.Current);\n    private bool Active =\u003E group?.Selected == Value.Value;\n    private bool Unavailable =\u003E Disabled.Value || group?.Disabled == true;\n\n    private void Choose()\n    {\n        if (!Unavailable) group?.Select(Value.Value);\n    }\n\n    private string Classes() =\u003E \u0022inline-flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-md font-medium text-foreground transition-colors has-focus-visible:ring-2 has-focus-visible:ring-ring [\u0026_svg]:size-4 \u0022 \u002B\n        (group?.Scale switch { \u0022sm\u0022 =\u003E \u0022h-7 px-2 text-xs\u0022, \u0022lg\u0022 =\u003E \u0022h-10 px-4 text-base\u0022, _ =\u003E \u0022h-8 px-3 text-sm\u0022 }) \u002B\n        (Active ? \u0022 bg-background shadow-xs\u0022 : \u0022 hover:bg-background/50\u0022) \u002B\n        (Unavailable ? \u0022 cursor-default opacity-50\u0022 : \u0022 cursor-pointer\u0022);\n}\n"
+    }
+  ]
+}
