@@ -13,6 +13,10 @@ dotnet nwui list @blueprint
 dotnet nwui add @blueprint/segmentedcontrol @blueprint/stat @blueprint/banner
 ```
 
+## Verify tooling
+
+Use .NET 11. Run `dotnet tool restore` then `dotnet nwui --version` (0.2.0).
+
 ## Local dev
 
 ```sh
@@ -20,7 +24,6 @@ dotnet nwui add @blueprint/segmentedcontrol @blueprint/stat @blueprint/banner
 dotnet run --project samples/NetWasmBlueprint.AppHost/NetWasmBlueprint.AppHost.csproj --launch-profile http
 
 # Build registry JSON locally
-dotnet tool restore
 dotnet nwui registry build src/Components artifacts/registry
 ```
 
