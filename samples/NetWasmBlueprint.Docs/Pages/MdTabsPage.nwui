@@ -1,0 +1,70 @@
+@namespace NetWasmBlueprint.Docs.Pages
+@using NetWasmBlueprint
+@using NetWasmBlueprint.Docs.Shared
+@using NwUi.Icons
+<DocPage RegistryName="mdtabs" Title="Tabs">
+    <Example Title="Primary tabs" Source="@PrimarySource">
+        <div class="w-full max-w-lg">
+            <MdTabs Value="@primaryTab" data-testid="m3-tabs-primary">
+                <MdTabsList>
+                    <MdTab Value="flights"><Icon Of="@Lucide.Plane" /><span>Flights</span></MdTab>
+                    <MdTab Value="trips"><Icon Of="@Lucide.Briefcase" /><span>Trips</span></MdTab>
+                    <MdTab Value="explore"><Icon Of="@Lucide.Compass" /><span>Explore</span></MdTab>
+                </MdTabsList>
+                <MdTabPanel Value="flights">Upcoming flights and boarding passes.</MdTabPanel>
+                <MdTabPanel Value="trips">Saved itineraries and hotel bookings.</MdTabPanel>
+                <MdTabPanel Value="explore">Curated destinations for your next trip.</MdTabPanel>
+            </MdTabs>
+        </div>
+    </Example>
+
+    <Example Title="Secondary tabs" Source="@SecondarySource">
+        <div class="w-full max-w-lg">
+            <MdTabs Variant="secondary" DefaultValue="overview" data-testid="m3-tabs-secondary">
+                <MdTabsList>
+                    <MdTab Value="overview">Overview</MdTab>
+                    <MdTab Value="tokens">Tokens</MdTab>
+                    <MdTab Value="motion">Motion</MdTab>
+                </MdTabsList>
+                <MdTabPanel Value="overview">Secondary tabs use a full-width 2dp indicator.</MdTabPanel>
+                <MdTabPanel Value="tokens">26 tonal color roles in OKLCH.</MdTabPanel>
+                <MdTabPanel Value="motion">6 expressive spring curves.</MdTabPanel>
+            </MdTabs>
+        </div>
+    </Example>
+
+    <ApiTable Title="MdTabs Props" Rows="@Props" />
+</DocPage>
+
+@code {
+    private static readonly ApiTable.ApiRow[] Props =
+    [
+        new("Variant", "string", "\"primary\"", "Tab style: primary (pill indicator) or secondary (full-width indicator)."),
+        new("Value", "Signal<string?>?", "null", "Controlled active tab value."),
+        new("DefaultValue", "string?", "null", "Initial active tab when uncontrolled."),
+        new("OnValueChange", "Action<string?>?", "null", "Callback when active tab changes."),
+    ];
+    private readonly Signal<string?> primaryTab = new("flights");
+
+    private const string PrimarySource = """
+        <MdTabs Value="@primaryTab">
+            <MdTabsList>
+                <MdTab Value="flights">Flights</MdTab>
+                <MdTab Value="trips">Trips</MdTab>
+            </MdTabsList>
+            <MdTabPanel Value="flights">Upcoming flights.</MdTabPanel>
+            <MdTabPanel Value="trips">Saved itineraries.</MdTabPanel>
+        </MdTabs>
+        """;
+
+    private const string SecondarySource = """
+        <MdTabs Variant="secondary" DefaultValue="overview">
+            <MdTabsList>
+                <MdTab Value="overview">Overview</MdTab>
+                <MdTab Value="tokens">Tokens</MdTab>
+            </MdTabsList>
+            <MdTabPanel Value="overview">Overview panel.</MdTabPanel>
+            <MdTabPanel Value="tokens">Tokens panel.</MdTabPanel>
+        </MdTabs>
+        """;
+}

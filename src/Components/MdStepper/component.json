@@ -1,0 +1,15 @@
+{
+  "name": "mdstepper",
+  "title": "MdStepper",
+  "description": "Material Design 3 horizontal and vertical stepper with completed/active/upcoming indicators and step content panels.",
+  "files": [
+    "MdStepper.nwui",
+    "MdStep.nwui"
+  ],
+  "dependencies": {
+    "nuget": [
+      "NwUi"
+    ]
+  },
+  "registryDependencies": []
+}

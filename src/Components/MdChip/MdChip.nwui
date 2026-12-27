@@ -1,0 +1,133 @@
+@namespace NetWasmBlueprint
+@using System
+@* Material Design 3 chip supporting assist, filter (with selection checkmark), input (with dismiss), and suggestion variants. *@
+<span data-slot="md-chip"
+      data-variant="@(NormalizeVariant(Variant.Value))"
+      data-selected="@(IsSelected() ? "true" : "false")"
+      data-disabled="@(Disabled.Value ? "" : null)"
+      class="@(Classes(Variant.Value, IsSelected(), Elevated.Value, Disabled.Value))"
+      @attributes="Attributes">
+    <button type="button"
+            data-slot="md-chip-action"
+            aria-pressed="@(IsFilter() ? (IsSelected() ? "true" : "false") : null)"
+            disabled="@(Disabled.Value)"
+            class="inline-flex h-full cursor-pointer items-center gap-1.5 rounded-[inherit] bg-transparent px-3 text-inherit outline-none focus-visible:ring-2 focus-visible:ring-m3-primary disabled:pointer-events-none"
+            @onclick="() => HandleClick()">
+        @if (IsFilter() && IsSelected()) {
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="size-4 shrink-0"><path d="M20 6 9 17l-5-5"></path></svg>
+        }
+        <span class="inline-flex items-center gap-1.5 [&>svg]:size-4 [&>svg]:shrink-0">@render(ChildContent)</span>
+    </button>
+    @if (Dismissible.Value) {
+        <button type="button"
+                data-slot="md-chip-dismiss"
+                aria-label="@(DismissAriaLabel.Value)"
+                disabled="@(Disabled.Value)"
+                class="me-1 inline-flex size-5 cursor-pointer items-center justify-center rounded-m3-full hover:bg-current/12 focus-visible:ring-2 focus-visible:ring-m3-primary disabled:pointer-events-none"
+                @onclick="() => HandleDismiss()">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="size-3.5"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+        </button>
+    }
+</span>
+
+@prop string Variant = "assist";
+@prop bool Elevated = false;
+@prop bool Dismissible = false;
+@prop string DismissAriaLabel = "Remove";
+@prop bool Disabled = false;
+
+@code {
+    /// <summary>Supported <see cref="Variant"/> values for <see cref="MdChip"/>.</summary>
+    public static class Variants
+    {
+        public const string Assist = "assist";
+        public const string Filter = "filter";
+        public const string Input = "input";
+        public const string Suggestion = "suggestion";
+    }
+
+    /// <summary>Controlled selection signal for <c>filter</c> chips.</summary>
+    public Signal<bool>? Selected { get; set; }
+
+    /// <summary>Initial selection state for uncontrolled <c>filter</c> chips.</summary>
+    public bool DefaultSelected { get; set; }
+
+    /// <summary>Callback invoked when a filter chip toggles selection.</summary>
+    public Action<bool>? OnSelectedChange { get; set; }
+
+    /// <summary>Callback invoked when the chip is clicked.</summary>
+    public Action? OnClick { get; set; }
+
+    /// <summary>Callback invoked when the dismiss button is clicked.</summary>
+    public Action? OnDismiss { get; set; }
+
+    /// <summary>Chip label and optional leading icon.</summary>
+    public Slot? ChildContent { get; set; }
+
+    private Signal<bool>? localSelected;
+
+    partial void OnInit()
+    {
+        if (Selected is null)
+        {
+            localSelected = new Signal<bool>(DefaultSelected);
+        }
+    }
+
+    /// <summary>Normalizes chip variant to <c>assist</c>, <c>filter</c>, <c>input</c>, or <c>suggestion</c>.</summary>
+    public static string NormalizeVariant(string? variant) => variant switch
+    {
+        "filter" => "filter",
+        "input" => "input",
+        "suggestion" => "suggestion",
+        _ => "assist",
+    };
+
+    /// <summary>Computes M3 chip container classes.</summary>
+    public static string Classes(string? variant = "assist", bool selected = false, bool elevated = false, bool disabled = false)
+    {
+        var baseCls =
+            "inline-flex h-8 shrink-0 items-center rounded-m3-sm text-sm font-medium select-none " +
+            "transition-[background-color,border-color,color,box-shadow] duration-150 ease-m3-fast-effects ";
+
+        string colorCls;
+        if (selected)
+        {
+            colorCls = "border border-transparent bg-m3-secondary-container text-m3-on-secondary-container";
+        }
+        else if (elevated)
+        {
+            colorCls = "border border-transparent bg-m3-surface-container-low text-m3-on-surface shadow-m3-1";
+        }
+        else
+        {
+            colorCls = "border border-m3-outline-variant bg-transparent text-m3-on-surface-variant hover:bg-m3-on-surface/8";
+        }
+
+        return baseCls + colorCls + (disabled ? " opacity-38 pointer-events-none" : "");
+    }
+
+    private bool IsFilter() => NormalizeVariant(Variant.Value) == "filter";
+    private Signal<bool> ActiveSelected() => Selected ?? (localSelected ??= new Signal<bool>(DefaultSelected));
+    private bool IsSelected() => IsFilter() && ActiveSelected().Value;
+
+    private void HandleClick()
+    {
+        if (Disabled.Value) return;
+        if (IsFilter())
+        {
+            var sig = ActiveSelected();
+            var next = !sig.Peek();
+            sig.Value = next;
+            OnSelectedChange?.Invoke(next);
+        }
+
+        OnClick?.Invoke();
+    }
+
+    private void HandleDismiss()
+    {
+        if (Disabled.Value || !Dismissible.Value) return;
+        OnDismiss?.Invoke();
+    }
+}

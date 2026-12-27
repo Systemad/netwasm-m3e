@@ -1,7 +1,7 @@
-# NetWasmBlueprint
+# NetWasm M3E (`explore/m3-expressive`)
 
-- Use the official NetWasm.UI.Kit extension registry format. Read [architecture](docs/architecture/README.md) and [upstream revisions](docs/upstream/README.md).
-- For family work use [port-blueprint](.agents/skills/port-blueprint/SKILL.md) and the [guide](docs/porting-guidelines/README.md). Planning stops after step 3. Inventory entries never authorize implementation.
-- Check Kit coverage first. Prefer official dependencies and NwUi.Primitives. Keep the upstream CLI, Tailwind pipeline and theme intact.
-- Follow the [build](README.md#verify-tooling) and [verification matrix](docs/porting-guidelines/verification.md). Use TUnit and Playwright .NET for consumer tests. Report blocked checks. Never mark a family accepted without evidence.
-- Keep generated output in artifacts/. Do not publish or start CI unless requested.
+- Pure Material Design 3 Expressive registry using the official `NetWasm.UI.Kit` (`0.3.0`) source-registry format. Read [architecture](docs/architecture/README.md) and [upstream](docs/upstream/README.md).
+- Style exclusively with `--m3-*` tokens from [src/Styles/m3.css](src/Styles/m3.css) and Tailwind v4 utilities. Use CSS logical properties (`ms-`, `me-`, `ps-`, `pe-`, `rounded-s-`, `rounded-e-`) for RTL parity.
+- For spring corner morphing on pill controls, use exact half-height radii (e.g. `rounded-[20px]`), not `9999px`.
+- Prefer `NwUi.Primitives` for overlays, menus, dialogs, selects, and popovers. Keep zero component JS unless strictly required.
+- Verify with TUnit (`NetWasmBlueprint.Tests`) and Playwright + `axe-core` (`NetWasmBlueprint.BrowserTests`). Keep generated output in `artifacts/`. Do not publish or start CI unless requested.

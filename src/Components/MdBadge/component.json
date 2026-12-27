@@ -1,0 +1,14 @@
+{
+  "name": "mdbadge",
+  "title": "MdBadge",
+  "description": "Material Design 3 small dot and large count/label badge using M3 error, primary, secondary, and tertiary color roles.",
+  "files": [
+    "MdBadge.nwui"
+  ],
+  "dependencies": {
+    "nuget": [
+      "NwUi"
+    ]
+  },
+  "registryDependencies": []
+}

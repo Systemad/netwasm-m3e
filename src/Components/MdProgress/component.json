@@ -1,0 +1,14 @@
+{
+  "name": "mdprogress",
+  "title": "MdProgress",
+  "description": "Material Design 3 Expressive linear and circular progress indicator with flat and animated wavy variants, track gap, and stop dot.",
+  "files": [
+    "MdProgress.nwui"
+  ],
+  "dependencies": {
+    "nuget": [
+      "NwUi"
+    ]
+  },
+  "registryDependencies": []
+}

@@ -1,0 +1,89 @@
+@namespace NetWasmBlueprint
+@using System
+@* Material Design 3 Expressive list item supporting overline, headline, supporting text, leading/trailing slots, selected state, and segmented card corner morphing. *@
+<div role="listitem"
+     data-slot="md-list-item"
+     data-interactive="@(Interactive.Value ? "true" : null)"
+     data-selected="@(Selected.Value ? "true" : "false")"
+     data-disabled="@(Disabled.Value ? "" : null)"
+     class="@(Classes(Interactive.Value, Selected.Value, Disabled.Value, IsSegmented()))"
+     @onclick="() => HandleClick()"
+     @attributes="Attributes">
+    @if (Leading is not null) {
+        <span data-slot="md-list-leading" class="@(Selected.Value ? "inline-flex shrink-0 items-center justify-center text-m3-on-secondary-container [&>svg]:size-6" : "inline-flex shrink-0 items-center justify-center text-m3-on-surface-variant [&>svg]:size-6")">@render(Leading)</span>
+    }
+    <div class="flex min-w-0 flex-1 flex-col">
+        @if (!string.IsNullOrWhiteSpace(Overline.Value)) {
+            <span data-slot="md-list-overline" class="truncate text-xs font-medium tracking-wide uppercase text-m3-on-surface-variant">@(Overline.Value!)</span>
+        }
+        @if (!string.IsNullOrWhiteSpace(Headline.Value)) {
+            <span data-slot="md-list-headline" class="@(Selected.Value ? "truncate text-base font-medium text-m3-on-secondary-container" : "truncate text-base font-normal text-m3-on-surface")">@(Headline.Value!)</span>
+        }
+        @if (!string.IsNullOrWhiteSpace(SupportingText.Value)) {
+            <span data-slot="md-list-supporting" class="@(Selected.Value ? "line-clamp-2 text-sm text-m3-on-secondary-container/85" : "line-clamp-2 text-sm text-m3-on-surface-variant")">@(SupportingText.Value!)</span>
+        }
+        @render(ChildContent)
+    </div>
+    @if (Trailing is not null) {
+        <span data-slot="md-list-trailing" class="ms-auto inline-flex shrink-0 items-center gap-2 text-xs text-m3-on-surface-variant">@render(Trailing)</span>
+    }
+</div>
+
+@prop string? Overline;
+@prop string? Headline;
+@prop string? SupportingText;
+@prop bool Interactive = false;
+@prop bool Selected = false;
+@prop bool Disabled = false;
+
+@code {
+    /// <summary>Optional leading icon or avatar.</summary>
+    public Slot? Leading { get; set; }
+    /// <summary>Optional trailing control, meta text, or icon.</summary>
+    public Slot? Trailing { get; set; }
+    /// <summary>Optional custom body content.</summary>
+    public Slot? ChildContent { get; set; }
+    /// <summary>Optional click callback when interactive.</summary>
+    public Action? OnClick { get; set; }
+
+    private MdList? list;
+
+    partial void OnInit()
+    {
+        list = Use(MdList.Current);
+    }
+
+    private bool IsSegmented() => list is not null && list.IsSegmented;
+
+    /// <summary>Computes M3 list item classes for standard or segmented lists.</summary>
+    public static string Classes(bool interactive = false, bool selected = false, bool disabled = false, bool segmented = false)
+    {
+        var baseCls =
+            "flex min-h-14 w-full items-center gap-4 px-4 py-2.5 " +
+            "transition-[background-color,border-radius,color] duration-200 ease-m3-fast-spatial motion-reduce:transition-none";
+
+        var segCls = segmented
+            ? (selected
+                ? " rounded-m3-lg bg-m3-secondary-container text-m3-on-secondary-container"
+                : " rounded-m3-xs first:rounded-t-m3-lg last:rounded-b-m3-lg bg-m3-surface-container-low")
+            : (selected
+                ? " bg-m3-secondary-container text-m3-on-secondary-container"
+                : "");
+
+        var interCls = interactive && !disabled
+            ? (segmented
+                ? " cursor-pointer hover:bg-m3-surface-container-high active:rounded-m3-md"
+                : " cursor-pointer hover:bg-m3-on-surface/8 active:bg-m3-on-surface/12")
+            : "";
+
+        var disCls = disabled ? " pointer-events-none opacity-38" : "";
+
+        return baseCls + segCls + interCls + disCls;
+    }
+
+    private void HandleClick()
+    {
+        if (Disabled.Value || !Interactive.Value) return;
+        OnClick?.Invoke();
+    }
+}

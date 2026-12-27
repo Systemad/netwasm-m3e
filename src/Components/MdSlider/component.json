@@ -1,0 +1,14 @@
+{
+  "name": "mdslider",
+  "title": "MdSlider",
+  "description": "Material Design 3 Expressive slider with thick active/inactive tracks, 4dp handle gap, vertical pill handle, and end stop dot.",
+  "files": [
+    "MdSlider.cs"
+  ],
+  "dependencies": {
+    "nuget": [
+      "NwUi"
+    ]
+  },
+  "registryDependencies": []
+}

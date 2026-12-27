@@ -1,0 +1,14 @@
+{
+  "name": "mdchip",
+  "title": "MdChip",
+  "description": "Material Design 3 assist, filter, input, and suggestion chip with selection checkmark, elevated variant, and dismiss action.",
+  "files": [
+    "MdChip.nwui"
+  ],
+  "dependencies": {
+    "nuget": [
+      "NwUi"
+    ]
+  },
+  "registryDependencies": []
+}

@@ -1,0 +1,14 @@
+{
+  "name": "mdappshell",
+  "title": "MdAppShell",
+  "description": "Material Design 3 adaptive application shell composing TopBar, NavigationRail, NavigationBar, Main content, and FAB slots.",
+  "files": [
+    "MdAppShell.nwui"
+  ],
+  "dependencies": {
+    "nuget": [
+      "NwUi"
+    ]
+  },
+  "registryDependencies": []
+}

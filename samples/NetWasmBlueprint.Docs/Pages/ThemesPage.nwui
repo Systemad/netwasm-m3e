@@ -1,110 +1,131 @@
 @namespace NetWasmBlueprint.Docs.Pages
 @using System
 @using NetWasmBlueprint
-@using NetWasmBlueprint.Docs.Components.UI
 @using NetWasmBlueprint.Docs.Shared
-<article class="flex flex-col gap-10">
-    <header class="flex flex-col gap-2">
-        <h1 class="text-3xl font-semibold tracking-tight">Themes</h1>
+@using NwUi.Icons
+<article class="flex flex-col gap-8">
+    <header class="flex flex-wrap items-center justify-between gap-4">
+        <h1 class="text-3xl font-semibold tracking-tight">Dynamic Theme</h1>
+        <div class="flex items-center gap-3">
+            <label class="inline-flex cursor-pointer items-center gap-2 rounded-m3-full border border-m3-outline-variant bg-m3-surface-container-low px-3 py-1.5 text-sm font-medium">
+                <span>Seed</span>
+                <input type="color"
+                       value="@(SiteTheme.SeedHex.Value)"
+                       aria-label="Custom seed color"
+                       data-testid="m3-seed-picker"
+                       class="size-6 cursor-pointer rounded-m3-full border-0 bg-transparent p-0"
+                       @oninput="@(e => SiteTheme.SetHex(e.Value))" />
+            </label>
+        </div>
     </header>
 
-    <CodeBlock Label="Apply this theme in your app" Source="@(new Prop<string>(() => "dotnet nwui apply " + SiteTheme.Current.Value.Code))" />
-
-    <section class="flex flex-col gap-4">
-        <h2 class="text-xl font-semibold tracking-tight">Live preview</h2>
-        <Card>
-            <CardHeader>
-                <CardTitle>Team workspace</CardTitle>
-                <CardDescription>Extra registry Avatar components alongside official NetWasm.UI.Kit controls.</CardDescription>
-            </CardHeader>
-            <CardContent class="flex flex-wrap items-center justify-between gap-6">
-                <div class="flex items-center gap-4">
-                    <BpAvatar Size="lg" ShowDot="@(true)" data-testid="theme-preview-avatar">
-                        <BpAvatarFallback>NB</BpAvatarFallback>
-                    </BpAvatar>
-                    <BpAvatarGroup class="[&>[data-slot=avatar]]:border-card">
-                        <BpAvatar>
-                            <BpAvatarFallback>AL</BpAvatarFallback>
-                        </BpAvatar>
-                        <BpAvatar>
-                            <BpAvatarFallback>GH</BpAvatarFallback>
-                        </BpAvatar>
-                        <BpAvatar>
-                            <BpAvatarFallback>+4</BpAvatarFallback>
-                        </BpAvatar>
-                    </BpAvatarGroup>
-                </div>
-                <div class="flex flex-wrap items-center gap-2">
-                    <Badge>Primary</Badge>
-                    <Badge Variant="secondary">Secondary</Badge>
-                    <Badge Variant="outline">Outline</Badge>
-                    <Button Size="sm">Save</Button>
-                    <Button Variant="outline" Size="sm">Cancel</Button>
-                </div>
-            </CardContent>
-        </Card>
-    </section>
-
-    <section class="flex flex-col gap-4">
-        <div class="flex items-center justify-between">
-            <h2 class="text-xl font-semibold tracking-tight">Ready-made Kit themes</h2>
-            <Button Variant="ghost" Size="sm" @onclick="() => SiteTheme.Use(SiteTheme.Neutral)">Reset to default</Button>
-        </div>
-        <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            @foreach (var item in SiteTheme.Presets) {
-                <button @key="item.Title"
-                        type="button"
-                        aria-pressed="@(SiteTheme.Current.Value.Code == item.Theme.Code ? "true" : "false")"
-                        class="flex flex-col gap-2 rounded-lg border bg-card p-4 text-start transition-colors hover:border-foreground/30 aria-pressed:border-primary aria-pressed:ring-2 aria-pressed:ring-ring/40"
-                        @onclick="@(() => SiteTheme.Use(item.Theme))">
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="font-medium">@item.Title</span>
-                        <span class="flex items-center gap-1">
-                            <span class="size-4 rounded-full border" style="@("background:" + SiteTheme.Color(item.Theme, "--primary"))"></span>
-                            <span class="size-4 rounded-full border" style="@("background:" + SiteTheme.Color(item.Theme, "--muted"))"></span>
-                            <span class="size-4 rounded-full border" style="@("background:" + SiteTheme.Color(item.Theme, "--background"))"></span>
-                        </span>
-                    </div>
-                    <span class="text-xs text-muted-foreground">@item.Description</span>
-                </button>
+    <section class="flex flex-col gap-3">
+        <h2 class="text-sm font-semibold uppercase tracking-wider text-m3-on-surface-variant">Seed presets</h2>
+        <div class="flex flex-wrap gap-2">
+            @foreach (var seed in MdTheme.Seeds) {
+                <MdButton @key="seed.Name"
+                          Variant="@(new Prop<string>(() => SiteTheme.SeedHue.Value == seed.Hue ? "filled" : "outlined"))"
+                          Size="xs"
+                          OnClick="@(() => SiteTheme.SetSeed(seed.Hex, seed.Hue, seed.Chroma))">
+                    <span class="size-3 rounded-m3-full border border-m3-outline-variant" style="@("background:" + seed.Hex)"></span>
+                    <span>@(seed.Name)</span>
+                </MdButton>
             }
         </div>
     </section>
 
-    <Separator />
+    <section class="flex flex-col gap-3">
+        <h2 class="text-sm font-semibold uppercase tracking-wider text-m3-on-surface-variant">Color variant</h2>
+        <div class="flex flex-wrap gap-2">
+            @foreach (var item in MdTheme.VariantChoices) {
+                <MdButton @key="item.Id"
+                          Variant="@(new Prop<string>(() => SiteTheme.Variant.Value == item.Id ? MdButton.Variants.Tonal : MdButton.Variants.Outlined))"
+                          Shape="@MdShape.Square"
+                          Size="@MdSize.Xs"
+                          data-testid="@("m3-variant-" + item.Id)"
+                          OnClick="@(() => SiteTheme.Variant.Value = item.Id)">
+                    @if (SiteTheme.Variant.Value == item.Id) {
+                        <Icon Of="@Lucide.Check" />
+                    }
+                    <span>@(item.Label)</span>
+                </MdButton>
+            }
+        </div>
+    </section>
 
-    <section class="flex flex-col gap-6">
-        <h2 class="text-xl font-semibold tracking-tight">Compose your own</h2>
-        <div class="grid gap-6 md:grid-cols-2">
-            <ThemeChoice Label="Base grey"
-                         Options="@KitTheme.Bases"
-                         Picked="@(new Prop<string>(() => SiteTheme.Current.Value.Base))"
-                         OnPick="@(v => Update(t => new KitTheme { Base = v, Accent = t.Accent, Radius = t.Radius, Shadow = t.Shadow, Density = t.Density, Font = t.Font }))" />
-            <ThemeChoice Label="Accent"
-                         Options="@KitTheme.Accents"
-                         Picked="@(new Prop<string>(() => SiteTheme.Current.Value.Accent))"
-                         Swatch="@(a => SiteTheme.Color(new KitTheme { Base = SiteTheme.Current.Value.Base, Accent = a }, "--primary"))"
-                         OnPick="@(v => Update(t => new KitTheme { Base = t.Base, Accent = v, Radius = t.Radius, Shadow = t.Shadow, Density = t.Density, Font = t.Font }))" />
-            <ThemeChoice Label="Radius (sixteenths of rem)"
-                         Options="@KitTheme.Radii"
-                         Picked="@(new Prop<string>(() => SiteTheme.Current.Value.Radius.ToString()))"
-                         OnPick="@(v => Update(t => new KitTheme { Base = t.Base, Accent = t.Accent, Radius = int.Parse(v), Shadow = t.Shadow, Density = t.Density, Font = t.Font }))" />
-            <ThemeChoice Label="Shadows"
-                         Options="@KitTheme.Shadows"
-                         Picked="@(new Prop<string>(() => SiteTheme.Current.Value.Shadow))"
-                         OnPick="@(v => Update(t => new KitTheme { Base = t.Base, Accent = t.Accent, Radius = t.Radius, Shadow = v, Density = t.Density, Font = t.Font }))" />
-            <ThemeChoice Label="Density"
-                         Options="@KitTheme.Densities"
-                         Picked="@(new Prop<string>(() => SiteTheme.Current.Value.Density))"
-                         OnPick="@(v => Update(t => new KitTheme { Base = t.Base, Accent = t.Accent, Radius = t.Radius, Shadow = t.Shadow, Density = v, Font = t.Font }))" />
-            <ThemeChoice Label="Font"
-                         Options="@KitTheme.Fonts"
-                         Picked="@(new Prop<string>(() => SiteTheme.Current.Value.Font))"
-                         OnPick="@(v => Update(t => new KitTheme { Base = t.Base, Accent = t.Accent, Radius = t.Radius, Shadow = t.Shadow, Density = t.Density, Font = v }))" />
+    <div class="grid gap-6 sm:grid-cols-2">
+        <section class="flex flex-col gap-3">
+            <h2 class="text-sm font-semibold uppercase tracking-wider text-m3-on-surface-variant">Contrast level</h2>
+            <div class="flex flex-wrap gap-2">
+                @foreach (var c in MdTheme.Contrasts) {
+                    <MdButton @key="c"
+                              Variant="@(new Prop<string>(() => SiteTheme.Contrast.Value == c ? "filled" : "outlined"))"
+                              Size="xs"
+                              data-testid="@("m3-contrast-" + c)"
+                              OnClick="@(() => SiteTheme.Contrast.Value = c)">@(c)</MdButton>
+                }
+            </div>
+        </section>
+
+        <section class="flex flex-col gap-3">
+            <h2 class="text-sm font-semibold uppercase tracking-wider text-m3-on-surface-variant">Motion scheme</h2>
+            <div class="flex flex-wrap items-center gap-3">
+                @foreach (var m in MdTheme.MotionSchemes) {
+                    <MdButton @key="m"
+                              Variant="@(new Prop<string>(() => SiteTheme.Motion.Value == m ? "filled" : "outlined"))"
+                              Size="xs"
+                              data-testid="@("m3-motion-" + m)"
+                              OnClick="@(() => SiteTheme.Motion.Value = m)">@(m)</MdButton>
+                }
+                <MdButton Variant="tonal" Size="xs" OnClick="@(() => motionTest.Value = !motionTest.Value)">Test spring</MdButton>
+            </div>
+            <div class="relative h-9 w-full max-w-xs overflow-hidden rounded-m3-full bg-m3-surface-container-highest p-1">
+                <div class="@("h-7 w-20 rounded-m3-full bg-m3-primary transition-transform duration-500 ease-m3-fast-spatial motion-reduce:transition-none " + (motionTest.Value ? "translate-x-44 rtl:-translate-x-44" : "translate-x-0"))"></div>
+            </div>
+        </section>
+    </div>
+
+    <section class="flex flex-col gap-3">
+        <h2 class="text-sm font-semibold uppercase tracking-wider text-m3-on-surface-variant">Live preview</h2>
+        <MdCard Variant="elevated" Shape="xl">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <div class="flex flex-wrap items-center gap-3">
+                    <MdButton Variant="filled">
+                        <Icon Of="@Lucide.Sparkles" />
+                        <span>Primary</span>
+                    </MdButton>
+                    <MdButton Variant="tonal">Tonal</MdButton>
+                    <MdButton Variant="elevated">Elevated</MdButton>
+                    <MdButton Variant="outlined">Outlined</MdButton>
+                    <MdButton Variant="text">Text</MdButton>
+                </div>
+                <div class="flex items-center gap-3">
+                    <MdSwitch DefaultChecked="@(true)" aria-label="Preview switch" />
+                    <MdButton Variant="filled" Toggle="@(true)" DefaultSelected="@(true)" Size="xs">Toggle</MdButton>
+                </div>
+            </div>
+        </MdCard>
+    </section>
+
+    <section class="flex flex-col gap-3">
+        <h2 class="text-sm font-semibold uppercase tracking-wider text-m3-on-surface-variant">Color roles</h2>
+        <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div class="rounded-m3-md bg-m3-primary p-4 text-sm font-medium text-m3-on-primary">Primary</div>
+            <div class="rounded-m3-md bg-m3-primary-container p-4 text-sm font-medium text-m3-on-primary-container">Primary Container</div>
+            <div class="rounded-m3-md bg-m3-secondary p-4 text-sm font-medium text-m3-on-secondary">Secondary</div>
+            <div class="rounded-m3-md bg-m3-secondary-container p-4 text-sm font-medium text-m3-on-secondary-container">Secondary Container</div>
+            <div class="rounded-m3-md bg-m3-tertiary p-4 text-sm font-medium text-m3-on-tertiary">Tertiary</div>
+            <div class="rounded-m3-md bg-m3-tertiary-container p-4 text-sm font-medium text-m3-on-tertiary-container">Tertiary Container</div>
+            <div class="rounded-m3-md bg-m3-error p-4 text-sm font-medium text-m3-on-error">Error</div>
+            <div class="rounded-m3-md bg-m3-error-container p-4 text-sm font-medium text-m3-on-error-container">Error Container</div>
+            <div class="rounded-m3-md border border-m3-outline-variant bg-m3-surface-container-lowest p-4 text-sm font-medium text-m3-on-surface">Surface Lowest</div>
+            <div class="rounded-m3-md bg-m3-surface-container-low p-4 text-sm font-medium text-m3-on-surface">Surface Low</div>
+            <div class="rounded-m3-md bg-m3-surface-container-high p-4 text-sm font-medium text-m3-on-surface">Surface High</div>
+            <div class="rounded-m3-md bg-m3-surface-container-highest p-4 text-sm font-medium text-m3-on-surface">Surface Highest</div>
         </div>
     </section>
 </article>
 
 @code {
-    private static void Update(Func<KitTheme, KitTheme> next) => SiteTheme.Use(next(SiteTheme.Current.Peek()));
+    private readonly Signal<bool> motionTest = new(false);
 }

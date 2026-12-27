@@ -1,0 +1,14 @@
+{
+  "name": "mdtoolbar",
+  "title": "MdToolbar",
+  "description": "Material Design 3 Expressive floating and docked toolbar with standard and vibrant tonal surfaces.",
+  "files": [
+    "MdToolbar.nwui"
+  ],
+  "dependencies": {
+    "nuget": [
+      "NwUi"
+    ]
+  },
+  "registryDependencies": []
+}

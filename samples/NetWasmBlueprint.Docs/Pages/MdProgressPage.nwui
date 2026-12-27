@@ -1,0 +1,42 @@
+@namespace NetWasmBlueprint.Docs.Pages
+@using NetWasmBlueprint
+@using NetWasmBlueprint.Docs.Shared
+<DocPage RegistryName="mdprogress" Title="Progress">
+    <Example Title="M3 Expressive wavy & flat linear" Source="@LinearSource">
+        <div class="flex w-full max-w-md flex-col gap-6">
+            <MdProgress Variant="wavy" Value="@(new Prop<double?>(() => progress.Value))" aria-label="Wavy progress" data-testid="m3-progress-wavy" />
+            <MdProgress Variant="flat" Value="@(new Prop<double?>(() => progress.Value))" aria-label="Flat progress" data-testid="m3-progress-flat" />
+            <MdProgress Variant="flat" aria-label="Indeterminate progress" data-testid="m3-progress-indeterminate" />
+            <MdSlider Value="@progress" ShowValue="@(true)" AriaLabel="Progress value" />
+        </div>
+    </Example>
+
+    <Example Title="Circular determinate & indeterminate" Source="@CircularSource">
+        <div class="flex items-center gap-6">
+            <MdProgress Shape="circular" Value="@(new Prop<double?>(() => progress.Value))" aria-label="Circular determinate" />
+            <MdProgress Shape="circular" aria-label="Circular indeterminate" />
+        </div>
+    </Example>
+
+    <ApiTable Title="MdProgress Props" Rows="@Props" />
+</DocPage>
+
+@code {
+    private static readonly ApiTable.ApiRow[] Props =
+    [
+        new("Value", "double?", "null", "Determinate progress value (0..Max). Omit for indeterminate."),
+        new("Max", "double", "100", "Maximum value for determinate progress."),
+        new("Shape", "string", "\"linear\"", "Indicator shape: linear or circular."),
+        new("Variant", "string", "\"flat\"", "Linear style: flat or wavy (animated M3E sine wave)."),
+    ];
+    private readonly Signal<double> progress = new(62);
+    private const string LinearSource = """
+        <MdProgress Variant="wavy" Value="@progress" aria-label="Wavy progress" />
+        <MdProgress Variant="flat" Value="@progress" aria-label="Flat progress" />
+        <MdProgress Variant="flat" aria-label="Indeterminate progress" />
+        """;
+    private const string CircularSource = """
+        <MdProgress Shape="circular" Value="@progress" aria-label="Circular determinate" />
+        <MdProgress Shape="circular" aria-label="Circular indeterminate" />
+        """;
+}

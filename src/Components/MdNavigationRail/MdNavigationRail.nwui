@@ -1,0 +1,73 @@
+@namespace NetWasmBlueprint
+@using System
+@* Material Design 3 Expressive navigation rail supporting collapsed (80dp) and expanded (224dp) modes with header/FAB and footer slots. *@
+<nav data-slot="md-navigation-rail"
+     data-expanded="@(Expanded.Value ? "true" : "false")"
+     aria-label="@(Label.Value)"
+     class="@(Classes(Expanded.Value))"
+     @attributes="Attributes">
+    @if (Header is not null)
+    {
+        <div class="@(Expanded.Value ? "mb-2 flex flex-col items-start gap-2 px-1" : "mb-2 flex flex-col items-center gap-2")">
+            @render(Header)
+        </div>
+    }
+    <div class="flex flex-1 flex-col gap-1.5 overflow-y-auto pb-2">
+        @render(ChildContent)
+    </div>
+    @if (Footer is not null)
+    {
+        <div class="@(Expanded.Value ? "mt-auto flex flex-col items-start gap-2 pt-2 px-1" : "mt-auto flex flex-col items-center gap-2 pt-2")">
+            @render(Footer)
+        </div>
+    }
+</nav>
+
+@prop bool Expanded = false;
+@prop string Label = "Navigation rail";
+
+@code {
+    internal static readonly Context<MdNavigationRail?> Current = new("NetWasmBlueprint.MdNavigationRail", null);
+
+    /// <summary>Controlled active destination value signal.</summary>
+    public Signal<string?>? Value { get; set; }
+
+    /// <summary>Initial active destination when <see cref="Value"/> is not supplied.</summary>
+    public string? DefaultValue { get; set; }
+
+    /// <summary>Callback invoked when the active destination changes.</summary>
+    public Action<string?>? OnValueChange { get; set; }
+
+    /// <summary>Optional header slot (e.g. expand toggle button and <see cref="MdFab"/>).</summary>
+    public Slot? Header { get; set; }
+
+    /// <summary>Optional footer slot pinned to the bottom of the rail.</summary>
+    public Slot? Footer { get; set; }
+
+    /// <summary><see cref="MdNavigationRailItem"/> destinations.</summary>
+    public Slot? ChildContent { get; set; }
+
+    private readonly Signal<string?> local = new(null);
+    private Signal<string?> ActiveValue => Value ?? local;
+    internal string? Selected => ActiveValue.Value;
+    internal bool IsExpanded => Expanded.Value;
+
+    partial void OnInit()
+    {
+        local.Value = DefaultValue;
+        Provide(Current, this);
+    }
+
+    internal void Select(string value)
+    {
+        if (Selected == value) return;
+        ActiveValue.Value = value;
+        OnValueChange?.Invoke(value);
+    }
+
+    /// <summary>Computes M3 navigation rail container classes.</summary>
+    public static string Classes(bool expanded = false) =>
+        "flex shrink-0 flex-col border-e border-m3-outline-variant/60 bg-m3-surface-container-low py-4 text-m3-on-surface " +
+        "transition-[width] duration-300 ease-m3-default-spatial motion-reduce:transition-none " +
+        (expanded ? "w-56 px-3" : "w-20 px-2");
+}

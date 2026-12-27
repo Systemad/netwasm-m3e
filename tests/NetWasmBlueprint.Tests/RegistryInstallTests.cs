@@ -21,34 +21,48 @@ public sealed class RegistryInstallTests
         {
             string[] expectedEntries =
             [
-                "appbar",
-                "aspectratio",
-                "banner",
-                "bottomnav",
-                "bpavatar",
-                "bpprogress",
-                "bpspinner",
-                "bptoggle",
-                "buttongroup",
-                "chip",
-                "descriptionlist",
-                "highlighter",
-                "image",
-                "item",
-                "marker",
-                "navtabs",
-                "notificationbadge",
-                "rating",
-                "scrollarea",
-                "sectionheader",
-                "segmentedcontrol",
-                "slider",
-                "stat",
-                "stepper",
-                "textlink",
-                "timeinput",
-                "timeline",
-                "typography",
+                "mdaccordion",
+                "mdappshell",
+                "mdavatar",
+                "mdbadge",
+                "mdbottomsheet",
+                "mdbutton",
+                "mdbuttongroup",
+                "mdcard",
+                "mdcarousel",
+                "mdcheckbox",
+                "mdchip",
+                "mddatatable",
+                "mddialog",
+                "mddivider",
+                "mdfab",
+                "mdhovercard",
+                "mdiconbutton",
+                "mdlist",
+                "mdloadingindicator",
+                "mdmenu",
+                "mdnavigationbar",
+                "mdnavigationdrawer",
+                "mdnavigationrail",
+                "mdpaginator",
+                "mdprogress",
+                "mdradiogroup",
+                "mdsearchbar",
+                "mdselect",
+                "mdskeleton",
+                "mdslider",
+                "mdsnackbar",
+                "mdsplitbutton",
+                "mdstepper",
+                "mdswitch",
+                "mdtable",
+                "mdtabs",
+                "mdtextfield",
+                "mdtheme",
+                "mdtoolbar",
+                "mdtooltip",
+                "mdtopappbar",
+                "mdtypography",
             ];
 
             // 1. Build the registry using the official NwUi.Cli tool.
@@ -74,13 +88,14 @@ public sealed class RegistryInstallTests
                     <LangVersion>latest</LangVersion>
                   </PropertyGroup>
                   <ItemGroup>
-                    <PackageReference Include="NwUi" Version="0.23.0" />
+                    <PackageReference Include="NwUi" Version="0.24.0" />
+                    <PackageReference Include="NwUi.Primitives" Version="0.24.0" />
                   </ItemGroup>
                 </Project>
                 """);
 
-            var init = await RunDotnetAsync(repoRoot, "nwui", "init", "--project", csprojPath);
-            await Assert.That(init.ExitCode).IsEqualTo(0);
+            var init = await RunDotnetAsync(repoRoot, "nwui", "init", "--no-agents", "--project", csprojPath);
+            await Assert.That(init.ExitCode).IsEqualTo(0).Because(init.Output);
 
             // 4. Register our external registry, list it, and install all Batch 1 entries alongside official @nwui/button.
             var regAdd = await RunDotnetAsync(repoRoot, "nwui", "registry", "add", "blueprint", server.BaseUrl, "--project", csprojPath);
@@ -100,24 +115,22 @@ public sealed class RegistryInstallTests
             addArgs.AddRange(expectedEntries.Select(e => "@blueprint/" + e));
             addArgs.AddRange(["--project", csprojPath]);
             var addAll = await RunDotnetAsync(repoRoot, [.. addArgs]);
-            await Assert.That(addAll.ExitCode).IsEqualTo(0);
+            await Assert.That(addAll.ExitCode).IsEqualTo(0).Because(addAll.Output);
 
             // 5. Verify installed files and namespace rewrite from NetWasmBlueprint -> ConsumerApp.Components.UI.Blueprint.
             var installedRoot = Path.Combine(consumerDir, "Components", "UI", "@blueprint");
-            var avatarNwui = Path.Combine(installedRoot, "BpAvatar", "BpAvatar.nwui");
-            var avatarImageCs = Path.Combine(installedRoot, "BpAvatar", "BpAvatarImage.cs");
-            var progressNwui = Path.Combine(installedRoot, "BpProgress", "BpProgress.nwui");
-            var textLinkNwui = Path.Combine(installedRoot, "TextLink", "TextLink.nwui");
-            await Assert.That(File.Exists(avatarNwui)).IsTrue();
-            await Assert.That(File.Exists(avatarImageCs)).IsTrue();
-            await Assert.That(File.Exists(progressNwui)).IsTrue();
-            await Assert.That(File.Exists(textLinkNwui)).IsTrue();
-            await Assert.That(await File.ReadAllTextAsync(avatarNwui)).Contains("@namespace ConsumerApp.Components.UI.Blueprint");
-            await Assert.That(await File.ReadAllTextAsync(avatarImageCs)).Contains("namespace ConsumerApp.Components.UI.Blueprint;");
-            await Assert.That(await File.ReadAllTextAsync(progressNwui)).Contains("@namespace ConsumerApp.Components.UI.Blueprint");
-            await Assert.That(await File.ReadAllTextAsync(textLinkNwui)).Contains("@namespace ConsumerApp.Components.UI.Blueprint");
+            var buttonNwui = Path.Combine(installedRoot, "MdButton", "MdButton.nwui");
+            var switchNwui = Path.Combine(installedRoot, "MdSwitch", "MdSwitch.nwui");
+            var cardNwui = Path.Combine(installedRoot, "MdCard", "MdCard.nwui");
+            var themeCs = Path.Combine(installedRoot, "MdTheme", "MdTheme.cs");
+            await Assert.That(File.Exists(buttonNwui)).IsTrue();
+            await Assert.That(File.Exists(switchNwui)).IsTrue();
+            await Assert.That(File.Exists(cardNwui)).IsTrue();
+            await Assert.That(File.Exists(themeCs)).IsTrue();
+            await Assert.That(await File.ReadAllTextAsync(buttonNwui)).Contains("@namespace ConsumerApp.Components.UI.Blueprint");
+            await Assert.That(await File.ReadAllTextAsync(themeCs)).Contains("namespace ConsumerApp.Components.UI.Blueprint;");
 
-            // 6. Verify the fresh consumer compiles cleanly with official Kit 0.3.0 components and all @blueprint components without name conflicts.
+            // 6. Verify the fresh consumer compiles cleanly with official Kit 0.3.0 components and all @blueprint M3 components without name conflicts.
             var compile = await RunDotnetAsync(repoRoot, "build", csprojPath, "-c", "Release");
             await Assert.That(compile.ExitCode).IsEqualTo(0);
 
@@ -126,18 +139,18 @@ public sealed class RegistryInstallTests
             await Assert.That(diffClean.ExitCode).IsEqualTo(0);
 
             const string customMarker = "// local consumer customization";
-            await File.AppendAllTextAsync(avatarImageCs, Environment.NewLine + customMarker + Environment.NewLine);
+            await File.AppendAllTextAsync(themeCs, Environment.NewLine + customMarker + Environment.NewLine);
 
             var diffEdited = await RunDotnetAsync(repoRoot, "nwui", "diff", "--project", csprojPath);
-            await Assert.That(diffEdited.Output).Contains("BpAvatarImage.cs");
+            await Assert.That(diffEdited.Output).Contains("MdTheme.cs");
 
-            var reAdd = await RunDotnetAsync(repoRoot, "nwui", "add", "@blueprint/bpavatar", "--project", csprojPath);
+            var reAdd = await RunDotnetAsync(repoRoot, "nwui", "add", "@blueprint/mdtheme", "--project", csprojPath);
             await Assert.That(reAdd.Output).Contains("kept");
-            await Assert.That(await File.ReadAllTextAsync(avatarImageCs)).Contains(customMarker);
+            await Assert.That(await File.ReadAllTextAsync(themeCs)).Contains(customMarker);
 
-            var remove = await RunDotnetAsync(repoRoot, "nwui", "remove", "@blueprint/bpavatar", "--force", "--project", csprojPath);
+            var remove = await RunDotnetAsync(repoRoot, "nwui", "remove", "@blueprint/mdtheme", "--force", "--project", csprojPath);
             await Assert.That(remove.ExitCode).IsEqualTo(0);
-            await Assert.That(File.Exists(avatarImageCs)).IsFalse();
+            await Assert.That(File.Exists(themeCs)).IsFalse();
         }
         finally
         {

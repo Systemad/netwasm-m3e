@@ -1,0 +1,68 @@
+@namespace NetWasmBlueprint.Docs.Pages
+@using NetWasmBlueprint
+@using NetWasmBlueprint.Docs.Shared
+@using NwUi.Icons
+<DocPage RegistryName="mdtoolbar" Title="Toolbar">
+    <Example Title="Floating standard & vibrant" Source="@FloatingSource">
+        <MdToolbar Variant="standard" Layout="floating" Label="Editing tools" data-testid="md-toolbar-standard">
+            <MdIconButton Variant="standard" aria-label="Edit"><Icon Of="@Lucide.Pencil" /></MdIconButton>
+            <MdIconButton Variant="standard" aria-label="Bookmark"><Icon Of="@Lucide.Bookmark" /></MdIconButton>
+            <MdIconButton Variant="standard" aria-label="Share"><Icon Of="@Lucide.Share2" /></MdIconButton>
+            <MdDivider Orientation="vertical" class="mx-1 h-6" />
+            <MdIconButton Variant="filled" aria-label="Save"><Icon Of="@Lucide.Check" /></MdIconButton>
+        </MdToolbar>
+
+        <MdToolbar Variant="vibrant" Layout="floating" Label="Quick actions" data-testid="md-toolbar-vibrant">
+            <MdIconButton Variant="standard" aria-label="Search"><Icon Of="@Lucide.Search" /></MdIconButton>
+            <MdIconButton Variant="filled" aria-label="Create"><Icon Of="@Lucide.Plus" /></MdIconButton>
+            <MdIconButton Variant="standard" aria-label="Settings"><Icon Of="@Lucide.Settings" /></MdIconButton>
+        </MdToolbar>
+    </Example>
+
+    <Example Title="Docked & vertical" Source="@DockedSource">
+        <div class="flex w-full flex-col gap-6">
+            <div class="overflow-hidden rounded-m3-md border border-m3-outline-variant">
+                <MdToolbar Variant="standard" Layout="docked" Label="Document actions">
+                    <div class="flex items-center gap-1">
+                        <MdIconButton Variant="standard" aria-label="Favorite"><Icon Of="@Lucide.Heart" /></MdIconButton>
+                        <MdIconButton Variant="standard" aria-label="Share"><Icon Of="@Lucide.Share2" /></MdIconButton>
+                        <MdIconButton Variant="standard" aria-label="Download"><Icon Of="@Lucide.Download" /></MdIconButton>
+                    </div>
+                    <MdButton Variant="filled" Size="xs">Publish</MdButton>
+                </MdToolbar>
+            </div>
+            <div class="flex items-center justify-center">
+                <MdToolbar Variant="standard" Layout="floating" Orientation="vertical" Label="Canvas tools">
+                    <MdIconButton Variant="standard" aria-label="Sparkles"><Icon Of="@Lucide.Sparkles" /></MdIconButton>
+                    <MdIconButton Variant="standard" aria-label="Edit"><Icon Of="@Lucide.Pencil" /></MdIconButton>
+                    <MdIconButton Variant="standard" aria-label="Bell"><Icon Of="@Lucide.Bell" /></MdIconButton>
+                </MdToolbar>
+            </div>
+        </div>
+    </Example>
+
+    <ApiTable Title="MdToolbar Props" Rows="@Props" />
+</DocPage>
+
+@code {
+    private static readonly ApiTable.ApiRow[] Props =
+    [
+        new("Variant", "string", "\"standard\"", "Color tone: standard (surface-container) or vibrant (primary-container)."),
+        new("Layout", "string", "\"floating\"", "Layout style: floating (pill with elevation 3) or docked (full-width bar)."),
+        new("Orientation", "string", "\"horizontal\"", "Axis for floating toolbars: horizontal or vertical."),
+        new("Label", "string", "\"Toolbar\"", "Accessible toolbar aria-label."),
+        new("ChildContent", "Slot?", "null", "Action buttons and controls."),
+    ];
+
+    private const string FloatingSource = """
+        <MdToolbar Variant="standard" Layout="floating">
+            <MdIconButton Variant="standard" aria-label="Bold"><Icon Of="@Lucide.Bold" /></MdIconButton>
+            <MdIconButton Variant="filled" aria-label="Save"><Icon Of="@Lucide.Check" /></MdIconButton>
+        </MdToolbar>
+        """;
+
+    private const string DockedSource = """
+        <MdToolbar Variant="standard" Layout="docked">...</MdToolbar>
+        <MdToolbar Variant="standard" Layout="floating" Orientation="vertical">...</MdToolbar>
+        """;
+}

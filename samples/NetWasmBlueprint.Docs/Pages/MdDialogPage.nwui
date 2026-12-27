@@ -1,0 +1,63 @@
+@namespace NetWasmBlueprint.Docs.Pages
+@using NetWasmBlueprint
+@using NetWasmBlueprint.Docs.Shared
+<DocPage RegistryName="mddialog" Title="Dialog">
+    <Example Title="Modal M3 dialog (NwUi.Primitives)" Source="@BasicSource">
+        <MdDialog Open="@open" data-testid="md-dialog-root">
+            <MdDialogTrigger Variant="filled" data-testid="md-dialog-trigger">Open dialog</MdDialogTrigger>
+            <MdDialogContent data-testid="md-dialog-content">
+                <MdDialogHeader>
+                    <MdDialogTitle>Reset theme tokens?</MdDialogTitle>
+                    <MdDialogDescription>This restores the default Baseline Purple seed, Expressive variant, and standard contrast.</MdDialogDescription>
+                </MdDialogHeader>
+                <MdDialogFooter>
+                    <MdDialogClose Variant="text" data-testid="md-dialog-cancel">Cancel</MdDialogClose>
+                    <MdDialogClose Variant="filled" data-testid="md-dialog-confirm">Reset</MdDialogClose>
+                </MdDialogFooter>
+            </MdDialogContent>
+        </MdDialog>
+    </Example>
+
+    <ApiTable Title="MdDialog Props" Rows="@DialogProps" />
+    <ApiTable Title="MdDialogContent Props" Rows="@ContentProps" />
+    <ApiTable Title="MdDialogTrigger / MdDialogClose Props" Rows="@TriggerProps" />
+</DocPage>
+
+@code {
+    private readonly Signal<bool> open = new(false);
+
+    private static readonly ApiTable.ApiRow[] DialogProps =
+    [
+        new("Open", "Signal<bool>?", "null", "Controlled open state signal."),
+        new("DefaultOpen", "bool", "false", "Initial open state when uncontrolled."),
+        new("OnOpenChange", "Action<bool>?", "null", "Callback invoked when open state changes."),
+    ];
+
+    private static readonly ApiTable.ApiRow[] ContentProps =
+    [
+        new("CloseOnBackdrop", "Prop<bool>", "true", "Closes the dialog when clicking the scrim."),
+        new("ChildContent", "Slot?", "null", "MdDialogHeader, body, and MdDialogFooter."),
+    ];
+
+    private static readonly ApiTable.ApiRow[] TriggerProps =
+    [
+        new("Variant", "string", "\"tonal\" / \"text\"", "MdButton variant, or \"none\" for unstyled."),
+        new("Size", "string", "\"sm\"", "MdButton size (xs, sm, md, lg, xl)."),
+    ];
+
+    private const string BasicSource = """
+        <MdDialog Open="@open">
+            <MdDialogTrigger Variant="filled">Open dialog</MdDialogTrigger>
+            <MdDialogContent>
+                <MdDialogHeader>
+                    <MdDialogTitle>Reset theme tokens?</MdDialogTitle>
+                    <MdDialogDescription>Restores defaults.</MdDialogDescription>
+                </MdDialogHeader>
+                <MdDialogFooter>
+                    <MdDialogClose Variant="text">Cancel</MdDialogClose>
+                    <MdDialogClose Variant="filled">Reset</MdDialogClose>
+                </MdDialogFooter>
+            </MdDialogContent>
+        </MdDialog>
+        """;
+}

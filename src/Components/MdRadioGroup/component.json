@@ -1,0 +1,15 @@
+{
+  "name": "mdradiogroup",
+  "title": "MdRadioGroup",
+  "description": "Material Design 3 radio group and radio items with spring-scaled inner dot and 40dp state layer.",
+  "files": [
+    "MdRadio.nwui",
+    "MdRadioGroup.nwui"
+  ],
+  "dependencies": {
+    "nuget": [
+      "NwUi"
+    ]
+  },
+  "registryDependencies": []
+}

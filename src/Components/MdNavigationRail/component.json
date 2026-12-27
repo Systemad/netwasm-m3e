@@ -1,0 +1,15 @@
+{
+  "name": "mdnavigationrail",
+  "title": "MdNavigationRail",
+  "description": "Material Design 3 Expressive desktop/tablet navigation rail supporting collapsed and expanded states with header and footer slots.",
+  "files": [
+    "MdNavigationRail.nwui",
+    "MdNavigationRailItem.nwui"
+  ],
+  "dependencies": {
+    "nuget": [
+      "NwUi"
+    ]
+  },
+  "registryDependencies": []
+}

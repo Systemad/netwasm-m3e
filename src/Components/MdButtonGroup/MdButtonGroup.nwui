@@ -1,0 +1,82 @@
+@namespace NetWasmBlueprint
+@using System
+@* Material Design 3 Expressive button group supporting connected (segmented) and standard layouts with shape morphing on selection. *@
+<div role="radiogroup"
+     data-slot="md-button-group"
+     data-variant="@(NormalizeVariant(Variant.Value))"
+     data-size="@(NormalizeSize(Size.Value))"
+     aria-disabled="@(Disabled.Value ? "true" : null)"
+     class="@(Classes(Variant.Value, FullWidth.Value))"
+     @attributes="Attributes">@render(ChildContent)</div>
+
+@prop string Variant = "connected";
+@prop string Size = "sm";
+@prop bool FullWidth = false;
+@prop bool Disabled = false;
+
+@code {
+    /// <summary>Supported <see cref="Variant"/> values for <see cref="MdButtonGroup"/>.</summary>
+    public static class Variants
+    {
+        public const string Connected = "connected";
+        public const string Standard = "standard";
+    }
+
+    internal static readonly Context<MdButtonGroup?> Current = new("NetWasmBlueprint.MdButtonGroup", null);
+
+    /// <summary>Controlled selected value signal.</summary>
+    public Signal<string?>? Value { get; set; }
+
+    /// <summary>Initial selected value when <see cref="Value"/> is not supplied.</summary>
+    public string? DefaultValue { get; set; }
+
+    /// <summary>Callback invoked when selection changes.</summary>
+    public Action<string?>? OnValueChange { get; set; }
+
+    /// <summary><see cref="MdButtonGroupItem"/> children.</summary>
+    public Slot? ChildContent { get; set; }
+
+    private readonly Signal<string?> local = new(null);
+    private Signal<string?> ActiveValue => Value ?? local;
+    internal string? Selected => ActiveValue.Value;
+    internal string CurrentVariant => NormalizeVariant(Variant.Value);
+    internal string CurrentSize => NormalizeSize(Size.Value);
+
+    partial void OnInit()
+    {
+        local.Value = DefaultValue;
+        Provide(Current, this);
+    }
+
+    /// <summary>Normalizes the group variant to <c>connected</c> or <c>standard</c>.</summary>
+    public static string NormalizeVariant(string? variant) => variant switch
+    {
+        "standard" => "standard",
+        _ => "connected",
+    };
+
+    /// <summary>Normalizes the size to <c>xs</c>, <c>sm</c>, or <c>md</c>.</summary>
+    public static string NormalizeSize(string? size) => size switch
+    {
+        "xs" => "xs",
+        "md" => "md",
+        _ => "sm",
+    };
+
+    /// <summary>Computes container classes for the button group.</summary>
+    public static string Classes(string? variant = "connected", bool fullWidth = false)
+    {
+        var v = NormalizeVariant(variant);
+        var width = fullWidth ? "flex w-full [&>*]:flex-1" : "inline-flex";
+        return v == "standard"
+            ? width + " items-center gap-2"
+            : width + " items-center gap-0.5";
+    }
+
+    internal void Select(string value)
+    {
+        if (Disabled.Value || Selected == value) return;
+        ActiveValue.Value = value;
+        OnValueChange?.Invoke(value);
+    }
+}

@@ -1,0 +1,73 @@
+@namespace NetWasmBlueprint
+@* An individual selectable button inside an MdButtonGroup with M3 Expressive connected/standard corner morphing. *@
+<button type="button"
+        role="radio"
+        data-slot="md-button-group-item"
+        data-state="@(IsSelected() ? "checked" : "unchecked")"
+        aria-checked="@(IsSelected() ? "true" : "false")"
+        disabled="@(IsDisabled())"
+        class="@(Classes())"
+        @onclick="() => group?.Select(Value.Value)"
+        @attributes="Attributes">
+    <span aria-hidden="true" class="pointer-events-none absolute inset-0 rounded-[inherit] bg-current opacity-0 transition-opacity duration-150 ease-m3-fast-effects group-hover/md-gi:opacity-[0.08] group-active/md-gi:opacity-[0.12]"></span>
+    <span class="relative inline-flex items-center justify-center gap-1.5">
+        @if (ShowCheck.Value && IsSelected()) {
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="size-4 shrink-0"><path d="M20 6 9 17l-5-5"></path></svg>
+        }
+        @render(ChildContent)
+    </span>
+</button>
+
+@prop string Value = "";
+@prop bool Disabled = false;
+@prop bool ShowCheck = true;
+
+@code {
+    /// <summary>Label and optional icon content.</summary>
+    public Slot? ChildContent { get; set; }
+
+    private MdButtonGroup? group;
+    partial void OnInit() => group = Use(MdButtonGroup.Current);
+
+    private bool IsSelected() => group is not null && group.Selected == Value.Value;
+    private bool IsDisabled() => Disabled.Value || (group?.Disabled.Value ?? false);
+
+    private string Classes()
+    {
+        var selected = IsSelected();
+        var variant = group?.CurrentVariant ?? "connected";
+        var size = group?.CurrentSize ?? "sm";
+
+        var sizeCls = size switch
+        {
+            "xs" => "h-8 px-3 text-xs",
+            "md" => "h-12 px-5 text-base",
+            _ => "h-10 px-4 text-sm",
+        };
+
+        var colorCls = selected
+            ? "bg-m3-secondary-container text-m3-on-secondary-container"
+            : "bg-m3-surface-container-high text-m3-on-surface-variant";
+
+        string shapeCls;
+        if (variant == "standard")
+        {
+            shapeCls = selected
+                ? "rounded-m3-md active:rounded-m3-sm"
+                : "rounded-[20px] active:rounded-m3-sm";
+        }
+        else
+        {
+            // Connected M3E group: outer ends pill, inner corners 8dp, selected item morphs to full pill!
+            shapeCls = selected
+                ? "rounded-[20px]"
+                : "rounded-m3-sm first:rounded-s-[20px] last:rounded-e-[20px] active:rounded-m3-xs";
+        }
+
+        return "group/md-gi relative inline-flex cursor-pointer items-center justify-center whitespace-nowrap font-medium select-none outline-none " +
+               "transition-[border-radius,background-color,color] duration-350 ease-m3-fast-spatial motion-reduce:transition-none " +
+               "focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-m3-primary " +
+               "disabled:pointer-events-none disabled:opacity-38 " +
+               sizeCls + " " + colorCls + " " + shapeCls;
+    }
+}

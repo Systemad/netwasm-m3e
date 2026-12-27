@@ -1,0 +1,10 @@
+@namespace NetWasmBlueprint
+@* Table caption (<caption/>) anchored below the table. *@
+<caption data-slot="md-table-caption"
+         class="py-3 text-xs text-m3-on-surface-variant"
+         @attributes="Attributes">@render(ChildContent)</caption>
+
+@code {
+    /// <summary>Caption text.</summary>
+    public Slot? ChildContent { get; set; }
+}

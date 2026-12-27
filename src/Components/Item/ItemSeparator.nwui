@@ -1,8 +1,0 @@
-@namespace NetWasmBlueprint
-@* A self-contained horizontal divider rendered between Item elements inside an ItemGroup. *@
-<div role="presentation" aria-hidden="true" data-slot="item-separator" class="@(Classes)" @attributes="Attributes"></div>
-
-@code {
-    /// <summary>The base Tailwind classes for the item separator.</summary>
-    public const string Classes = "my-1 h-px w-full shrink-0 bg-border";
-}

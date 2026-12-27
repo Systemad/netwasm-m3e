@@ -1,0 +1,15 @@
+{
+  "name": "mdtheme",
+  "title": "MdTheme",
+  "description": "Pure C# Material Design 3 Expressive dynamic color generator supporting all 9 scheme variants and 3 contrast levels.",
+  "files": [
+    "MdTheme.cs",
+    "MdTokens.cs"
+  ],
+  "dependencies": {
+    "nuget": [
+      "NwUi"
+    ]
+  },
+  "registryDependencies": []
+}

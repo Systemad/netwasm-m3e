@@ -1,0 +1,10 @@
+@namespace NetWasmBlueprint
+@* Table header section (<thead/>) styled with M3 surface-container-high. *@
+<thead data-slot="md-table-header"
+       class="border-b border-m3-outline-variant bg-m3-surface-container-high text-xs text-m3-on-surface-variant"
+       @attributes="Attributes">@render(ChildContent)</thead>
+
+@code {
+    /// <summary>Header rows (<see cref="MdTableRow"/>).</summary>
+    public Slot? ChildContent { get; set; }
+}

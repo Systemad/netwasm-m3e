@@ -1,0 +1,14 @@
+{
+  "name": "mdiconbutton",
+  "title": "MdIconButton",
+  "description": "Material Design 3 Expressive icon button with standard, filled, tonal, and outlined variants plus toggle shape morphing.",
+  "files": [
+    "MdIconButton.nwui"
+  ],
+  "dependencies": {
+    "nuget": [
+      "NwUi"
+    ]
+  },
+  "registryDependencies": []
+}

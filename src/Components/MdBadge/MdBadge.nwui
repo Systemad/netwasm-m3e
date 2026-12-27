@@ -1,0 +1,89 @@
+@namespace NetWasmBlueprint
+@* Material Design 3 small (6dp dot) and large (16dp count/label pill) badge in error, primary, secondary, or tertiary roles. *@
+<span data-slot="md-badge"
+      data-variant="@(NormalizeVariant(Variant.Value))"
+      data-size="@(NormalizeSize(Size.Value))"
+      data-dot="@(Dot.Value ? "true" : null)"
+      role="status"
+      aria-label="@(ResolveAriaLabel())"
+      class="@(Classes(Variant.Value, Dot.Value, Size.Value))"
+      @attributes="Attributes">
+    @if (!Dot.Value) {
+        <span aria-hidden="true">@(DisplayText())</span>
+    }
+</span>
+
+@prop int? Count;
+@prop int Max = 999;
+@prop bool Dot = false;
+@prop string Variant = "error";
+@prop string Size = "default";
+@prop string? Label;
+
+@code {
+    /// <summary>Normalizes the M3 badge color role to <c>error</c>, <c>primary</c>, <c>secondary</c>, or <c>tertiary</c>.</summary>
+    public static string NormalizeVariant(string? variant) => variant switch
+    {
+        "primary" => "primary",
+        "secondary" => "secondary",
+        "tertiary" => "tertiary",
+        _ => "error",
+    };
+
+    /// <summary>Normalizes badge size to <c>sm</c>, <c>default</c>, or <c>lg</c>.</summary>
+    public static string NormalizeSize(string? size) => size switch
+    {
+        "sm" => "sm",
+        "lg" => "lg",
+        _ => "default",
+    };
+
+    /// <summary>Computes the M3 badge Tailwind classes.</summary>
+    public static string Classes(string? variant = "error", bool dot = false, string? size = "default")
+    {
+        var s = NormalizeSize(size);
+        var shape = dot
+            ? (s switch
+            {
+                "sm" => "inline-block size-1.5 rounded-m3-full",
+                "lg" => "inline-block size-2.5 rounded-m3-full",
+                _ => "inline-block size-2 rounded-m3-full",
+            })
+            : (s switch
+            {
+                "sm" => "inline-flex h-4 min-w-4 items-center justify-center rounded-m3-full px-1 text-[10px] font-medium leading-none tabular-nums",
+                "lg" => "inline-flex h-6 min-w-6 items-center justify-center rounded-m3-full px-2 text-xs font-semibold leading-none tabular-nums",
+                _ => "inline-flex h-5 min-w-5 items-center justify-center rounded-m3-full px-1.5 text-[11px] font-medium leading-none tabular-nums",
+            });
+
+        var color = NormalizeVariant(variant) switch
+        {
+            "primary" => "bg-m3-primary text-m3-on-primary",
+            "secondary" => "bg-m3-secondary-container text-m3-on-secondary-container",
+            "tertiary" => "bg-m3-tertiary-container text-m3-on-tertiary-container",
+            _ => "bg-m3-error text-m3-on-error",
+        };
+
+        return shape + " " + color;
+    }
+
+    private string DisplayText()
+    {
+        if (!string.IsNullOrWhiteSpace(Label.Value)) return Label.Value!.Trim();
+        if (Count.Value is { } c)
+        {
+            var safeMax = Max.Value < 1 ? 1 : Max.Value;
+            return c > safeMax ? safeMax.ToString() + "+" : (c < 0 ? "0" : c.ToString());
+        }
+
+        return "";
+    }
+
+    private string ResolveAriaLabel()
+    {
+        if (Dot.Value) return "New activity";
+        if (!string.IsNullOrWhiteSpace(Label.Value)) return Label.Value!.Trim();
+        if (Count.Value is { } c) return c == 1 ? "1 notification" : c.ToString() + " notifications";
+        return "Badge";
+    }
+}

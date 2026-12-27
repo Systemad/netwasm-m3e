@@ -1,0 +1,110 @@
+@namespace NetWasmBlueprint
+@using System
+@* Material Design 3 Expressive icon button with standard, filled, tonal, and outlined variants, 5 sizes, and toggle pill-to-square shape morphing. *@
+<button type="button"
+        data-slot="md-icon-button"
+        data-variant="@(NormalizeVariant(Variant.Value))"
+        data-size="@(NormalizeSize(Size.Value))"
+        data-selected="@(Toggle.Value ? (IsSelected() ? "true" : "false") : null)"
+        aria-pressed="@(Toggle.Value ? (IsSelected() ? "true" : "false") : null)"
+        disabled="@(Disabled.Value)"
+        class="@(Classes(Variant.Value, Size.Value, Toggle.Value, IsSelected()))"
+        @onclick="() => HandleClick()"
+        @attributes="Attributes">
+    <span aria-hidden="true" class="pointer-events-none absolute inset-0 rounded-[inherit] bg-current opacity-0 transition-opacity duration-150 ease-m3-fast-effects group-hover/md-ib:opacity-[0.08] group-focus-visible/md-ib:opacity-[0.10] group-active/md-ib:opacity-[0.12] group-disabled/md-ib:opacity-0"></span>
+    <span class="relative inline-flex items-center justify-center [&>svg]:shrink-0">@render(ChildContent)</span>
+</button>
+
+@prop string Variant = "standard";
+@prop string Size = "sm";
+@prop bool Toggle = false;
+@prop bool Disabled = false;
+
+@code {
+    /// <summary>Supported <see cref="Variant"/> values for <see cref="MdIconButton"/>.</summary>
+    public static class Variants
+    {
+        public const string Standard = "standard";
+        public const string Filled = "filled";
+        public const string Tonal = "tonal";
+        public const string Outlined = "outlined";
+    }
+
+    /// <summary>Controlled selection signal when <see cref="Toggle"/> is <c>true</c>.</summary>
+    public Signal<bool>? Selected { get; set; }
+    /// <summary>Initial selection state when <see cref="Toggle"/> is <c>true</c>.</summary>
+    public bool DefaultSelected { get; set; }
+    /// <summary>Callback invoked when selection changes.</summary>
+    public Action<bool>? OnSelectedChange { get; set; }
+    /// <summary>Callback invoked on click while enabled.</summary>
+    public Action? OnClick { get; set; }
+    /// <summary>Icon content.</summary>
+    public Slot? ChildContent { get; set; }
+
+    private Signal<bool>? local;
+    partial void OnInit() { if (Selected is null) local = new Signal<bool>(DefaultSelected); }
+
+    /// <summary>Normalizes variant to <c>standard</c>, <c>filled</c>, <c>tonal</c>, or <c>outlined</c>.</summary>
+    public static string NormalizeVariant(string? v) => v switch
+    {
+        "filled" => "filled",
+        "tonal" => "tonal",
+        "outlined" => "outlined",
+        _ => "standard",
+    };
+
+    /// <summary>Normalizes size to <c>xs</c>, <c>sm</c>, <c>md</c>, or <c>lg</c>.</summary>
+    public static string NormalizeSize(string? s) => s switch
+    {
+        "xs" => "xs",
+        "md" => "md",
+        "lg" => "lg",
+        _ => "sm",
+    };
+
+    /// <summary>Computes M3E icon button classes with exact half-height pill radii for smooth spring morphing.</summary>
+    public static string Classes(string? variant = "standard", string? size = "sm", bool toggle = false, bool selected = false)
+    {
+        var v = NormalizeVariant(variant);
+        var s = NormalizeSize(size);
+        var sizeCls = s switch
+        {
+            "xs" => "size-8 [&>span>svg]:size-4",
+            "md" => "size-12 [&>span>svg]:size-6",
+            "lg" => "size-14 [&>span>svg]:size-7",
+            _ => "size-10 [&>span>svg]:size-5",
+        };
+        var shapeCls = (toggle && selected)
+            ? (s switch { "xs" => "rounded-m3-sm active:rounded-[6px]", "lg" => "rounded-m3-lg active:rounded-m3-md", _ => "rounded-m3-md active:rounded-m3-sm" })
+            : (s switch { "xs" => "rounded-[16px] active:rounded-m3-sm", "md" => "rounded-[24px] active:rounded-m3-md", "lg" => "rounded-[28px] active:rounded-m3-lg", _ => "rounded-[20px] active:rounded-m3-sm" });
+
+        var colorCls = v switch
+        {
+            "filled" => (toggle && !selected) ? "bg-m3-surface-container-highest text-m3-primary" : "bg-m3-primary text-m3-on-primary",
+            "tonal" => (toggle && !selected) ? "bg-m3-surface-container-highest text-m3-on-surface-variant" : "bg-m3-secondary-container text-m3-on-secondary-container",
+            "outlined" => (toggle && selected) ? "border border-m3-on-surface bg-m3-on-surface text-m3-surface" : "border border-m3-outline-variant bg-transparent text-m3-on-surface-variant",
+            _ => (toggle && selected) ? "bg-transparent text-m3-primary" : "bg-transparent text-m3-on-surface-variant",
+        };
+
+        return "group/md-ib relative inline-flex shrink-0 cursor-pointer items-center justify-center select-none outline-none " +
+               "transition-[border-radius,background-color,color,border-color] duration-350 ease-m3-fast-spatial motion-reduce:transition-none " +
+               "focus-visible:ring-2 focus-visible:ring-m3-primary focus-visible:ring-offset-2 focus-visible:ring-offset-m3-surface " +
+               "disabled:pointer-events-none disabled:opacity-38 " + sizeCls + " " + shapeCls + " " + colorCls;
+    }
+
+    private Signal<bool> Active() => Selected ?? (local ??= new Signal<bool>(DefaultSelected));
+    private bool IsSelected() => Toggle.Value && Active().Value;
+
+    private void HandleClick()
+    {
+        if (Disabled.Value) return;
+        if (Toggle.Value)
+        {
+            var sig = Active();
+            var next = !sig.Peek();
+            sig.Value = next;
+            OnSelectedChange?.Invoke(next);
+        }
+        OnClick?.Invoke();
+    }
+}

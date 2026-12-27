@@ -1,0 +1,15 @@
+{
+  "name": "mdnavigationbar",
+  "title": "MdNavigationBar",
+  "description": "Material Design 3 Expressive mobile bottom navigation bar with active indicator pill and badge slot.",
+  "files": [
+    "MdNavigationBar.nwui",
+    "MdNavigationBarItem.nwui"
+  ],
+  "dependencies": {
+    "nuget": [
+      "NwUi"
+    ]
+  },
+  "registryDependencies": []
+}

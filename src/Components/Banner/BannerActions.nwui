@@ -1,8 +1,0 @@
-@namespace NetWasmBlueprint
-@* Actions for a Banner display. *@
-<div data-slot="banner-actions" class="ms-auto flex items-center gap-2" @attributes="Attributes">@render(ChildContent)</div>
-
-@code {
-    /// <summary>Content displayed inside this part.</summary>
-    public Slot? ChildContent { get; set; }
-}

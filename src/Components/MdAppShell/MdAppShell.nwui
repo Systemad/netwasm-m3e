@@ -1,0 +1,68 @@
+@namespace NetWasmBlueprint
+@* Material Design 3 adaptive application shell composing TopBar, NavigationRail (md+), NavigationBar (mobile), Main content, and optional FAB. *@
+<div data-slot="md-app-shell"
+     data-contained="@(Contained.Value ? "true" : "false")"
+     class="@(ShellClasses(Contained.Value))"
+     @attributes="Attributes">
+    @if (Rail is not null)
+    {
+        <div data-slot="md-app-shell-rail" class="hidden shrink-0 md:flex">
+            @render(Rail)
+        </div>
+    }
+    <div class="flex min-w-0 flex-1 flex-col">
+        @if (TopBar is not null)
+        {
+            <div data-slot="md-app-shell-topbar" class="sticky top-0 z-20 shrink-0">
+                @render(TopBar)
+            </div>
+        }
+        @if (Contained.Value)
+        {
+            <div data-slot="md-app-shell-main" class="min-w-0 flex-1 overflow-y-auto p-4 md:p-6">
+                @render(ChildContent)
+            </div>
+        }
+        else
+        {
+            <main data-slot="md-app-shell-main" class="min-w-0 flex-1 overflow-y-auto p-4 md:p-6">
+                @render(ChildContent)
+            </main>
+        }
+        @if (BottomBar is not null)
+        {
+            <div data-slot="md-app-shell-bottombar" class="sticky bottom-0 z-20 shrink-0 md:hidden">
+                @render(BottomBar)
+            </div>
+        }
+    </div>
+    @if (Fab is not null)
+    {
+        <div data-slot="md-app-shell-fab" class="pointer-events-auto absolute end-4 bottom-24 z-30 md:end-6 md:bottom-6">
+            @render(Fab)
+        </div>
+    }
+</div>
+
+@prop bool Contained = false;
+
+@code {
+    /// <summary>Optional top app bar slot (e.g. <see cref="MdTopAppBar"/>).</summary>
+    public Slot? TopBar { get; set; }
+
+    /// <summary>Optional desktop/tablet navigation rail slot (e.g. <see cref="MdNavigationRail"/>), visible from <c>md</c> upward.</summary>
+    public Slot? Rail { get; set; }
+
+    /// <summary>Optional mobile bottom navigation bar slot (e.g. <see cref="MdNavigationBar"/>), visible below <c>md</c>.</summary>
+    public Slot? BottomBar { get; set; }
+
+    /// <summary>Optional floating action button slot anchored to the inline-end bottom corner.</summary>
+    public Slot? Fab { get; set; }
+
+    /// <summary>Primary scrollable page content.</summary>
+    public Slot? ChildContent { get; set; }
+
+    private static string ShellClasses(bool contained) => contained
+        ? "relative flex h-[28rem] w-full overflow-hidden rounded-m3-lg border border-m3-outline-variant bg-m3-surface text-m3-on-surface"
+        : "relative flex min-h-screen w-full bg-m3-surface text-m3-on-surface";
+}

@@ -1,0 +1,15 @@
+{
+  "name": "mdlist",
+  "title": "MdList",
+  "description": "Material Design 3 list container and list item with headline, supporting text, leading, and trailing slots.",
+  "files": [
+    "MdList.nwui",
+    "MdListItem.nwui"
+  ],
+  "dependencies": {
+    "nuget": [
+      "NwUi"
+    ]
+  },
+  "registryDependencies": []
+}

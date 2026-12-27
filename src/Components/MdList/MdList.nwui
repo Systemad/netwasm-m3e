@@ -1,0 +1,42 @@
+@namespace NetWasmBlueprint
+@* Material Design 3 Expressive list container supporting standard and segmented (separated card) action/selection lists. *@
+<div role="list"
+     data-slot="md-list"
+     data-variant="@(NormalizeVariant(Variant.Value))"
+     class="@(Classes(Variant.Value))"
+     @attributes="Attributes">@render(ChildContent)</div>
+
+@prop string Variant = "standard";
+
+@code {
+    /// <summary>Supported <see cref="Variant"/> values for <see cref="MdList"/>.</summary>
+    public static class Variants
+    {
+        public const string Standard = "standard";
+        public const string Segmented = "segmented";
+    }
+
+    internal static readonly Context<MdList?> Current = new("NetWasmBlueprint.MdList", null);
+
+    /// <summary><see cref="MdListItem"/> and decorative <see cref="MdDivider"/> children.</summary>
+    public Slot? ChildContent { get; set; }
+
+    internal bool IsSegmented => NormalizeVariant(Variant.Value) == Variants.Segmented;
+
+    partial void OnInit()
+    {
+        Provide(Current, this);
+    }
+
+    /// <summary>Normalizes list variant to <c>standard</c> or <c>segmented</c>.</summary>
+    public static string NormalizeVariant(string? variant) => variant switch
+    {
+        "segmented" => Variants.Segmented,
+        _ => Variants.Standard,
+    };
+
+    /// <summary>Computes M3 list container classes.</summary>
+    public static string Classes(string? variant = "standard") => NormalizeVariant(variant) == Variants.Segmented
+        ? "flex w-full flex-col gap-0.5 text-m3-on-surface"
+        : "flex w-full flex-col rounded-m3-lg bg-m3-surface-container-low py-2 text-m3-on-surface";
+}

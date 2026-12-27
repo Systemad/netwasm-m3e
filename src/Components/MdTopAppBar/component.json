@@ -1,0 +1,14 @@
+{
+  "name": "mdtopappbar",
+  "title": "MdTopAppBar",
+  "description": "Material Design 3 Expressive top app bar with small, center-aligned, medium, and large layouts and scrolled tonal elevation.",
+  "files": [
+    "MdTopAppBar.nwui"
+  ],
+  "dependencies": {
+    "nuget": [
+      "NwUi"
+    ]
+  },
+  "registryDependencies": []
+}

@@ -1,0 +1,15 @@
+{
+  "name": "mdbuttongroup",
+  "title": "MdButtonGroup",
+  "description": "Material Design 3 Expressive connected and standard button group with spring corner morphing on selection.",
+  "files": [
+    "MdButtonGroup.nwui",
+    "MdButtonGroupItem.nwui"
+  ],
+  "dependencies": {
+    "nuget": [
+      "NwUi"
+    ]
+  },
+  "registryDependencies": []
+}

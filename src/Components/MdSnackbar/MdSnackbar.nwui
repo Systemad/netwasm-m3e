@@ -1,0 +1,79 @@
+@namespace NetWasmBlueprint
+@using System
+@* Material Design 3 inverse-surface snackbar with optional action button and dismiss affordance. *@
+<div data-slot="md-snackbar-host" class="contents">
+    @if (IsOpen())
+    {
+        <div role="status"
+             aria-live="polite"
+             data-slot="md-snackbar"
+             class="inline-flex min-h-12 w-full max-w-md items-center gap-3 rounded-m3-xs bg-m3-on-surface px-4 py-2.5 text-sm text-m3-surface shadow-m3-3"
+             @attributes="Attributes">
+            <div class="min-w-0 flex-1 leading-5">
+                @if (ChildContent is not null)
+                {
+                    <span class="contents">@render(ChildContent)</span>
+                }
+                else
+                {
+                    <span>@(Message.Value)</span>
+                }
+            </div>
+            @if (!string.IsNullOrEmpty(ActionLabel.Value))
+            {
+                <button type="button"
+                        data-slot="md-snackbar-action"
+                        class="shrink-0 cursor-pointer rounded-m3-full px-2.5 py-1 text-sm font-semibold text-m3-primary-container transition-opacity duration-150 ease-m3-fast-effects outline-none hover:opacity-85 focus-visible:ring-2 focus-visible:ring-m3-primary-container dark:text-m3-on-primary dark:focus-visible:ring-m3-on-primary"
+                        @onclick="() => HandleAction()">@(ActionLabel.Value)</button>
+            }
+            @if (ShowClose.Value)
+            {
+                <button type="button"
+                        data-slot="md-snackbar-close"
+                        aria-label="@(CloseLabel.Value)"
+                        class="inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-m3-full text-m3-surface transition-opacity duration-150 ease-m3-fast-effects outline-none hover:opacity-80 focus-visible:ring-2 focus-visible:ring-m3-surface"
+                        @onclick="() => HandleDismiss()">
+                    <svg aria-hidden="true" viewBox="0 0 24 24" class="size-4 fill-none stroke-current" stroke-width="2" stroke-linecap="round">
+                        <path d="M18 6 6 18M6 6l12 12" />
+                    </svg>
+                </button>
+            }
+        </div>
+    }
+</div>
+
+@prop string Message = "";
+@prop string ActionLabel = "";
+@prop bool ShowClose = false;
+@prop string CloseLabel = "Dismiss";
+
+@code {
+    /// <summary>Optional controlled open state signal. When <c>null</c>, the snackbar renders inline.</summary>
+    public Signal<bool>? Open { get; set; }
+
+    /// <summary>Callback invoked when the action button is clicked.</summary>
+    public Action? OnAction { get; set; }
+
+    /// <summary>Callback invoked when the snackbar is dismissed.</summary>
+    public Action? OnDismiss { get; set; }
+
+    /// <summary>Optional rich message content overriding <see cref="Message"/>.</summary>
+    public Slot? ChildContent { get; set; }
+
+    private bool IsOpen() => Open is null || Open.Value;
+
+    private void HandleAction()
+    {
+        OnAction?.Invoke();
+    }
+
+    private void HandleDismiss()
+    {
+        if (Open is not null)
+        {
+            Open.Value = false;
+        }
+
+        OnDismiss?.Invoke();
+    }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "mdbutton",
+  "title": "MdButton",
+  "description": "Material Design 3 Expressive button with 5 color variants, 5 sizes, round/square press shape morphing, and optional toggle selection.",
+  "files": [
+    "MdButton.nwui"
+  ],
+  "dependencies": {
+    "nuget": [
+      "NwUi"
+    ]
+  },
+  "registryDependencies": []
+}

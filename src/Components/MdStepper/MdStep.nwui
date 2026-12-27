@@ -1,0 +1,80 @@
+@namespace NetWasmBlueprint
+@* Single step inside an MdStepper showing index/check badge, title, optional description, and active panel content. *@
+<li data-slot="md-step"
+    data-state="@(StateName())"
+    aria-current="@(IsActive() ? "step" : null)"
+    class="@(ContainerClasses())"
+    @attributes="Attributes">
+    <button type="button"
+            data-slot="md-step-trigger"
+            disabled="@(Disabled.Value)"
+            class="group/md-step flex cursor-pointer items-center gap-3 rounded-m3-md p-1.5 text-start outline-none transition-colors hover:bg-m3-on-surface/5 focus-visible:ring-2 focus-visible:ring-m3-primary disabled:pointer-events-none disabled:opacity-38"
+            @onclick="() => HandleClick()">
+        <span data-slot="md-step-indicator" class="@(IndicatorClasses())">
+            @if (IsCompleted())
+            {
+                <svg aria-hidden="true" viewBox="0 0 24 24" class="size-4 fill-none stroke-current" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 6 9 17l-5-5" />
+                </svg>
+            }
+            else
+            {
+                <span>@((Index.Value + 1).ToString())</span>
+            }
+        </span>
+        <span class="flex min-w-0 flex-col">
+            <span class="@(IsActive() ? "text-sm font-semibold text-m3-on-surface" : "text-sm font-medium text-m3-on-surface-variant")">@(Title.Value)</span>
+            @if (!string.IsNullOrEmpty(Description.Value))
+            {
+                <span class="text-xs text-m3-on-surface-variant">@(Description.Value)</span>
+            }
+        </span>
+    </button>
+    @if (IsActive() && ChildContent is not null)
+    {
+        <div data-slot="md-step-content" class="ms-10 mt-2 rounded-m3-md border border-m3-outline-variant bg-m3-surface-container-low p-4 text-sm text-m3-on-surface">
+            @render(ChildContent)
+        </div>
+    }
+</li>
+
+@prop int Index = 0;
+@prop string Title = "";
+@prop string Description = "";
+@prop bool Disabled = false;
+
+@code {
+    /// <summary>Optional panel content rendered when this step is active.</summary>
+    public Slot? ChildContent { get; set; }
+
+    private MdStepper? stepper;
+
+    partial void OnInit()
+    {
+        stepper = Use(MdStepper.Current);
+    }
+
+    private bool IsCompleted() => stepper is not null && Index.Value < stepper.CurrentIndex;
+    private bool IsActive() => stepper is not null && Index.Value == stepper.CurrentIndex;
+
+    private string StateName() => IsCompleted() ? "completed" : (IsActive() ? "active" : "upcoming");
+
+    private void HandleClick()
+    {
+        if (Disabled.Value) return;
+        stepper?.Select(Index.Value);
+    }
+
+    private string ContainerClasses() => stepper is not null && stepper.IsVertical
+        ? "flex w-full flex-col"
+        : "flex min-w-36 flex-1 flex-col";
+
+    private string IndicatorClasses()
+    {
+        if (IsCompleted())
+            return "inline-flex size-7 shrink-0 items-center justify-center rounded-m3-full bg-m3-primary text-xs font-semibold text-m3-on-primary transition-colors duration-200";
+        if (IsActive())
+            return "inline-flex size-7 shrink-0 items-center justify-center rounded-m3-full bg-m3-primary-container text-xs font-semibold text-m3-on-primary-container ring-2 ring-m3-primary transition-colors duration-200";
+        return "inline-flex size-7 shrink-0 items-center justify-center rounded-m3-full bg-m3-surface-container-highest text-xs font-medium text-m3-on-surface-variant transition-colors duration-200";
+    }
+}

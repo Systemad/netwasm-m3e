@@ -17,7 +17,7 @@ public sealed class ManifestTests
         using var doc = JsonDocument.Parse(File.ReadAllText(registryPath));
         var root = doc.RootElement;
         await Assert.That(root.GetProperty("namespace").GetString()).IsEqualTo("NetWasmBlueprint");
-        await Assert.That(root.GetProperty("nwUi").GetString()).IsEqualTo("[0.23.0, 0.24.0)");
+        await Assert.That(root.GetProperty("nwUi").GetString()).IsEqualTo("[0.24.0, 0.25.0)");
     }
 
     [Test]

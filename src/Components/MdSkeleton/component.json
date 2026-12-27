@@ -1,0 +1,14 @@
+{
+  "name": "mdskeleton",
+  "title": "MdSkeleton",
+  "description": "Material Design 3 skeleton placeholder using surface-container-highest and M3 corner tokens.",
+  "files": [
+    "MdSkeleton.nwui"
+  ],
+  "dependencies": {
+    "nuget": [
+      "NwUi"
+    ]
+  },
+  "registryDependencies": []
+}

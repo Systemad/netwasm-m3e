@@ -1,0 +1,13 @@
+@namespace NetWasmBlueprint
+@* Table row (<tr/>) with M3 hover state layer and optional selected highlight. *@
+<tr data-slot="md-table-row"
+    data-selected="@(Selected.Value ? "true" : "false")"
+    class="transition-colors duration-150 ease-m3-fast-effects hover:bg-m3-on-surface/5 data-[selected=true]:bg-m3-secondary-container/40"
+    @attributes="Attributes">@render(ChildContent)</tr>
+
+@prop bool Selected = false;
+
+@code {
+    /// <summary>Cells (<see cref="MdTableHead"/> or <see cref="MdTableCell"/>).</summary>
+    public Slot? ChildContent { get; set; }
+}

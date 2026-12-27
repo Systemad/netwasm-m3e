@@ -1,0 +1,85 @@
+@namespace NetWasmBlueprint
+@using System
+@* Material Design 3 card container with elevated, filled, and outlined surface-container variants, optional interactive/selected states, and M3 corner tokens. *@
+<div data-slot="md-card"
+     data-variant="@(NormalizeVariant(Variant.Value))"
+     data-shape="@(NormalizeShape(Shape.Value))"
+     data-selected="@(Selected.Value ? "true" : "false")"
+     class="@(Classes(Variant.Value, Shape.Value, Interactive.Value, Selected.Value, Flush.Value))"
+     @onclick="() => HandleClick()"
+     @attributes="Attributes">@render(ChildContent)</div>
+
+@prop string Variant = "elevated";
+@prop string Shape = "md";
+@prop bool Interactive = false;
+@prop bool Selected = false;
+@prop bool Flush = false;
+
+@code {
+    /// <summary>Supported <see cref="Variant"/> values for <see cref="MdCard"/>.</summary>
+    public static class Variants
+    {
+        public const string Elevated = "elevated";
+        public const string Filled = "filled";
+        public const string Outlined = "outlined";
+    }
+
+    /// <summary>Optional click callback when <see cref="Interactive"/> is true.</summary>
+    public Action? OnClick { get; set; }
+
+    /// <summary>Card body content.</summary>
+    public Slot? ChildContent { get; set; }
+
+    /// <summary>Normalizes the M3 card variant to <c>elevated</c>, <c>filled</c>, or <c>outlined</c>.</summary>
+    public static string NormalizeVariant(string? variant) => variant switch
+    {
+        "filled" => "filled",
+        "outlined" => "outlined",
+        _ => "elevated",
+    };
+
+    /// <summary>Normalizes the card shape to <c>md</c> (12dp), <c>lg</c> (16dp), or <c>xl</c> (28dp).</summary>
+    public static string NormalizeShape(string? shape) => shape switch
+    {
+        "lg" => "lg",
+        "xl" => "xl",
+        _ => "md",
+    };
+
+    /// <summary>Computes the M3 card classes.</summary>
+    public static string Classes(string? variant = "elevated", string? shape = "md", bool interactive = false, bool selected = false, bool flush = false)
+    {
+        var v = NormalizeVariant(variant);
+        var s = NormalizeShape(shape);
+
+        var shapeClasses = s switch
+        {
+            "lg" => "rounded-m3-lg",
+            "xl" => "rounded-m3-xl",
+            _ => "rounded-m3-md",
+        };
+
+        var variantClasses = v switch
+        {
+            "filled" => "bg-m3-surface-container-highest text-m3-on-surface",
+            "outlined" => "border border-m3-outline-variant bg-m3-surface text-m3-on-surface",
+            _ => "bg-m3-surface-container-low text-m3-on-surface shadow-m3-1",
+        };
+
+        var interactiveClasses = interactive
+            ? " cursor-pointer transition-[box-shadow,background-color,border-color] duration-200 ease-m3-default-effects hover:shadow-m3-2 hover:bg-m3-surface-container"
+            : "";
+
+        var selectedClasses = selected
+            ? " ring-2 ring-m3-primary bg-m3-secondary-container/35"
+            : "";
+
+        var layoutClasses = flush ? "flex flex-col overflow-hidden" : "flex flex-col gap-4 p-5";
+        return layoutClasses + " " + shapeClasses + " " + variantClasses + interactiveClasses + selectedClasses;
+    }
+
+    private void HandleClick()
+    {
+        if (Interactive.Value) OnClick?.Invoke();
+    }
+}

@@ -1,21 +1,7 @@
-# Porting a Blueprint family
+# M3 Expressive Porting Guidelines
 
-## 1. Check Kit coverage
-
-Read the [architecture](../architecture/README.md), [inventory](../components/inventory.md) and [ledger](../upstream/README.md). Run `dotnet nwui list` and inspect the nearest Kit source, examples, primitive and tests. Choose direct use, composition, extension or defer. Stop if Kit satisfies the request.
-
-## 2. Specify parity
-
-Read the [API references](../upstream/blueprint-api.md) and pinned Blueprint components, primitives, styles, assets and tests. Fill in the [record](../components/template.md). Track each behavior, including async failure, cancellation, focus, mobile and accessible alternatives. Identify missing evidence.
-
-## 3. Plan the registry entry
-
-Map the gap to Kit conventions, dependencies, public names, CLI installation, examples and [checks](verification.md). Review licenses. Stop here for planning. Obtain explicit implementation scope before adding source.
-
-## 4. Implement the authorized delta
-
-Follow the [Kit checklist](https://github.com/matengo/NetWasm.UI.Kit/blob/v0.2.0/docs/components.md#checklist) for source, manifest, summaries and tests. Keep consumer examples and tests outside the installed folder. Avoid unrelated infrastructure.
-
-## 5. Verify
-
-[Build](../../README.md#build-the-registry), inspect the generated catalog and verify consumer installation. Record results, limitations and revisions. Update the inventory only for demonstrated coverage. Publishing is separate.
+1. Check exact M3E geometry, color roles, and spring tokens in `google-m3-expressive-design-skill` and `matraic/m3e`.
+2. Wrap `NwUi.Primitives` for overlays, dialogs, menus, selects, and popovers; write pure `.nwui`/`.cs` for everything else.
+3. Place component under `src/Components/Md<Name>/` with `component.json` (`name` lowercase, `title` exact folder name).
+4. Use `--m3-*` tokens (`src/Styles/m3.css`) and CSS logical properties only. Use exact half-height radii for morphing pill shapes.
+5. Add Docs page in `samples/NetWasmBlueprint.Docs/Pages/`, unit tests in `M3ComponentsTests.cs`, and route in `AccessibilityTests.cs`.

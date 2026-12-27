@@ -1,0 +1,214 @@
+@namespace NetWasmBlueprint
+@using System
+@using System.Threading
+@* Material Design 3 Expressive carousel supporting dynamic-width morphing (multi-browse, hero) and full-width paged modes, with arrows, clickable peeking slides, infinite loop, optional pill indicators, and auto-play. *@
+<section role="region"
+         aria-roledescription="carousel"
+         aria-label="@(Label.Value)"
+         data-slot="md-carousel"
+         data-mode="@(NormalizeMode(Mode.Value))"
+         class="flex w-full flex-col gap-3"
+         @onmouseenter="() => paused = true"
+         @onmouseleave="() => paused = false"
+         @attributes="Attributes">
+    <div class="relative w-full">
+        @if (IsPaged())
+        {
+            <div class="overflow-hidden rounded-m3-xl">
+                <div data-slot="md-carousel-track"
+                     class="flex transition-transform duration-500 ease-m3-slow-spatial motion-reduce:transition-none"
+                     style="@(PagedTrackStyle())">
+                    @render(ChildContent)
+                </div>
+            </div>
+        }
+        else
+        {
+            <div data-slot="md-carousel-track"
+                 class="flex w-full items-stretch overflow-hidden">
+                @render(ChildContent)
+            </div>
+        }
+
+        @if (ShowArrows.Value && TotalSlides() > 1)
+        {
+            <div class="pointer-events-none absolute inset-y-0 inset-x-3 flex items-center justify-between">
+                <button type="button"
+                        data-slot="md-carousel-prev"
+                        aria-label="Previous slide"
+                        disabled="@(!CanPrev())"
+                        class="pointer-events-auto inline-flex size-10 cursor-pointer items-center justify-center rounded-m3-full bg-m3-surface-container-high/90 text-m3-on-surface shadow-m3-2 backdrop-blur-sm transition-[background-color,transform] duration-150 hover:bg-m3-secondary-container hover:text-m3-on-secondary-container active:scale-95 focus-visible:ring-2 focus-visible:ring-m3-primary disabled:pointer-events-none disabled:opacity-38"
+                        @onclick="() => Prev()">
+                    <svg aria-hidden="true" viewBox="0 0 24 24" class="size-5 fill-none stroke-current rtl:rotate-180" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="m15 18-6-6 6-6" />
+                    </svg>
+                </button>
+                <button type="button"
+                        data-slot="md-carousel-next"
+                        aria-label="Next slide"
+                        disabled="@(!CanNext())"
+                        class="pointer-events-auto inline-flex size-10 cursor-pointer items-center justify-center rounded-m3-full bg-m3-surface-container-high/90 text-m3-on-surface shadow-m3-2 backdrop-blur-sm transition-[background-color,transform] duration-150 hover:bg-m3-secondary-container hover:text-m3-on-secondary-container active:scale-95 focus-visible:ring-2 focus-visible:ring-m3-primary disabled:pointer-events-none disabled:opacity-38"
+                        @onclick="() => Next()">
+                    <svg aria-hidden="true" viewBox="0 0 24 24" class="size-5 fill-none stroke-current rtl:rotate-180" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="m9 18 6-6-6-6" />
+                    </svg>
+                </button>
+            </div>
+        }
+    </div>
+
+    @if (ShowIndicators.Value && TotalSlides() > 1)
+    {
+        <div data-slot="md-carousel-indicators" class="flex items-center justify-center gap-2 pt-1">
+            @foreach (var idx in SlideIndices())
+            {
+                <button type="button"
+                        data-slot="md-carousel-dot"
+                        data-active="@(CurrentIndex() == idx ? "true" : "false")"
+                        aria-label="@("Go to slide " + (idx + 1))"
+                        aria-current="@(CurrentIndex() == idx ? "true" : null)"
+                        class="@(CurrentIndex() == idx ? "h-2 w-6 cursor-pointer rounded-m3-full bg-m3-primary transition-[width,background-color] duration-250 ease-m3-fast-spatial outline-none focus-visible:ring-2 focus-visible:ring-m3-primary" : "h-2 w-2 cursor-pointer rounded-m3-full bg-m3-outline-variant transition-[width,background-color] duration-250 ease-m3-fast-spatial hover:bg-m3-on-surface-variant outline-none focus-visible:ring-2 focus-visible:ring-m3-primary")"
+                        @onclick="() => GoTo(idx)"></button>
+            }
+        </div>
+    }
+</section>
+
+@prop string Mode = "multi-browse";
+@prop string Label = "Carousel";
+@prop bool ShowArrows = true;
+@prop bool ShowIndicators = true;
+@prop bool Loop = true;
+@prop int AutoPlayMs = 0;
+
+@code {
+    /// <summary>Supported <see cref="Mode"/> values for <see cref="MdCarousel"/>.</summary>
+    public static class Modes
+    {
+        public const string MultiBrowse = "multi-browse";
+        public const string Hero = "hero";
+        public const string Paged = "paged";
+    }
+
+    internal static readonly Context<MdCarousel?> Current = new("NetWasmBlueprint.MdCarousel", null);
+
+    /// <summary>Controlled 0-based active slide index.</summary>
+    public Signal<int>? ActiveIndex { get; set; }
+
+    /// <summary>Initial 0-based active slide index when uncontrolled.</summary>
+    public int DefaultIndex { get; set; }
+
+    /// <summary>Callback invoked when the active slide changes.</summary>
+    public Action<int>? OnIndexChange { get; set; }
+
+    /// <summary><see cref="MdCarouselItem"/> slides.</summary>
+    public Slot? ChildContent { get; set; }
+
+    private Signal<int>? localIndex;
+    private readonly Signal<int> registeredCount = new(0);
+    private Timer? timer;
+    private bool paused;
+
+    internal string NormalizedMode => NormalizeMode(Mode.Value);
+    internal bool IsPaged() => NormalizedMode == Modes.Paged;
+
+    partial void OnInit()
+    {
+        if (ActiveIndex is null)
+        {
+            localIndex = new Signal<int>(Math.Max(0, DefaultIndex));
+        }
+
+        Provide(Current, this);
+
+        if (AutoPlayMs.Value > 0)
+        {
+            var ms = Math.Max(500, AutoPlayMs.Value);
+            timer = new Timer(_ =>
+            {
+                if (!paused && TotalSlides() > 1)
+                {
+                    Next();
+                }
+            }, null, ms, ms);
+            OnCleanup(() =>
+            {
+                timer?.Dispose();
+                timer = null;
+            });
+        }
+    }
+
+    internal int RegisterSlide()
+    {
+        var idx = registeredCount.Peek();
+        registeredCount.Value = idx + 1;
+        return idx;
+    }
+
+    /// <summary>Normalizes mode to <c>multi-browse</c>, <c>hero</c>, or <c>paged</c>.</summary>
+    public static string NormalizeMode(string? mode) => mode switch
+    {
+        "hero" => Modes.Hero,
+        "paged" => Modes.Paged,
+        _ => Modes.MultiBrowse,
+    };
+
+    private Signal<int> IndexSignal() => ActiveIndex ?? (localIndex ??= new Signal<int>(Math.Max(0, DefaultIndex)));
+
+    internal int TotalSlides() => Math.Max(1, registeredCount.Value);
+
+    internal int CurrentIndex() => Math.Clamp(IndexSignal().Value, 0, TotalSlides() - 1);
+
+    private bool CanPrev() => Loop.Value || CurrentIndex() > 0;
+
+    private bool CanNext() => Loop.Value || CurrentIndex() < TotalSlides() - 1;
+
+    private int[] SlideIndices()
+    {
+        var count = TotalSlides();
+        var arr = new int[count];
+        for (var i = 0; i < count; i++) arr[i] = i;
+        return arr;
+    }
+
+    private string PagedTrackStyle() => "transform:translateX(-" + (CurrentIndex() * 100) + "%);";
+
+    /// <summary>Advances to the next slide (wrapping around when <see cref="Loop"/> is true).</summary>
+    public void Next()
+    {
+        var count = TotalSlides();
+        var cur = CurrentIndex();
+        var next = cur + 1;
+        if (next >= count)
+        {
+            if (!Loop.Value) return;
+            next = 0;
+        }
+        GoTo(next);
+    }
+
+    /// <summary>Moves to the previous slide (wrapping around when <see cref="Loop"/> is true).</summary>
+    public void Prev()
+    {
+        var count = TotalSlides();
+        var cur = CurrentIndex();
+        var prev = cur - 1;
+        if (prev < 0)
+        {
+            if (!Loop.Value) return;
+            prev = count - 1;
+        }
+        GoTo(prev);
+    }
+
+    /// <summary>Jumps directly to a 0-based slide index.</summary>
+    public void GoTo(int index)
+    {
+        var clamped = Math.Clamp(index, 0, TotalSlides() - 1);
+        var sig = IndexSignal();
+        if (sig.Peek() == clamped) return;
+        sig.Value = clamped;
+        OnIndexChange?.Invoke(clamped);
+    }
+}

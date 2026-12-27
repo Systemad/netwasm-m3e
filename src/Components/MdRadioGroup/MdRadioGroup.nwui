@@ -1,0 +1,42 @@
+@namespace NetWasmBlueprint
+@using System
+@* Material Design 3 radio group container managing single selection across MdRadio items. *@
+<div role="radiogroup"
+     data-slot="md-radio-group"
+     data-orientation="@(Orientation.Value == "horizontal" ? "horizontal" : "vertical")"
+     aria-disabled="@(Disabled.Value ? "true" : null)"
+     class="@(Orientation.Value == "horizontal" ? "flex flex-wrap items-center gap-4" : "flex flex-col gap-1")"
+     @attributes="Attributes">@render(ChildContent)</div>
+
+@prop string Orientation = "vertical";
+@prop bool Disabled = false;
+
+@code {
+    internal static readonly Context<MdRadioGroup?> Current = new("NetWasmBlueprint.MdRadioGroup", null);
+
+    /// <summary>Controlled selected value signal.</summary>
+    public Signal<string?>? Value { get; set; }
+    /// <summary>Initial selected value when uncontrolled.</summary>
+    public string? DefaultValue { get; set; }
+    /// <summary>Callback invoked when selection changes.</summary>
+    public Action<string?>? OnValueChange { get; set; }
+    /// <summary><see cref="MdRadio"/> items.</summary>
+    public Slot? ChildContent { get; set; }
+
+    private readonly Signal<string?> local = new(null);
+    private Signal<string?> Active() => Value ?? local;
+    internal string? Selected => Active().Value;
+
+    partial void OnInit()
+    {
+        local.Value = DefaultValue;
+        Provide(Current, this);
+    }
+
+    internal void Select(string value)
+    {
+        if (Disabled.Value || Selected == value) return;
+        Active().Value = value;
+        OnValueChange?.Invoke(value);
+    }
+}

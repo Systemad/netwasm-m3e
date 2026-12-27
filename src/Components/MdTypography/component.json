@@ -1,0 +1,14 @@
+{
+  "name": "mdtypography",
+  "title": "MdTypography",
+  "description": "Material Design 3 Expressive 30-style baseline and emphasized typography scale.",
+  "files": [
+    "MdTypography.nwui"
+  ],
+  "dependencies": {
+    "nuget": [
+      "NwUi"
+    ]
+  },
+  "registryDependencies": []
+}

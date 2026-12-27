@@ -1,0 +1,17 @@
+{
+  "name": "mdnavigationdrawer",
+  "title": "MdNavigationDrawer",
+  "description": "Material Design 3 Expressive modal navigation drawer powered by NwUi.Primitives native dialog.",
+  "files": [
+    "MdNavigationDrawer.cs"
+  ],
+  "dependencies": {
+    "nuget": [
+      "NwUi",
+      "NwUi.Primitives"
+    ]
+  },
+  "registryDependencies": [
+    "mdbutton"
+  ]
+}

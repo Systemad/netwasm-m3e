@@ -1,0 +1,41 @@
+@namespace NetWasmBlueprint
+@* Individual Material Design 3 tab button with primary (rounded pill indicator) or secondary (full-width indicator) active bar. *@
+<button type="button"
+        role="tab"
+        data-slot="md-tab"
+        data-state="@(IsSelected() ? "active" : "inactive")"
+        aria-selected="@(IsSelected() ? "true" : "false")"
+        disabled="@(Disabled.Value)"
+        class="@(Classes())"
+        @onclick="() => tabs?.Select(Value.Value)"
+        @attributes="Attributes">
+    <span aria-hidden="true" class="pointer-events-none absolute inset-0 bg-current opacity-0 transition-opacity duration-150 ease-m3-fast-effects group-hover/md-tab:opacity-[0.08] group-active/md-tab:opacity-[0.12]"></span>
+    <span class="relative inline-flex flex-col items-center justify-center gap-1 sm:flex-row sm:gap-2 [&>svg]:size-5">@render(ChildContent)</span>
+    @if (IsSelected()) {
+        <span aria-hidden="true" data-slot="md-tab-indicator" class="@(IndicatorClasses())"></span>
+    }
+</button>
+
+@prop string Value = "";
+@prop bool Disabled = false;
+
+@code {
+    /// <summary>Tab label and optional icon.</summary>
+    public Slot? ChildContent { get; set; }
+
+    private MdTabs? tabs;
+    partial void OnInit() => tabs = Use(MdTabs.Current);
+
+    private bool IsSelected() => tabs is not null && tabs.Selected == Value.Value;
+
+    private string Classes() =>
+        "group/md-tab relative flex min-h-12 flex-1 cursor-pointer items-center justify-center px-4 py-2 text-sm font-medium outline-none " +
+        "transition-colors duration-150 ease-m3-fast-effects focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-m3-primary " +
+        "disabled:pointer-events-none disabled:opacity-38 " +
+        (IsSelected() ? "text-m3-primary" : "text-m3-on-surface-variant hover:text-m3-on-surface");
+
+    private string IndicatorClasses() =>
+        (tabs?.CurrentVariant ?? "primary") == "secondary"
+            ? "pointer-events-none absolute inset-x-0 bottom-0 h-0.5 bg-m3-primary"
+            : "pointer-events-none absolute bottom-0 h-[3px] w-10 rounded-t-m3-full bg-m3-primary";
+}

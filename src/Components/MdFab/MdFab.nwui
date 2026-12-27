@@ -1,0 +1,77 @@
+@namespace NetWasmBlueprint
+@using System
+@* Material Design 3 Expressive Floating Action Button (small, standard, large, and extended) with primary, secondary, tertiary, and surface container tones. *@
+<button type="button"
+        data-slot="md-fab"
+        data-variant="@(NormalizeVariant(Variant.Value))"
+        data-size="@(NormalizeSize(Size.Value))"
+        data-extended="@(Extended.Value ? "true" : null)"
+        disabled="@(Disabled.Value)"
+        class="@(Classes(Variant.Value, Size.Value, Extended.Value))"
+        @onclick="() => HandleClick()"
+        @attributes="Attributes">
+    <span aria-hidden="true" class="pointer-events-none absolute inset-0 rounded-[inherit] bg-current opacity-0 transition-opacity duration-150 ease-m3-fast-effects group-hover/md-fab:opacity-[0.08] group-focus-visible/md-fab:opacity-[0.10] group-active/md-fab:opacity-[0.12]"></span>
+    <span class="relative inline-flex items-center justify-center gap-3 [&>svg]:shrink-0">@render(ChildContent)</span>
+</button>
+
+@prop string Variant = "primary";
+@prop string Size = "default";
+@prop bool Extended = false;
+@prop bool Disabled = false;
+
+@code {
+    /// <summary>Callback invoked when clicked while enabled.</summary>
+    public Action? OnClick { get; set; }
+    /// <summary>Icon (and optional label when <see cref="Extended"/> is <c>true</c>).</summary>
+    public Slot? ChildContent { get; set; }
+
+    /// <summary>Normalizes tone to <c>primary</c>, <c>secondary</c>, <c>tertiary</c>, or <c>surface</c>.</summary>
+    public static string NormalizeVariant(string? v) => v switch
+    {
+        "secondary" => "secondary",
+        "tertiary" => "tertiary",
+        "surface" => "surface",
+        _ => "primary",
+    };
+
+    /// <summary>Normalizes FAB size to <c>sm</c>, <c>default</c>, or <c>lg</c>.</summary>
+    public static string NormalizeSize(string? s) => s switch
+    {
+        "sm" => "sm",
+        "lg" => "lg",
+        _ => "default",
+    };
+
+    /// <summary>Computes M3E FAB classes.</summary>
+    public static string Classes(string? variant = "primary", string? size = "default", bool extended = false)
+    {
+        var sizeCls = extended
+            ? (NormalizeSize(size) switch
+            {
+                "sm" => "h-12 px-4 rounded-m3-md active:rounded-m3-sm text-sm [&>span>svg]:size-5",
+                "lg" => "h-16 px-6 rounded-m3-lg-inc active:rounded-m3-md text-base [&>span>svg]:size-7",
+                _ => "h-14 px-5 rounded-m3-lg active:rounded-m3-md text-sm [&>span>svg]:size-6",
+            })
+            : (NormalizeSize(size) switch
+            {
+                "sm" => "size-10 rounded-m3-md active:rounded-m3-sm [&>span>svg]:size-5",
+                "lg" => "size-24 rounded-m3-xl active:rounded-m3-lg [&>span>svg]:size-9",
+                _ => "size-14 rounded-m3-lg active:rounded-m3-md [&>span>svg]:size-6",
+            });
+
+        var colorCls = NormalizeVariant(variant) switch
+        {
+            "secondary" => "bg-m3-secondary-container text-m3-on-secondary-container",
+            "tertiary" => "bg-m3-tertiary-container text-m3-on-tertiary-container",
+            "surface" => "bg-m3-surface-container-high text-m3-primary",
+            _ => "bg-m3-primary-container text-m3-on-primary-container",
+        };
+
+        return "group/md-fab relative inline-flex shrink-0 cursor-pointer items-center justify-center font-medium shadow-m3-2 hover:shadow-m3-3 select-none outline-none " +
+               "transition-[border-radius,box-shadow,background-color] duration-350 ease-m3-fast-spatial motion-reduce:transition-none " +
+               "focus-visible:ring-2 focus-visible:ring-m3-primary focus-visible:ring-offset-2 focus-visible:ring-offset-m3-surface " +
+               "disabled:pointer-events-none disabled:opacity-38 disabled:shadow-none " + sizeCls + " " + colorCls;
+    }
+
+    private void HandleClick() { if (!Disabled.Value) OnClick?.Invoke(); }
+}

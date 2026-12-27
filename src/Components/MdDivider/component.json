@@ -1,0 +1,14 @@
+{
+  "name": "mddivider",
+  "title": "MdDivider",
+  "description": "Material Design 3 horizontal, vertical, and inset divider styled with outline-variant.",
+  "files": [
+    "MdDivider.nwui"
+  ],
+  "dependencies": {
+    "nuget": [
+      "NwUi"
+    ]
+  },
+  "registryDependencies": []
+}

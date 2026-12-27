@@ -1,0 +1,109 @@
+@namespace NetWasmBlueprint
+@using System
+@* Material Design 3 paginator with item range readout and first/previous/next/last controls. *@
+<nav data-slot="md-paginator"
+     aria-label="@(Label.Value)"
+     class="flex flex-wrap items-center justify-between gap-3 rounded-m3-md border border-m3-outline-variant bg-m3-surface-container-low px-4 py-2 text-sm text-m3-on-surface"
+     @attributes="Attributes">
+    <span data-slot="md-paginator-range" class="text-xs font-medium text-m3-on-surface-variant">@(RangeText())</span>
+    <div class="flex items-center gap-1">
+        <button type="button"
+                data-slot="md-paginator-first"
+                aria-label="First page"
+                disabled="@(CurrentPage() <= 1)"
+                class="inline-flex size-9 cursor-pointer items-center justify-center rounded-m3-full text-m3-on-surface-variant transition-colors duration-150 hover:bg-m3-on-surface/8 hover:text-m3-on-surface focus-visible:ring-2 focus-visible:ring-m3-primary disabled:pointer-events-none disabled:opacity-38"
+                @onclick="() => GoTo(1)">
+            <svg aria-hidden="true" viewBox="0 0 24 24" class="size-4 fill-none stroke-current rtl:rotate-180" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m11 17-5-5 5-5" /><path d="m18 17-5-5 5-5" />
+            </svg>
+        </button>
+        <button type="button"
+                data-slot="md-paginator-prev"
+                aria-label="Previous page"
+                disabled="@(CurrentPage() <= 1)"
+                class="inline-flex size-9 cursor-pointer items-center justify-center rounded-m3-full text-m3-on-surface-variant transition-colors duration-150 hover:bg-m3-on-surface/8 hover:text-m3-on-surface focus-visible:ring-2 focus-visible:ring-m3-primary disabled:pointer-events-none disabled:opacity-38"
+                @onclick="() => GoTo(CurrentPage() - 1)">
+            <svg aria-hidden="true" viewBox="0 0 24 24" class="size-4 fill-none stroke-current rtl:rotate-180" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m15 18-6-6 6-6" />
+            </svg>
+        </button>
+        <span data-slot="md-paginator-page" class="px-2 text-xs font-medium text-m3-on-surface">@(PageText())</span>
+        <button type="button"
+                data-slot="md-paginator-next"
+                aria-label="Next page"
+                disabled="@(CurrentPage() >= TotalPages())"
+                class="inline-flex size-9 cursor-pointer items-center justify-center rounded-m3-full text-m3-on-surface-variant transition-colors duration-150 hover:bg-m3-on-surface/8 hover:text-m3-on-surface focus-visible:ring-2 focus-visible:ring-m3-primary disabled:pointer-events-none disabled:opacity-38"
+                @onclick="() => GoTo(CurrentPage() + 1)">
+            <svg aria-hidden="true" viewBox="0 0 24 24" class="size-4 fill-none stroke-current rtl:rotate-180" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m9 18 6-6-6-6" />
+            </svg>
+        </button>
+        <button type="button"
+                data-slot="md-paginator-last"
+                aria-label="Last page"
+                disabled="@(CurrentPage() >= TotalPages())"
+                class="inline-flex size-9 cursor-pointer items-center justify-center rounded-m3-full text-m3-on-surface-variant transition-colors duration-150 hover:bg-m3-on-surface/8 hover:text-m3-on-surface focus-visible:ring-2 focus-visible:ring-m3-primary disabled:pointer-events-none disabled:opacity-38"
+                @onclick="() => GoTo(TotalPages())">
+            <svg aria-hidden="true" viewBox="0 0 24 24" class="size-4 fill-none stroke-current rtl:rotate-180" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m6 17 5-5-5-5" /><path d="m13 17 5-5-5-5" />
+            </svg>
+        </button>
+    </div>
+</nav>
+
+@prop int TotalItems = 0;
+@prop int PageSize = 10;
+@prop string Label = "Pagination";
+
+@code {
+    /// <summary>Controlled 1-based current page signal.</summary>
+    public Signal<int>? Page { get; set; }
+
+    /// <summary>Initial 1-based page when uncontrolled.</summary>
+    public int DefaultPage { get; set; } = 1;
+
+    /// <summary>Callback invoked when the active page changes.</summary>
+    public Action<int>? OnPageChange { get; set; }
+
+    private Signal<int>? localPage;
+
+    partial void OnInit()
+    {
+        if (Page is null)
+        {
+            localPage = new Signal<int>(Math.Max(1, DefaultPage));
+        }
+    }
+
+    private Signal<int> ActivePage() => Page ?? (localPage ??= new Signal<int>(Math.Max(1, DefaultPage)));
+
+    private int TotalPages()
+    {
+        var size = Math.Max(1, PageSize.Value);
+        var total = Math.Max(0, TotalItems.Value);
+        return Math.Max(1, (total + size - 1) / size);
+    }
+
+    private int CurrentPage() => Math.Clamp(ActivePage().Value, 1, TotalPages());
+
+    private string RangeText()
+    {
+        var total = Math.Max(0, TotalItems.Value);
+        if (total == 0) return "0 of 0";
+        var size = Math.Max(1, PageSize.Value);
+        var start = (CurrentPage() - 1) * size + 1;
+        var end = Math.Min(total, CurrentPage() * size);
+        return start + "–" + end + " of " + total;
+    }
+
+    private string PageText() => CurrentPage() + " / " + TotalPages();
+
+    private void GoTo(int target)
+    {
+        var clamped = Math.Clamp(target, 1, TotalPages());
+        var sig = ActivePage();
+        if (sig.Peek() == clamped) return;
+        sig.Value = clamped;
+        OnPageChange?.Invoke(clamped);
+    }
+}

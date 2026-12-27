@@ -1,0 +1,33 @@
+@namespace NetWasmBlueprint
+@* Material Design 3 skeleton placeholder using surface-container-highest with M3 corner tokens. *@
+<div aria-hidden="true"
+     data-slot="md-skeleton"
+     data-shape="@(NormalizeShape(Shape.Value))"
+     class="@(Classes(Shape.Value))"
+     @attributes="Attributes"></div>
+
+@prop string Shape = "md";
+
+@code {
+    /// <summary>Normalizes shape to <c>xs</c>, <c>sm</c>, <c>md</c>, <c>lg</c>, or <c>full</c>.</summary>
+    public static string NormalizeShape(string? s) => s switch
+    {
+        "xs" => "xs",
+        "sm" => "sm",
+        "lg" => "lg",
+        "full" => "full",
+        _ => "md",
+    };
+
+    /// <summary>Computes M3 skeleton classes.</summary>
+    public static string Classes(string? shape = "md") =>
+        "animate-pulse motion-reduce:animate-none bg-m3-surface-container-highest " +
+        NormalizeShape(shape) switch
+        {
+            "xs" => "rounded-m3-xs",
+            "sm" => "rounded-m3-sm",
+            "lg" => "rounded-m3-lg",
+            "full" => "rounded-m3-full",
+            _ => "rounded-m3-md",
+        };
+}

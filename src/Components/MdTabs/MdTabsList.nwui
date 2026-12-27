@@ -1,0 +1,11 @@
+@namespace NetWasmBlueprint
+@* Horizontal tab bar inside an MdTabs container. *@
+<div role="tablist"
+     data-slot="md-tabs-list"
+     class="flex w-full border-b border-m3-outline-variant bg-m3-surface"
+     @attributes="Attributes">@render(ChildContent)</div>
+
+@code {
+    /// <summary><see cref="MdTab"/> items.</summary>
+    public Slot? ChildContent { get; set; }
+}

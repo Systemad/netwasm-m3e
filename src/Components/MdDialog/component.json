@@ -1,0 +1,17 @@
+{
+  "name": "mddialog",
+  "title": "MdDialog",
+  "description": "Material Design 3 Expressive modal dialog powered by NwUi.Primitives native dialog with rounded-m3-xl surface and spring motion.",
+  "files": [
+    "MdDialog.cs"
+  ],
+  "dependencies": {
+    "nuget": [
+      "NwUi",
+      "NwUi.Primitives"
+    ]
+  },
+  "registryDependencies": [
+    "mdbutton"
+  ]
+}

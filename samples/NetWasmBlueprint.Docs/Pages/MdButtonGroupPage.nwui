@@ -1,0 +1,73 @@
+@namespace NetWasmBlueprint.Docs.Pages
+@using NetWasmBlueprint
+@using NetWasmBlueprint.Docs.Shared
+<DocPage RegistryName="mdbuttongroup" Title="Button Group">
+    <Example Title="Connected (segmented)" Source="@ConnectedSource">
+        <div class="flex flex-col items-center gap-4">
+            <MdButtonGroup Value="@viewMode" aria-label="View mode" data-testid="m3-group-connected">
+                <MdButtonGroupItem Value="day">Day</MdButtonGroupItem>
+                <MdButtonGroupItem Value="week">Week</MdButtonGroupItem>
+                <MdButtonGroupItem Value="month">Month</MdButtonGroupItem>
+            </MdButtonGroup>
+            <span class="text-xs text-m3-on-surface-variant" data-testid="m3-group-status">Selected: @(viewMode.Value ?? "")</span>
+        </div>
+    </Example>
+
+    <Example Title="Standard expressive group" Source="@StandardSource">
+        <MdButtonGroup Variant="standard" DefaultValue="walk" aria-label="Travel mode" data-testid="m3-group-standard">
+            <MdButtonGroupItem Value="walk">Walk</MdButtonGroupItem>
+            <MdButtonGroupItem Value="bike">Bike</MdButtonGroupItem>
+            <MdButtonGroupItem Value="drive">Drive</MdButtonGroupItem>
+        </MdButtonGroup>
+    </Example>
+
+    <Example Title="Full width" Source="@FullWidthSource">
+        <div class="w-full max-w-md">
+            <MdButtonGroup FullWidth="@(true)" DefaultValue="all" aria-label="Filter scope">
+                <MdButtonGroupItem Value="all">All</MdButtonGroupItem>
+                <MdButtonGroupItem Value="active">Active</MdButtonGroupItem>
+                <MdButtonGroupItem Value="done">Done</MdButtonGroupItem>
+            </MdButtonGroup>
+        </div>
+    </Example>
+
+    <ApiTable Title="MdButtonGroup Props" Rows="@Props" />
+</DocPage>
+
+@code {
+    private static readonly ApiTable.ApiRow[] Props =
+    [
+        new("Variant", "string", "\"connected\"", "Group layout: connected (segmented) or standard."),
+        new("Size", "string", "\"sm\"", "Button size: xs, sm, md, lg, xl."),
+        new("FullWidth", "bool", "false", "Stretches items evenly across available width."),
+        new("Value", "Signal<string?>?", "null", "Controlled selected item value."),
+        new("DefaultValue", "string?", "null", "Initial selected value when uncontrolled."),
+        new("OnValueChange", "Action<string?>?", "null", "Callback when selection changes."),
+        new("Disabled", "bool", "false", "Disables all items in the group."),
+    ];
+    private readonly Signal<string?> viewMode = new("week");
+
+    private const string ConnectedSource = """
+        <MdButtonGroup Value="@viewMode" aria-label="View mode">
+            <MdButtonGroupItem Value="day">Day</MdButtonGroupItem>
+            <MdButtonGroupItem Value="week">Week</MdButtonGroupItem>
+            <MdButtonGroupItem Value="month">Month</MdButtonGroupItem>
+        </MdButtonGroup>
+        """;
+
+    private const string StandardSource = """
+        <MdButtonGroup Variant="standard" DefaultValue="walk" aria-label="Travel mode">
+            <MdButtonGroupItem Value="walk">Walk</MdButtonGroupItem>
+            <MdButtonGroupItem Value="bike">Bike</MdButtonGroupItem>
+            <MdButtonGroupItem Value="drive">Drive</MdButtonGroupItem>
+        </MdButtonGroup>
+        """;
+
+    private const string FullWidthSource = """
+        <MdButtonGroup FullWidth="@(true)" DefaultValue="all" aria-label="Filter scope">
+            <MdButtonGroupItem Value="all">All</MdButtonGroupItem>
+            <MdButtonGroupItem Value="active">Active</MdButtonGroupItem>
+            <MdButtonGroupItem Value="done">Done</MdButtonGroupItem>
+        </MdButtonGroup>
+        """;
+}

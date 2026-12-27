@@ -1,0 +1,65 @@
+@namespace NetWasmBlueprint
+@using System
+@* Material Design 3 checkbox supporting checked, unchecked, and indeterminate states with 18dp box and 40dp state layer. *@
+<button type="button"
+        role="checkbox"
+        data-slot="md-checkbox"
+        data-state="@(StateName())"
+        aria-checked="@(Indeterminate.Value ? "mixed" : (IsChecked() ? "true" : "false"))"
+        disabled="@(Disabled.Value)"
+        class="group/md-cb relative inline-flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-m3-full outline-none focus-visible:ring-2 focus-visible:ring-m3-primary disabled:pointer-events-none disabled:opacity-38"
+        @onclick="() => HandleToggle()"
+        @attributes="Attributes">
+    <span aria-hidden="true" class="@(StateLayerClasses())"></span>
+    <span data-slot="md-checkbox-box" class="@(BoxClasses())">
+        @if (Indeterminate.Value) {
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true" class="size-3.5"><path d="M5 12h14"></path></svg>
+        } else if (IsChecked()) {
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="size-3.5"><path d="M20 6 9 17l-5-5"></path></svg>
+        }
+    </span>
+</button>
+
+@prop bool Indeterminate = false;
+@prop bool Error = false;
+@prop bool Disabled = false;
+
+@code {
+    /// <summary>Controlled checked signal.</summary>
+    public Signal<bool>? Checked { get; set; }
+    /// <summary>Initial checked state when uncontrolled.</summary>
+    public bool DefaultChecked { get; set; }
+    /// <summary>Callback invoked when toggled.</summary>
+    public Action<bool>? OnCheckedChange { get; set; }
+
+    private Signal<bool>? local;
+    partial void OnInit() { if (Checked is null) local = new Signal<bool>(DefaultChecked); }
+
+    private Signal<bool> Active() => Checked ?? (local ??= new Signal<bool>(DefaultChecked));
+    private bool IsChecked() => Active().Value;
+    private string StateName() => Indeterminate.Value ? "indeterminate" : (IsChecked() ? "checked" : "unchecked");
+
+    private string StateLayerClasses() =>
+        "pointer-events-none absolute inset-0 rounded-m3-full opacity-0 transition-opacity duration-150 ease-m3-fast-effects " +
+        "group-hover/md-cb:opacity-[0.08] group-focus-visible/md-cb:opacity-[0.10] group-active/md-cb:opacity-[0.12] " +
+        (Error.Value ? "bg-m3-error" : (IsChecked() || Indeterminate.Value ? "bg-m3-primary" : "bg-m3-on-surface"));
+
+    private string BoxClasses()
+    {
+        var active = IsChecked() || Indeterminate.Value;
+        var color = Error.Value
+            ? (active ? "border-m3-error bg-m3-error text-m3-on-error" : "border-m3-error bg-transparent")
+            : (active ? "border-m3-primary bg-m3-primary text-m3-on-primary" : "border-m3-on-surface-variant bg-transparent");
+
+        return "relative inline-flex size-[18px] items-center justify-center rounded-[2px] border-2 transition-[background-color,border-color,transform] duration-150 ease-m3-fast-effects " + color;
+    }
+
+    private void HandleToggle()
+    {
+        if (Disabled.Value) return;
+        var sig = Active();
+        var next = !sig.Peek();
+        sig.Value = next;
+        OnCheckedChange?.Invoke(next);
+    }
+}

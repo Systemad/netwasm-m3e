@@ -11,7 +11,8 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="NwUi" Version="0.23.0" />
+    <PackageReference Include="NwUi" Version="0.24.0" />
+    <PackageReference Include="NwUi.Primitives" Version="0.24.0" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Components\registry.json;Components\**\component.json" />

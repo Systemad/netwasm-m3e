@@ -1,0 +1,14 @@
+{
+  "name": "mdcard",
+  "title": "MdCard",
+  "description": "Material Design 3 card container with elevated, filled, and outlined surface-container variants and M3 corner tokens.",
+  "files": [
+    "MdCard.nwui"
+  ],
+  "dependencies": {
+    "nuget": [
+      "NwUi"
+    ]
+  },
+  "registryDependencies": []
+}

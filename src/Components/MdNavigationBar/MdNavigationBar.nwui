@@ -1,0 +1,42 @@
+@namespace NetWasmBlueprint
+@using System
+@* Material Design 3 Expressive mobile bottom navigation bar. Compose with MdNavigationBarItem. *@
+<nav data-slot="md-navigation-bar"
+     aria-label="@(Label.Value)"
+     class="flex h-20 w-full items-center justify-around gap-1 border-t border-m3-outline-variant/60 bg-m3-surface-container px-2 text-m3-on-surface"
+     @attributes="Attributes">@render(ChildContent)</nav>
+
+@prop string Label = "Navigation";
+
+@code {
+    internal static readonly Context<MdNavigationBar?> Current = new("NetWasmBlueprint.MdNavigationBar", null);
+
+    /// <summary>Controlled active destination value signal.</summary>
+    public Signal<string?>? Value { get; set; }
+
+    /// <summary>Initial active destination when <see cref="Value"/> is not supplied.</summary>
+    public string? DefaultValue { get; set; }
+
+    /// <summary>Callback invoked when the active destination changes.</summary>
+    public Action<string?>? OnValueChange { get; set; }
+
+    /// <summary><see cref="MdNavigationBarItem"/> destinations.</summary>
+    public Slot? ChildContent { get; set; }
+
+    private readonly Signal<string?> local = new(null);
+    private Signal<string?> ActiveValue => Value ?? local;
+    internal string? Selected => ActiveValue.Value;
+
+    partial void OnInit()
+    {
+        local.Value = DefaultValue;
+        Provide(Current, this);
+    }
+
+    internal void Select(string value)
+    {
+        if (Selected == value) return;
+        ActiveValue.Value = value;
+        OnValueChange?.Invoke(value);
+    }
+}

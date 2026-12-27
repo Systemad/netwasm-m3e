@@ -1,0 +1,71 @@
+@namespace NetWasmBlueprint.Docs.Pages
+@using NetWasmBlueprint
+@using NetWasmBlueprint.Docs.Shared
+<DocPage RegistryName="mdloadingindicator" Title="Loading Indicator">
+    <Example Title="Morph, Star & Ring variants (contained vs uncontained)" Source="@VariantsSource">
+        <div class="flex flex-wrap items-center gap-6">
+            <MdLoadingIndicator Variant="morph" Contained="@(true)" data-testid="m3-loader-contained" />
+            <MdLoadingIndicator Variant="star" Contained="@(true)" Tone="secondary" />
+            <MdLoadingIndicator Variant="ring" Contained="@(true)" Tone="tertiary" />
+            <MdLoadingIndicator Variant="morph" Contained="@(false)" data-testid="m3-loader-plain" />
+            <MdLoadingIndicator Variant="star" Contained="@(false)" Tone="secondary" />
+            <MdLoadingIndicator Variant="ring" Contained="@(false)" Tone="tertiary" />
+        </div>
+    </Example>
+
+    <Example Title="Sizes & tonal containers" Source="@SizesSource">
+        <div class="flex flex-wrap items-center gap-6">
+            <MdLoadingIndicator Size="sm" Tone="primary" />
+            <MdLoadingIndicator Size="default" Tone="secondary" />
+            <MdLoadingIndicator Size="lg" Tone="tertiary" />
+            <MdLoadingIndicator Size="xl" Variant="star" Tone="primary" />
+        </div>
+    </Example>
+
+    <Example Title="Inside cards & status rows" Source="@ContextSource">
+        <MdCard Variant="elevated" Shape="lg" class="w-full max-w-sm">
+            <div class="flex items-center gap-4">
+                <MdLoadingIndicator Variant="star" Size="sm" Tone="primary" />
+                <div class="flex flex-col">
+                    <span class="text-sm font-semibold text-m3-on-surface">Generating OKLCH palette</span>
+                    <span class="text-xs text-m3-on-surface-variant">Computing 26 tonal color roles...</span>
+                </div>
+            </div>
+        </MdCard>
+    </Example>
+
+    <ApiTable Title="MdLoadingIndicator Props" Rows="@Props" />
+</DocPage>
+
+@code {
+    private static readonly ApiTable.ApiRow[] Props =
+    [
+        new("Variant", "string", "\"morph\"", "Shape style: morph (expressive blob), star (M3E 4-point scallop), or ring."),
+        new("Tone", "string", "\"primary\"", "Color role: primary, secondary, or tertiary."),
+        new("Contained", "bool", "true", "Wraps the indicator inside a tonal circular container."),
+        new("Size", "string", "\"default\"", "Indicator size: sm, default, lg, or xl."),
+        new("Label", "string", "\"Loading\"", "Accessible aria-label for assistive technologies."),
+    ];
+
+    private const string VariantsSource = """
+        <MdLoadingIndicator Variant="morph" Contained="@(true)" />
+        <MdLoadingIndicator Variant="star" Contained="@(true)" Tone="secondary" />
+        <MdLoadingIndicator Variant="ring" Contained="@(false)" Tone="tertiary" />
+        """;
+
+    private const string SizesSource = """
+        <MdLoadingIndicator Size="sm" />
+        <MdLoadingIndicator Size="default" Tone="secondary" />
+        <MdLoadingIndicator Size="lg" Tone="tertiary" />
+        <MdLoadingIndicator Size="xl" Variant="star" />
+        """;
+
+    private const string ContextSource = """
+        <MdCard Variant="elevated" Shape="lg">
+            <div class="flex items-center gap-4">
+                <MdLoadingIndicator Variant="star" Size="sm" />
+                <span>Generating OKLCH palette...</span>
+            </div>
+        </MdCard>
+        """;
+}

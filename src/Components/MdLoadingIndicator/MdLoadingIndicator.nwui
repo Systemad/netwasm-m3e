@@ -1,0 +1,134 @@
+@namespace NetWasmBlueprint
+@* Material Design 3 Expressive loading indicator supporting morph, star, and ring variants, contained/uncontained surfaces, 4 sizes, and 3 tones. *@
+<span role="status"
+      aria-label="@(Label.Value)"
+      data-slot="md-loading-indicator"
+      data-contained="@(Contained.Value ? "true" : "false")"
+      data-variant="@(NormalizeVariant(Variant.Value))"
+      data-tone="@(NormalizeTone(Tone.Value))"
+      data-size="@(NormalizeSize(Size.Value))"
+      class="@(ContainerClasses(Contained.Value, Size.Value, Tone.Value))"
+      @attributes="Attributes">
+    @if (NormalizeVariant(Variant.Value) == Variants.Star)
+    {
+        <svg aria-hidden="true" viewBox="0 0 24 24" class="@(StarClasses(Contained.Value, Size.Value, Tone.Value))">
+            <path d="M12 2c1.4 0 2.1 2.2 3.3 2.9 1.2.7 3.4-.1 4.1 1.1.7 1.2-.5 3.1-.5 4.5s1.2 3.3.5 4.5c-.7 1.2-2.9.4-4.1 1.1-1.2.7-1.9 2.9-3.3 2.9s-2.1-2.2-3.3-2.9c-1.2-.7-3.4.1-4.1-1.1-.7-1.2.5-3.1.5-4.5S3.9 7.2 4.6 6c.7-1.2 2.9-.4 4.1-1.1C9.9 4.2 10.6 2 12 2Z" />
+        </svg>
+    }
+    else if (NormalizeVariant(Variant.Value) == Variants.Ring)
+    {
+        <svg aria-hidden="true" viewBox="0 0 24 24" class="@(RingClasses(Contained.Value, Size.Value, Tone.Value))">
+            <circle cx="12" cy="12" r="9" class="fill-none stroke-current opacity-20" stroke-width="3" />
+            <path d="M12 3a9 9 0 0 1 9 9" class="fill-none stroke-current" stroke-width="3" stroke-linecap="round" />
+        </svg>
+    }
+    else
+    {
+        <span aria-hidden="true" class="@(ShapeClasses(Contained.Value, Size.Value, Tone.Value))"></span>
+    }
+</span>
+
+@prop bool Contained = true;
+@prop string Variant = "morph";
+@prop string Tone = "primary";
+@prop string Size = "default";
+@prop string Label = "Loading";
+
+@code {
+    /// <summary>Supported <see cref="Variant"/> values for <see cref="MdLoadingIndicator"/>.</summary>
+    public static class Variants
+    {
+        public const string Morph = "morph";
+        public const string Star = "star";
+        public const string Ring = "ring";
+    }
+
+    /// <summary>Normalizes variant to <c>morph</c>, <c>star</c>, or <c>ring</c>.</summary>
+    public static string NormalizeVariant(string? v) => v switch
+    {
+        "star" => Variants.Star,
+        "ring" => Variants.Ring,
+        _ => Variants.Morph,
+    };
+
+    /// <summary>Normalizes tone to <c>primary</c>, <c>secondary</c>, or <c>tertiary</c>.</summary>
+    public static string NormalizeTone(string? t) => t switch
+    {
+        "secondary" => MdTone.Secondary,
+        "tertiary" => MdTone.Tertiary,
+        _ => MdTone.Primary,
+    };
+
+    /// <summary>Normalizes size to <c>sm</c>, <c>default</c>, <c>lg</c>, or <c>xl</c>.</summary>
+    public static string NormalizeSize(string? s) => s switch
+    {
+        "sm" => "sm",
+        "lg" => "lg",
+        "xl" => "xl",
+        _ => "default",
+    };
+
+    /// <summary>Computes outer container classes.</summary>
+    public static string ContainerClasses(bool contained = true, string? size = "default", string? tone = "primary")
+    {
+        var box = NormalizeSize(size) switch { "sm" => "size-9", "lg" => "size-14", "xl" => "size-18", _ => "size-12" };
+        var bg = contained
+            ? (NormalizeTone(tone) switch
+            {
+                MdTone.Secondary => "rounded-m3-full bg-m3-secondary-container",
+                MdTone.Tertiary => "rounded-m3-full bg-m3-tertiary-container",
+                _ => "rounded-m3-full bg-m3-primary-container",
+            })
+            : "";
+        return "inline-flex shrink-0 items-center justify-center " + box + " " + bg;
+    }
+
+    private static string InnerSize(string? size) => NormalizeSize(size) switch
+    {
+        "sm" => "size-5",
+        "lg" => "size-8",
+        "xl" => "size-11",
+        _ => "size-6",
+    };
+
+    private static string ForegroundBg(bool contained, string? tone) => contained
+        ? (NormalizeTone(tone) switch
+        {
+            MdTone.Secondary => "bg-m3-on-secondary-container",
+            MdTone.Tertiary => "bg-m3-on-tertiary-container",
+            _ => "bg-m3-on-primary-container",
+        })
+        : (NormalizeTone(tone) switch
+        {
+            MdTone.Secondary => "bg-m3-secondary",
+            MdTone.Tertiary => "bg-m3-tertiary",
+            _ => "bg-m3-primary",
+        });
+
+    private static string ForegroundText(bool contained, string? tone) => contained
+        ? (NormalizeTone(tone) switch
+        {
+            MdTone.Secondary => "text-m3-on-secondary-container",
+            MdTone.Tertiary => "text-m3-on-tertiary-container",
+            _ => "text-m3-on-primary-container",
+        })
+        : (NormalizeTone(tone) switch
+        {
+            MdTone.Secondary => "text-m3-secondary",
+            MdTone.Tertiary => "text-m3-tertiary",
+            _ => "text-m3-primary",
+        });
+
+    /// <summary>Computes inner morphing shape classes.</summary>
+    public static string ShapeClasses(bool contained = true, string? size = "default", string? tone = "primary") =>
+        "block " + InnerSize(size) + " " + ForegroundBg(contained, tone) +
+        " motion-safe:animate-[m3-morph-spin_2.2s_ease-in-out_infinite] motion-reduce:rounded-m3-md";
+
+    private static string StarClasses(bool contained, string? size, string? tone) =>
+        InnerSize(size) + " fill-current " + ForegroundText(contained, tone) +
+        " motion-safe:animate-[spin_2.6s_cubic-bezier(0.38,1.21,0.22,1)_infinite]";
+
+    private static string RingClasses(bool contained, string? size, string? tone) =>
+        InnerSize(size) + " " + ForegroundText(contained, tone) +
+        " motion-safe:animate-spin";
+}

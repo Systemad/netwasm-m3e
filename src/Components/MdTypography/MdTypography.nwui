@@ -1,0 +1,74 @@
+@namespace NetWasmBlueprint
+@* Material Design 3 Expressive typography applying the 30-style baseline and emphasized type scale (display, headline, title, body, label x lg/md/sm). *@
+<div data-slot="md-typography"
+     data-role="@(NormalizeRole(Role.Value))"
+     data-size="@(NormalizeSize(Size.Value))"
+     data-emphasized="@(Emphasized.Value ? "true" : "false")"
+     class="@(Classes(Role.Value, Size.Value, Emphasized.Value))"
+     @attributes="Attributes">@render(ChildContent)</div>
+
+@prop string Role = "body";
+@prop string Size = "md";
+@prop bool Emphasized = false;
+
+@code {
+    /// <summary>Supported <see cref="Role"/> values for <see cref="MdTypography"/>.</summary>
+    public static class Roles
+    {
+        public const string Display = "display";
+        public const string Headline = "headline";
+        public const string Title = "title";
+        public const string Body = "body";
+        public const string Label = "label";
+    }
+
+    /// <summary>Text content.</summary>
+    public Slot? ChildContent { get; set; }
+
+    /// <summary>Normalizes role to <c>display</c>, <c>headline</c>, <c>title</c>, <c>body</c>, or <c>label</c>.</summary>
+    public static string NormalizeRole(string? r) => r switch
+    {
+        "display" => "display",
+        "headline" => "headline",
+        "title" => "title",
+        "label" => "label",
+        _ => "body",
+    };
+
+    /// <summary>Normalizes size to <c>lg</c>, <c>md</c>, or <c>sm</c>.</summary>
+    public static string NormalizeSize(string? s) => s switch { "lg" => "lg", "sm" => "sm", _ => "md" };
+
+    /// <summary>Computes M3 Expressive baseline or emphasized typography classes.</summary>
+    public static string Classes(string? role = "body", string? size = "md", bool emphasized = false)
+    {
+        var r = NormalizeRole(role);
+        var s = NormalizeSize(size);
+
+        var scale = (r, s) switch
+        {
+            ("display", "lg") => "text-[3.5625rem] leading-[4rem] tracking-tight",
+            ("display", "md") => "text-[2.8125rem] leading-[3.25rem]",
+            ("display", "sm") => "text-[2.25rem] leading-[2.75rem]",
+            ("headline", "lg") => "text-[2rem] leading-[2.5rem]",
+            ("headline", "md") => "text-[1.75rem] leading-[2.25rem]",
+            ("headline", "sm") => "text-[1.5rem] leading-[2rem]",
+            ("title", "lg") => "text-[1.375rem] leading-[1.75rem]",
+            ("title", "md") => "text-base leading-6 tracking-[0.01em]",
+            ("title", "sm") => "text-sm leading-5 tracking-[0.006em]",
+            ("label", "lg") => "text-sm leading-5 tracking-[0.006em]",
+            ("label", "md") => "text-xs leading-4 tracking-[0.03em]",
+            ("label", "sm") => "text-[0.6875rem] leading-4 tracking-[0.03em]",
+            ("body", "lg") => "text-base leading-6 tracking-[0.015em]",
+            ("body", "sm") => "text-xs leading-4 tracking-[0.025em]",
+            _ => "text-sm leading-5 tracking-[0.015em]",
+        };
+
+        // M3E rule: display/headline/title-lg/body go Regular -> Medium; title-md/sm and all labels go Medium -> Bold.
+        var isMediumBase = r == "label" || (r == "title" && s != "lg");
+        var weight = isMediumBase
+            ? (emphasized ? "font-bold" : "font-medium")
+            : (emphasized ? "font-medium" : "font-normal");
+
+        return scale + " " + weight + " text-m3-on-surface";
+    }
+}

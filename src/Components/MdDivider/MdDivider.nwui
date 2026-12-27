@@ -1,0 +1,26 @@
+@namespace NetWasmBlueprint
+@* Material Design 3 divider using outline-variant with horizontal, vertical, and inset options. *@
+<div role="@(Decorative.Value ? "presentation" : "separator")"
+     aria-hidden="@(Decorative.Value ? "true" : null)"
+     aria-orientation="@(Decorative.Value ? null : NormalizeOrientation(Orientation.Value))"
+     data-slot="md-divider"
+     data-orientation="@(NormalizeOrientation(Orientation.Value))"
+     class="@(Classes(Orientation.Value, Inset.Value))"
+     @attributes="Attributes"></div>
+
+@prop string Orientation = "horizontal";
+@prop bool Inset = false;
+@prop bool Decorative = true;
+
+@code {
+    /// <summary>Normalizes orientation to <c>horizontal</c> or <c>vertical</c>.</summary>
+    public static string NormalizeOrientation(string? o) => o == "vertical" ? "vertical" : "horizontal";
+
+    /// <summary>Computes M3 divider classes using <c>outline-variant</c>.</summary>
+    public static string Classes(string? orientation = "horizontal", bool inset = false) =>
+        NormalizeOrientation(orientation) == "vertical"
+            ? "w-px self-stretch bg-m3-outline-variant shrink-0" + (inset ? " my-2" : "")
+            : (inset
+                ? "h-px mx-4 w-[calc(100%-2rem)] bg-m3-outline-variant shrink-0"
+                : "h-px w-full bg-m3-outline-variant shrink-0");
+}

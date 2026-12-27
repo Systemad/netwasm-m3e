@@ -1,0 +1,145 @@
+@namespace NetWasmBlueprint
+@* Material Design 3 Expressive top app bar supporting small, center-aligned, medium, and large layouts with scrolled surface-container tone. *@
+<header data-slot="md-top-app-bar"
+        data-variant="@(NormalizeVariant(Variant.Value))"
+        data-scrolled="@(Scrolled.Value ? "true" : "false")"
+        class="@(Classes(Variant.Value, Scrolled.Value))"
+        @attributes="Attributes">
+    @if (IsStacked(Variant.Value))
+    {
+        <div class="contents">
+            <div class="flex h-14 w-full items-center justify-between gap-2">
+                <div class="flex shrink-0 items-center gap-1">@render(Leading)</div>
+                <div class="flex shrink-0 items-center gap-1">@render(Trailing)</div>
+            </div>
+            <div class="flex min-w-0 flex-col gap-0.5 px-2">
+                @if (ChildContent is not null)
+                {
+                    <div class="contents">@render(ChildContent)</div>
+                }
+                else
+                {
+                    <div class="flex min-w-0 flex-col gap-0.5">
+                        <span class="@(TitleClasses(Variant.Value))">@(Title.Value)</span>
+                        @if (!string.IsNullOrEmpty(Subtitle.Value))
+                        {
+                            <p class="truncate text-sm text-m3-on-surface-variant">@(Subtitle.Value)</p>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    }
+    else if (NormalizeVariant(Variant.Value) == Variants.CenterAligned)
+    {
+        <div class="contents">
+            <div class="flex shrink-0 items-center justify-start gap-1">@render(Leading)</div>
+            <div class="flex min-w-0 flex-col items-center text-center">
+                @if (ChildContent is not null)
+                {
+                    <div class="contents">@render(ChildContent)</div>
+                }
+                else
+                {
+                    <div class="flex min-w-0 flex-col items-center text-center">
+                        <span class="@(TitleClasses(Variant.Value))">@(Title.Value)</span>
+                        @if (!string.IsNullOrEmpty(Subtitle.Value))
+                        {
+                            <p class="truncate text-xs text-m3-on-surface-variant">@(Subtitle.Value)</p>
+                        }
+                    </div>
+                }
+            </div>
+            <div class="flex shrink-0 items-center justify-end gap-1">@render(Trailing)</div>
+        </div>
+    }
+    else
+    {
+        <div class="contents">
+            <div class="flex shrink-0 items-center gap-1">@render(Leading)</div>
+            <div class="flex min-w-0 flex-1 flex-col">
+                @if (ChildContent is not null)
+                {
+                    <div class="contents">@render(ChildContent)</div>
+                }
+                else
+                {
+                    <div class="flex min-w-0 flex-col">
+                        <span class="@(TitleClasses(Variant.Value))">@(Title.Value)</span>
+                        @if (!string.IsNullOrEmpty(Subtitle.Value))
+                        {
+                            <p class="truncate text-xs text-m3-on-surface-variant">@(Subtitle.Value)</p>
+                        }
+                    </div>
+                }
+            </div>
+            <div class="flex shrink-0 items-center gap-1">@render(Trailing)</div>
+        </div>
+    }
+</header>
+
+@prop string Variant = "small";
+@prop bool Scrolled = false;
+@prop string Title = "";
+@prop string Subtitle = "";
+
+@code {
+    /// <summary>Supported <see cref="Variant"/> values for <see cref="MdTopAppBar"/>.</summary>
+    public static class Variants
+    {
+        public const string Small = "small";
+        public const string CenterAligned = "center-aligned";
+        public const string Medium = "medium";
+        public const string Large = "large";
+    }
+
+    /// <summary>Optional leading navigation control slot (e.g. menu or back button).</summary>
+    public Slot? Leading { get; set; }
+
+    /// <summary>Optional trailing action controls slot.</summary>
+    public Slot? Trailing { get; set; }
+
+    /// <summary>Optional custom headline content overriding <see cref="Title"/> and <see cref="Subtitle"/>.</summary>
+    public Slot? ChildContent { get; set; }
+
+    /// <summary>Normalizes the top app bar variant to <c>small</c>, <c>center-aligned</c>, <c>medium</c>, or <c>large</c>.</summary>
+    public static string NormalizeVariant(string? variant) => variant switch
+    {
+        "center-aligned" => Variants.CenterAligned,
+        "medium" => Variants.Medium,
+        "large" => Variants.Large,
+        _ => Variants.Small,
+    };
+
+    private static bool IsStacked(string? variant)
+    {
+        var v = NormalizeVariant(variant);
+        return v == Variants.Medium || v == Variants.Large;
+    }
+
+    /// <summary>Computes M3 top app bar container classes.</summary>
+    public static string Classes(string? variant = "small", bool scrolled = false)
+    {
+        var v = NormalizeVariant(variant);
+        var surface = scrolled
+            ? "bg-m3-surface-container shadow-m3-1"
+            : "bg-m3-surface";
+
+        var layout = v switch
+        {
+            Variants.CenterAligned => "grid h-16 grid-cols-[1fr_auto_1fr] items-center gap-2 px-3",
+            Variants.Medium => "flex min-h-28 flex-col justify-between px-3 pt-2 pb-5",
+            Variants.Large => "flex min-h-38 flex-col justify-between px-3 pt-2 pb-6",
+            _ => "flex h-16 items-center gap-2 px-3",
+        };
+
+        return "w-full text-m3-on-surface transition-[background-color,box-shadow] duration-200 ease-m3-default-effects motion-reduce:transition-none " + surface + " " + layout;
+    }
+
+    private static string TitleClasses(string? variant) => NormalizeVariant(variant) switch
+    {
+        Variants.Medium => "truncate text-2xl leading-8 font-normal tracking-tight text-m3-on-surface",
+        Variants.Large => "truncate text-3xl leading-9 font-normal tracking-tight text-m3-on-surface",
+        _ => "truncate text-xl leading-7 font-normal tracking-tight text-m3-on-surface",
+    };
+}

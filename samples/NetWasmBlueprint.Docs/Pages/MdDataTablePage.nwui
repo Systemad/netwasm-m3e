@@ -1,0 +1,55 @@
+@namespace NetWasmBlueprint.Docs.Pages
+@using NetWasmBlueprint
+@using NetWasmBlueprint.Docs.Shared
+<DocPage RegistryName="mddatatable" Title="Data Table">
+    <Example Title="Sortable, filterable & paginated data table" Source="@BasicSource">
+        @render(TableSlot)
+    </Example>
+
+    <ApiTable Title="MdDataTable<TItem> Props" Rows="@Props" />
+</DocPage>
+
+@code {
+    private sealed record ComponentEntry(string Name, string Tier, string Primitive);
+
+    private static readonly ComponentEntry[] Entries =
+    [
+        new("MdButton", "Core", "Native button"),
+        new("MdDialog", "Batch B", "NwUi.Primitives Dialog"),
+        new("MdBottomSheet", "Batch B", "NwUi.Primitives Dialog"),
+        new("MdMenu", "Batch C", "NwUi.Primitives Menu"),
+        new("MdSelect", "Batch C", "NwUi.Primitives Select"),
+        new("MdTooltip", "Batch C", "NwUi.Primitives Tooltip"),
+        new("MdAccordion", "Batch C", "NwUi.Primitives Accordion"),
+        new("MdSearchBar", "Batch C", "NwUi.Primitives Command"),
+    ];
+
+    private static readonly MdDataColumn<ComponentEntry>[] Cols =
+    [
+        new() { Key = "name", Header = "Component", Value = x => x.Name, CellClass = "font-mono text-xs font-medium" },
+        new() { Key = "tier", Header = "Batch", Value = x => x.Tier },
+        new() { Key = "primitive", Header = "Backing", Value = x => x.Primitive, CellClass = "text-m3-on-surface-variant" },
+    ];
+
+    private static readonly Slot TableSlot = new(() => new MdDataTable<ComponentEntry>
+    {
+        Items = Entries,
+        Columns = Cols,
+        Filterable = true,
+        PageSize = 4,
+        Attributes = [NetWasm.UI.Html.Attr("data-testid", "md-data-table")],
+    }.Render());
+
+    private static readonly ApiTable.ApiRow[] Props =
+    [
+        new("Items", "IReadOnlyList<TItem>", "Empty", "Data rows to display."),
+        new("Columns", "IReadOnlyList<MdDataColumn<TItem>>", "Empty", "Column definitions (Key, Header, Value, SortBy)."),
+        new("Filterable", "bool", "false", "Shows pill search filter above the table."),
+        new("PageSize", "int", "5", "Rows per page passed to MdPaginator."),
+        new("EmptyText", "string", "\"No matching rows.\"", "Fallback message when filter yields no rows."),
+    ];
+
+    private const string BasicSource = """
+        <MdDataTable TItem="ComponentEntry" Items="@Entries" Columns="@Cols" Filterable="@(true)" PageSize="@(4)" />
+        """;
+}

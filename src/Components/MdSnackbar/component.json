@@ -1,0 +1,14 @@
+{
+  "name": "mdsnackbar",
+  "title": "MdSnackbar",
+  "description": "Material Design 3 inverse-surface snackbar with optional action button and dismiss control.",
+  "files": [
+    "MdSnackbar.nwui"
+  ],
+  "dependencies": {
+    "nuget": [
+      "NwUi"
+    ]
+  },
+  "registryDependencies": []
+}

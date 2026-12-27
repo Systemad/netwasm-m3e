@@ -1,0 +1,76 @@
+@namespace NetWasmBlueprint
+@* Material Design 3 Expressive floating or docked toolbar with standard and vibrant tonal surfaces. *@
+<div role="toolbar"
+     aria-label="@(Label.Value)"
+     aria-orientation="@(NormalizeOrientation(Orientation.Value))"
+     data-slot="md-toolbar"
+     data-variant="@(NormalizeVariant(Variant.Value))"
+     data-layout="@(NormalizeLayout(Layout.Value))"
+     data-orientation="@(NormalizeOrientation(Orientation.Value))"
+     class="@(Classes(Variant.Value, Layout.Value, Orientation.Value))"
+     @attributes="Attributes">@render(ChildContent)</div>
+
+@prop string Variant = "standard";
+@prop string Layout = "floating";
+@prop string Orientation = "horizontal";
+@prop string Label = "Toolbar";
+
+@code {
+    /// <summary>Supported <see cref="Variant"/> values for <see cref="MdToolbar"/>.</summary>
+    public static class Variants
+    {
+        public const string Standard = "standard";
+        public const string Vibrant = "vibrant";
+    }
+
+    /// <summary>Supported <see cref="Layout"/> values for <see cref="MdToolbar"/>.</summary>
+    public static class Layouts
+    {
+        public const string Floating = "floating";
+        public const string Docked = "docked";
+    }
+
+    /// <summary>Toolbar action buttons and controls.</summary>
+    public Slot? ChildContent { get; set; }
+
+    /// <summary>Normalizes the toolbar color variant to <c>standard</c> or <c>vibrant</c>.</summary>
+    public static string NormalizeVariant(string? variant) => variant switch
+    {
+        "vibrant" => Variants.Vibrant,
+        _ => Variants.Standard,
+    };
+
+    /// <summary>Normalizes the toolbar layout to <c>floating</c> or <c>docked</c>.</summary>
+    public static string NormalizeLayout(string? layout) => layout switch
+    {
+        "docked" => Layouts.Docked,
+        _ => Layouts.Floating,
+    };
+
+    /// <summary>Normalizes orientation to <c>horizontal</c> or <c>vertical</c>.</summary>
+    public static string NormalizeOrientation(string? orientation) => orientation switch
+    {
+        "vertical" => MdOrientation.Vertical,
+        _ => MdOrientation.Horizontal,
+    };
+
+    /// <summary>Computes M3 Expressive toolbar classes.</summary>
+    public static string Classes(string? variant = "standard", string? layout = "floating", string? orientation = "horizontal")
+    {
+        var v = NormalizeVariant(variant);
+        var l = NormalizeLayout(layout);
+        var o = NormalizeOrientation(orientation);
+
+        var tone = v == Variants.Vibrant
+            ? "bg-m3-primary-container text-m3-on-primary-container"
+            : "bg-m3-surface-container text-m3-on-surface";
+
+        var shape = l == Layouts.Docked
+            ? "flex w-full items-center justify-between gap-2 border-t border-m3-outline-variant/60 px-4 py-2"
+            : (o == MdOrientation.Vertical
+                ? "inline-flex flex-col items-center gap-1 rounded-[32px] p-2 shadow-m3-3"
+                : "inline-flex items-center gap-1 rounded-[32px] px-3 py-2 shadow-m3-3");
+
+        return tone + " " + shape;
+    }
+}

@@ -1,0 +1,69 @@
+@namespace NetWasmBlueprint.Docs.Pages
+@using NetWasmBlueprint
+@using NetWasmBlueprint.Docs.Shared
+@using NwUi.Icons
+<DocPage RegistryName="mdhovercard" Title="Hover Card">
+    <Example Title="Profile & package hover cards (NwUi.Primitives)" Source="@BasicSource">
+        <MdTooltipProvider DelayMs="@(200)">
+            <div class="flex flex-wrap items-center gap-6">
+                <MdHoverCard data-testid="md-hover-card-profile">
+                    <MdHoverCardTrigger>@("@netwasm-m3e")</MdHoverCardTrigger>
+                    <MdHoverCardContent>
+                        <div class="flex items-start gap-3">
+                            <MdAvatar Fallback="M3" Tone="primary" Size="default" />
+                            <div class="flex min-w-0 flex-1 flex-col gap-1">
+                                <div class="flex items-center gap-2">
+                                    <span class="font-semibold text-m3-on-surface">NetWasm M3E</span>
+                                    <MdBadge Variant="tertiary" Label="0.24" />
+                                </div>
+                                <p class="text-xs leading-5 text-m3-on-surface-variant">Pure Material Design 3 Expressive components for NetWasm.UI with OKLCH dynamic color and spring motion.</p>
+                                <div class="mt-1 flex items-center gap-3 text-xs text-m3-on-surface-variant">
+                                    <span class="inline-flex items-center gap-1"><Icon Of="@Lucide.Sparkles" class="size-3.5" /> 42 components</span>
+                                    <span class="inline-flex items-center gap-1"><Icon Of="@Lucide.Check" class="size-3.5" /> Zero JS</span>
+                                </div>
+                            </div>
+                        </div>
+                    </MdHoverCardContent>
+                </MdHoverCard>
+
+                <MdHoverCard>
+                    <MdHoverCardTrigger>NwUi.Primitives</MdHoverCardTrigger>
+                    <MdHoverCardContent Side="top">
+                        <div class="flex flex-col gap-1.5">
+                            <span class="font-semibold text-m3-on-surface">NwUi.Primitives 0.24.0</span>
+                            <p class="text-xs leading-5 text-m3-on-surface-variant">Accessible headless primitives for Dialog, Menu, Select, Tooltip, Accordion, and Command in WebAssembly.</p>
+                        </div>
+                    </MdHoverCardContent>
+                </MdHoverCard>
+            </div>
+        </MdTooltipProvider>
+    </Example>
+
+    <ApiTable Title="MdHoverCard Props" Rows="@Props" />
+</DocPage>
+
+@code {
+    private static readonly ApiTable.ApiRow[] Props =
+    [
+        new("Open", "Signal<bool>?", "null", "Controlled open state signal."),
+        new("DefaultOpen", "bool", "false", "Initial open state when uncontrolled."),
+        new("OpenDelayMs", "int?", "250", "Hover delay before revealing the card."),
+        new("Trigger.Variant", "string", "\"link\"", "Trigger style: link or none."),
+        new("Content.Side / Align", "string", "\"bottom\" / \"center\"", "Anchor placement relative to trigger."),
+    ];
+
+    private const string BasicSource = """
+        <MdHoverCard>
+            <MdHoverCardTrigger>@("@netwasm-m3e")</MdHoverCardTrigger>
+            <MdHoverCardContent>
+                <div class="flex items-start gap-3">
+                    <MdAvatar Fallback="M3" Tone="primary" />
+                    <div>
+                        <span class="font-semibold">NetWasm M3E</span>
+                        <p class="text-xs text-m3-on-surface-variant">Material Design 3 Expressive components.</p>
+                    </div>
+                </div>
+            </MdHoverCardContent>
+        </MdHoverCard>
+        """;
+}

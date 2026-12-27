@@ -1,30 +1,30 @@
 @namespace NetWasmBlueprint.Docs.Shared
 @using System
-@* Displays an API parameter table for one component part. *@
+@using NetWasmBlueprint
+@* Displays an API parameter table for one component part using MdTable. *@
 <div class="flex flex-col gap-2">
-    <h3 class="text-base font-semibold tracking-tight">@(Title)</h3>
-    <div class="overflow-x-auto rounded-lg border">
-        <table class="w-full text-start text-sm">
-            <thead class="border-b bg-muted/50 text-xs text-muted-foreground">
-                <tr>
-                    <th class="px-4 py-2.5 text-start font-medium">Parameter</th>
-                    <th class="px-4 py-2.5 text-start font-medium">Type</th>
-                    <th class="px-4 py-2.5 text-start font-medium">Default</th>
-                    <th class="px-4 py-2.5 text-start font-medium">Description</th>
-                </tr>
-            </thead>
-            <tbody class="divide-y">
-                @foreach (var row in Rows) {
-                    <tr>
-                        <td class="px-4 py-2.5 font-mono text-xs font-medium text-foreground">@(row.Name)</td>
-                        <td class="px-4 py-2.5 font-mono text-xs text-muted-foreground">@(row.Type)</td>
-                        <td class="px-4 py-2.5 font-mono text-xs text-muted-foreground">@(row.Default)</td>
-                        <td class="px-4 py-2.5 text-muted-foreground">@(row.Description)</td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    </div>
+    <h3 class="text-base font-semibold tracking-tight text-m3-on-surface">@(Title)</h3>
+    <MdTable>
+        <MdTableHeader>
+            <MdTableRow>
+                <MdTableHead>Prop</MdTableHead>
+                <MdTableHead>Type</MdTableHead>
+                <MdTableHead>Default</MdTableHead>
+                <MdTableHead>Description</MdTableHead>
+            </MdTableRow>
+        </MdTableHeader>
+        <MdTableBody>
+            @foreach (var row in Rows)
+            {
+                <MdTableRow>
+                    <MdTableCell class="font-mono text-xs font-medium text-m3-on-surface">@(row.Name)</MdTableCell>
+                    <MdTableCell class="font-mono text-xs text-m3-on-surface-variant">@(row.Type)</MdTableCell>
+                    <MdTableCell class="font-mono text-xs text-m3-on-surface-variant">@(row.Default)</MdTableCell>
+                    <MdTableCell class="text-m3-on-surface-variant">@(row.Description)</MdTableCell>
+                </MdTableRow>
+            }
+        </MdTableBody>
+    </MdTable>
 </div>
 
 @code {
@@ -32,7 +32,7 @@
     public sealed record ApiRow(string Name, string Type, string Default, string Description);
 
     /// <summary>Component part heading.</summary>
-    public string Title { get; set; } = "";
+    public string Title { get; set; } = "Props";
 
     /// <summary>Parameters to display.</summary>
     public ApiRow[] Rows { get; set; } = Array.Empty<ApiRow>();

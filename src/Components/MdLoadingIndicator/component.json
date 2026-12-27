@@ -1,0 +1,14 @@
+{
+  "name": "mdloadingindicator",
+  "title": "MdLoadingIndicator",
+  "description": "Material Design 3 Expressive morphing-shape loading indicator in contained and uncontained styles.",
+  "files": [
+    "MdLoadingIndicator.nwui"
+  ],
+  "dependencies": {
+    "nuget": [
+      "NwUi"
+    ]
+  },
+  "registryDependencies": []
+}

@@ -1,8 +1,0 @@
-@namespace NetWasmBlueprint
-@* Label for a Stat display. *@
-<span data-slot="stat-label" class="text-sm font-medium text-muted-foreground" @attributes="Attributes">@render(ChildContent)</span>
-
-@code {
-    /// <summary>Content displayed inside this part.</summary>
-    public Slot? ChildContent { get; set; }
-}

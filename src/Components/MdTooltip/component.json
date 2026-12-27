@@ -1,0 +1,17 @@
+{
+  "name": "mdtooltip",
+  "title": "MdTooltip",
+  "description": "Material Design 3 plain and rich tooltips powered by NwUi.Primitives Tooltip.",
+  "files": [
+    "MdTooltip.cs"
+  ],
+  "dependencies": {
+    "nuget": [
+      "NwUi",
+      "NwUi.Primitives"
+    ]
+  },
+  "registryDependencies": [
+    "mdbutton"
+  ]
+}

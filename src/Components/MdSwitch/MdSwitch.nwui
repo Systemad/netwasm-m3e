@@ -1,0 +1,136 @@
+@namespace NetWasmBlueprint
+@using System
+@* Material Design 3 Expressive binary switch (52x32 track, 16px/24px/28px spring-animated handle, optional selected/unselected icons, 40px state layer). *@
+<button type="button"
+        role="switch"
+        data-slot="md-switch"
+        data-state="@(IsChecked() ? "checked" : "unchecked")"
+        data-disabled="@(Disabled.Value ? "" : null)"
+        aria-checked="@(IsChecked() ? "true" : "false")"
+        disabled="@(Disabled.Value)"
+        class="@(TrackClasses(IsChecked()))"
+        @onclick="() => HandleToggle()"
+        @attributes="Attributes">
+    <span data-slot="md-switch-thumb-wrap"
+          class="@(ThumbWrapperClasses(IsChecked()))">
+        <span aria-hidden="true"
+              class="@(StateLayerClasses(IsChecked()))"></span>
+        <span data-slot="md-switch-thumb"
+              class="@(ThumbClasses(IsChecked(), Icons.Value, CheckedIcon is not null, UncheckedIcon is not null))">
+            @if (IsChecked() && CheckedIcon is not null) {
+                <span aria-hidden="true" class="inline-flex items-center justify-center [&>svg]:size-3.5">@render(CheckedIcon)</span>
+            } else if (!IsChecked() && UncheckedIcon is not null) {
+                <span aria-hidden="true" class="inline-flex items-center justify-center [&>svg]:size-3.5">@render(UncheckedIcon)</span>
+            } else if (ShowCheckIcon()) {
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="size-4"><path d="M20 6 9 17l-5-5"></path></svg>
+            } else if (ShowCrossIcon()) {
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="size-3.5"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+            }
+        </span>
+    </span>
+</button>
+
+@prop bool Disabled = false;
+@prop string Icons = "selected";
+
+@code {
+    /// <summary>Supported <see cref="Icons"/> modes for <see cref="MdSwitch"/>.</summary>
+    public static class IconModes
+    {
+        public const string None = "none";
+        public const string Selected = "selected";
+        public const string Both = "both";
+    }
+
+    /// <summary>Controlled checked signal. Omit to let <see cref="MdSwitch"/> manage state from <see cref="DefaultChecked"/>.</summary>
+    public Signal<bool>? Checked { get; set; }
+
+    /// <summary>Initial checked state when <see cref="Checked"/> is not supplied.</summary>
+    public bool DefaultChecked { get; set; }
+
+    /// <summary>Callback invoked when user activation toggles the switch.</summary>
+    public Action<bool>? OnCheckedChange { get; set; }
+
+    /// <summary>Optional custom icon rendered inside the thumb when checked.</summary>
+    public Slot? CheckedIcon { get; set; }
+
+    /// <summary>Optional custom icon rendered inside the thumb when unchecked.</summary>
+    public Slot? UncheckedIcon { get; set; }
+
+    private Signal<bool>? localChecked;
+
+    partial void OnInit()
+    {
+        if (Checked is null)
+        {
+            localChecked = new Signal<bool>(DefaultChecked);
+        }
+    }
+
+    /// <summary>Normalizes the icon mode to <c>none</c>, <c>selected</c>, or <c>both</c>.</summary>
+    public static string NormalizeIcons(string? icons) => icons switch
+    {
+        "none" => "none",
+        "both" => "both",
+        _ => "selected",
+    };
+
+    /// <summary>Computes the 52x32 M3 track classes.</summary>
+    public static string TrackClasses(bool isChecked) =>
+        "group/md-switch relative inline-flex h-8 w-[52px] shrink-0 cursor-pointer items-center rounded-m3-full border-2 p-0 outline-none " +
+        "transition-colors duration-150 ease-m3-fast-effects motion-reduce:transition-none " +
+        "focus-visible:ring-2 focus-visible:ring-m3-primary focus-visible:ring-offset-2 focus-visible:ring-offset-m3-surface " +
+        "disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-38 " +
+        (isChecked
+            ? "border-m3-primary bg-m3-primary"
+            : "border-m3-outline bg-m3-surface-container-highest");
+
+    /// <summary>Computes the sliding handle wrapper classes with fast-spatial spring physics and RTL mirroring.</summary>
+    public static string ThumbWrapperClasses(bool isChecked) =>
+        "pointer-events-none relative flex size-7 items-center justify-center " +
+        "transition-transform duration-350 ease-m3-fast-spatial motion-reduce:transition-none " +
+        (isChecked
+            ? "translate-x-5 rtl:-translate-x-5"
+            : "translate-x-0");
+
+    /// <summary>Computes the 40dp hover/focus/press state layer behind the handle.</summary>
+    public static string StateLayerClasses(bool isChecked) =>
+        "pointer-events-none absolute size-10 rounded-m3-full opacity-0 transition-opacity duration-150 ease-m3-fast-effects " +
+        "group-hover/md-switch:opacity-[0.08] group-focus-visible/md-switch:opacity-[0.10] group-active/md-switch:opacity-[0.12] group-disabled/md-switch:opacity-0 " +
+        (isChecked ? "bg-m3-primary" : "bg-m3-on-surface");
+
+    /// <summary>Computes the M3 handle classes (16dp unchecked, 24dp checked or with icon, 28dp pressed).</summary>
+    public static string ThumbClasses(bool isChecked, string? icons = "selected", bool hasCheckedIcon = false, bool hasUncheckedIcon = false)
+    {
+        var mode = NormalizeIcons(icons);
+        var baseClasses =
+            "relative inline-flex items-center justify-center rounded-m3-full " +
+            "transition-[width,height,background-color,color] duration-350 ease-m3-fast-spatial motion-reduce:transition-none " +
+            "group-active/md-switch:size-7";
+
+        if (isChecked)
+        {
+            return baseClasses + " size-6 bg-m3-on-primary text-m3-on-primary-container shadow-m3-1";
+        }
+
+        var sizeClass = (mode == "both" || hasUncheckedIcon) ? "size-6" : "size-4";
+        return baseClasses + " " + sizeClass + " bg-m3-outline text-m3-surface-container-highest";
+    }
+
+    private Signal<bool> ActiveChecked() => Checked ?? (localChecked ??= new Signal<bool>(DefaultChecked));
+
+    private bool IsChecked() => ActiveChecked().Value;
+
+    private bool ShowCheckIcon() => IsChecked() && NormalizeIcons(Icons.Value) is "selected" or "both";
+
+    private bool ShowCrossIcon() => !IsChecked() && NormalizeIcons(Icons.Value) == "both";
+
+    private void HandleToggle()
+    {
+        if (Disabled.Value) return;
+        var sig = ActiveChecked();
+        var next = !sig.Peek();
+        sig.Value = next;
+        OnCheckedChange?.Invoke(next);
+    }
+}

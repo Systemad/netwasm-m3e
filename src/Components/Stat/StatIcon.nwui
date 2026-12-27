@@ -1,8 +1,0 @@
-@namespace NetWasmBlueprint
-@* Icon for a Stat display. *@
-<span data-slot="stat-icon" aria-hidden="true" class="float-end text-muted-foreground [&>svg]:size-5" @attributes="Attributes">@render(ChildContent)</span>
-
-@code {
-    /// <summary>Content displayed inside this part.</summary>
-    public Slot? ChildContent { get; set; }
-}

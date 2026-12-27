@@ -1,0 +1,10 @@
+@namespace NetWasmBlueprint
+@* Table body section (<tbody/>) with M3 outline-variant row dividers. *@
+<tbody data-slot="md-table-body"
+       class="divide-y divide-m3-outline-variant/60"
+       @attributes="Attributes">@render(ChildContent)</tbody>
+
+@code {
+    /// <summary>Body rows (<see cref="MdTableRow"/>).</summary>
+    public Slot? ChildContent { get; set; }
+}

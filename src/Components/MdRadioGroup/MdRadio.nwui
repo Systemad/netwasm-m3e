@@ -1,0 +1,35 @@
+@namespace NetWasmBlueprint
+@* Individual Material Design 3 radio button with 20dp outer ring, spring-scaled 10dp inner dot, and 40dp state layer. *@
+<label class="@("inline-flex items-center gap-2 select-none " + (IsDisabled() ? "cursor-not-allowed" : "cursor-pointer"))">
+    <button type="button"
+            role="radio"
+            data-slot="md-radio"
+            data-state="@(IsSelected() ? "checked" : "unchecked")"
+            aria-checked="@(IsSelected() ? "true" : "false")"
+            disabled="@(IsDisabled())"
+            class="group/md-rad relative inline-flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-m3-full outline-none focus-visible:ring-2 focus-visible:ring-m3-primary disabled:pointer-events-none disabled:opacity-38"
+            @onclick="() => group?.Select(Value.Value)"
+            @attributes="Attributes">
+        <span aria-hidden="true" class="@("pointer-events-none absolute inset-0 rounded-m3-full opacity-0 transition-opacity duration-150 ease-m3-fast-effects group-hover/md-rad:opacity-[0.08] group-active/md-rad:opacity-[0.12] " + (IsSelected() ? "bg-m3-primary" : "bg-m3-on-surface"))"></span>
+        <span class="@("relative inline-flex size-5 items-center justify-center rounded-m3-full border-2 transition-colors duration-150 ease-m3-fast-effects " + (IsSelected() ? "border-m3-primary" : "border-m3-on-surface-variant"))">
+            <span class="@("size-2.5 rounded-m3-full bg-m3-primary transition-transform duration-350 ease-m3-fast-spatial motion-reduce:transition-none " + (IsSelected() ? "scale-100" : "scale-0"))"></span>
+        </span>
+    </button>
+    @if (ChildContent is not null) {
+        <span class="@("text-sm " + (IsDisabled() ? "text-m3-on-surface-variant" : "text-m3-on-surface"))">@render(ChildContent)</span>
+    }
+</label>
+
+@prop string Value = "";
+@prop bool Disabled = false;
+
+@code {
+    /// <summary>Optional inline label beside the radio button.</summary>
+    public Slot? ChildContent { get; set; }
+
+    private MdRadioGroup? group;
+    partial void OnInit() => group = Use(MdRadioGroup.Current);
+
+    private bool IsSelected() => group is not null && group.Selected == Value.Value;
+    private bool IsDisabled() => Disabled.Value || (group?.Disabled.Value ?? false);
+}

@@ -1,0 +1,15 @@
+{
+  "name": "mdselect",
+  "title": "MdSelect",
+  "description": "Material Design 3 Expressive outlined and filled select powered by NwUi.Primitives Select.",
+  "files": [
+    "MdSelect.cs"
+  ],
+  "dependencies": {
+    "nuget": [
+      "NwUi",
+      "NwUi.Primitives"
+    ]
+  },
+  "registryDependencies": []
+}

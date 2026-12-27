@@ -1,0 +1,96 @@
+@namespace NetWasmBlueprint.Docs.Pages
+@using NetWasmBlueprint
+@using NetWasmBlueprint.Docs.Shared
+@using NwUi.Icons
+<DocPage RegistryName="mdbutton" Title="Button">
+    <Example Title="Variants" Source="@VariantsSource">
+        <MdButton Variant="filled" data-testid="m3-btn-filled">
+            <Icon Of="@Lucide.Plus" />
+            <span>Filled</span>
+        </MdButton>
+        <MdButton Variant="tonal" data-testid="m3-btn-tonal">
+            <Icon Of="@Lucide.Sparkles" />
+            <span>Tonal</span>
+        </MdButton>
+        <MdButton Variant="elevated" data-testid="m3-btn-elevated">Elevated</MdButton>
+        <MdButton Variant="outlined" data-testid="m3-btn-outlined">Outlined</MdButton>
+        <MdButton Variant="text" data-testid="m3-btn-text">Text</MdButton>
+        <MdButton Variant="filled" Disabled="@(true)">Disabled</MdButton>
+    </Example>
+
+    <Example Title="Expressive sizes (xs, sm, md, lg, xl)" Source="@SizesSource">
+        <div class="flex flex-wrap items-center gap-3">
+            <MdButton Variant="tonal" Size="xs">XS</MdButton>
+            <MdButton Variant="tonal" Size="sm">Small</MdButton>
+            <MdButton Variant="tonal" Size="md">Medium</MdButton>
+            <MdButton Variant="tonal" Size="lg">Large</MdButton>
+            <MdButton Variant="tonal" Size="xl">XL</MdButton>
+        </div>
+    </Example>
+
+    <Example Title="Round vs square shapes" Source="@ShapeSource">
+        <MdButton Variant="filled" Shape="round">Round pill</MdButton>
+        <MdButton Variant="filled" Shape="square">Square</MdButton>
+        <MdButton Variant="outlined" Shape="round">Round outlined</MdButton>
+        <MdButton Variant="outlined" Shape="square">Square outlined</MdButton>
+    </Example>
+
+    <Example Title="Toggle & shape morph" Source="@ToggleSource">
+        <MdButton Variant="filled" Toggle="@(true)" Selected="@favorite" data-testid="m3-btn-toggle-round">
+            <Icon Of="@Lucide.Heart" />
+            <span>@(favorite.Value ? "Favorited" : "Favorite")</span>
+        </MdButton>
+        <MdButton Variant="tonal" Shape="square" Toggle="@(true)" DefaultSelected="@(true)" data-testid="m3-btn-toggle-square">
+            <Icon Of="@Lucide.Bookmark" />
+            <span>Square toggle</span>
+        </MdButton>
+        <MdButton Variant="outlined" Toggle="@(true)" DefaultSelected="@(false)">
+            <Icon Of="@Lucide.Bell" />
+            <span>Notifications</span>
+        </MdButton>
+    </Example>
+
+    <ApiTable Title="MdButton Props" Rows="@Props" />
+</DocPage>
+
+@code {
+    private static readonly ApiTable.ApiRow[] Props =
+    [
+        new("Variant", "string", "\"filled\"", "Color style: filled, tonal, elevated, outlined, or text."),
+        new("Size", "string", "\"sm\"", "M3E size: xs, sm, md, lg, or xl."),
+        new("Shape", "string", "\"round\"", "Corner shape: round (pill) or square."),
+        new("Toggle", "bool", "false", "Enables stateful toggle morphing between round and square."),
+        new("Selected", "Signal<bool>?", "null", "Controlled toggle selection signal."),
+        new("DefaultSelected", "bool", "false", "Initial toggle state when uncontrolled."),
+        new("Disabled", "bool", "false", "Disables clicks and dims surface."),
+        new("Type", "string", "\"button\"", "HTML button type attribute."),
+        new("OnClick", "Action?", "null", "Click callback."),
+    ];
+    private readonly Signal<bool> favorite = new(false);
+
+    private const string VariantsSource = """
+        <MdButton Variant="filled">Filled</MdButton>
+        <MdButton Variant="tonal">Tonal</MdButton>
+        <MdButton Variant="elevated">Elevated</MdButton>
+        <MdButton Variant="outlined">Outlined</MdButton>
+        <MdButton Variant="text">Text</MdButton>
+        """;
+
+    private const string SizesSource = """
+        <MdButton Variant="tonal" Size="xs">XS</MdButton>
+        <MdButton Variant="tonal" Size="sm">Small</MdButton>
+        <MdButton Variant="tonal" Size="md">Medium</MdButton>
+        <MdButton Variant="tonal" Size="lg">Large</MdButton>
+        <MdButton Variant="tonal" Size="xl">XL</MdButton>
+        """;
+
+    private const string ShapeSource = """
+        <MdButton Variant="filled" Shape="round">Round pill</MdButton>
+        <MdButton Variant="filled" Shape="square">Square</MdButton>
+        """;
+
+    private const string ToggleSource = """
+        <MdButton Variant="filled" Toggle="@(true)" Selected="@favorite">Favorite</MdButton>
+        <MdButton Variant="tonal" Shape="square" Toggle="@(true)" DefaultSelected="@(true)">Square toggle</MdButton>
+        """;
+}

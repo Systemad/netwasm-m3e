@@ -1,0 +1,15 @@
+{
+  "name": "mdcarousel",
+  "title": "MdCarousel",
+  "description": "Material Design 3 Expressive snap-scrolling multi-browse and hero carousel with rounded-m3-xl slides.",
+  "files": [
+    "MdCarousel.nwui",
+    "MdCarouselItem.nwui"
+  ],
+  "dependencies": {
+    "nuget": [
+      "NwUi"
+    ]
+  },
+  "registryDependencies": []
+}

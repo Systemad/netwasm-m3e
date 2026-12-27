@@ -1,0 +1,185 @@
+@namespace NetWasmBlueprint
+@using System
+@* Material Design 3 Expressive button supporting 5 color variants (filled, tonal, elevated, outlined, text), 5 sizes (xs, sm, md, lg, xl), round/square shapes, press shape morphing, and optional toggle selection. *@
+<button type="@(Type.Value)"
+        data-slot="md-button"
+        data-variant="@(NormalizeVariant(Variant.Value))"
+        data-size="@(NormalizeSize(Size.Value))"
+        data-shape="@(NormalizeShape(Shape.Value))"
+        data-selected="@(Toggle.Value ? (IsSelected() ? "true" : "false") : null)"
+        aria-pressed="@(Toggle.Value ? (IsSelected() ? "true" : "false") : null)"
+        disabled="@(Disabled.Value)"
+        class="@(Classes(Variant.Value, Size.Value, Shape.Value, Toggle.Value, IsSelected()))"
+        @onclick="() => HandleClick()"
+        @attributes="Attributes">
+    <span aria-hidden="true" class="pointer-events-none absolute inset-0 rounded-[inherit] bg-current opacity-0 transition-opacity duration-150 ease-m3-fast-effects group-hover/md-btn:opacity-[0.08] group-focus-visible/md-btn:opacity-[0.10] group-active/md-btn:opacity-[0.12] group-disabled/md-btn:opacity-0"></span>
+    <span class="relative inline-flex items-center justify-center gap-[inherit] [&>svg]:shrink-0">@render(ChildContent)</span>
+</button>
+
+@prop string Variant = "filled";
+@prop string Size = "sm";
+@prop string Shape = "round";
+@prop string Type = "button";
+@prop bool Toggle = false;
+@prop bool Disabled = false;
+
+@code {
+    /// <summary>Supported <see cref="Variant"/> values for <see cref="MdButton"/>.</summary>
+    public static class Variants
+    {
+        public const string Filled = "filled";
+        public const string Tonal = "tonal";
+        public const string Elevated = "elevated";
+        public const string Outlined = "outlined";
+        public const string Text = "text";
+    }
+
+    /// <summary>Controlled selection signal when <see cref="Toggle"/> is <c>true</c>.</summary>
+    public Signal<bool>? Selected { get; set; }
+
+    /// <summary>Initial selection state when <see cref="Toggle"/> is <c>true</c> and <see cref="Selected"/> is not supplied.</summary>
+    public bool DefaultSelected { get; set; }
+
+    /// <summary>Callback invoked when a toggle button changes selection state.</summary>
+    public Action<bool>? OnSelectedChange { get; set; }
+
+    /// <summary>Callback invoked when the button is clicked while enabled.</summary>
+    public Action? OnClick { get; set; }
+
+    /// <summary>Label and optional leading/trailing icon content.</summary>
+    public Slot? ChildContent { get; set; }
+
+    private Signal<bool>? localSelected;
+
+    partial void OnInit()
+    {
+        if (Selected is null)
+        {
+            localSelected = new Signal<bool>(DefaultSelected);
+        }
+    }
+
+    /// <summary>Normalizes the M3 color variant to <c>filled</c>, <c>tonal</c>, <c>elevated</c>, <c>outlined</c>, or <c>text</c>.</summary>
+    public static string NormalizeVariant(string? variant) => variant switch
+    {
+        "tonal" => "tonal",
+        "elevated" => "elevated",
+        "outlined" => "outlined",
+        "text" => "text",
+        _ => "filled",
+    };
+
+    /// <summary>Normalizes the M3 Expressive size to <c>xs</c>, <c>sm</c>, <c>md</c>, <c>lg</c>, or <c>xl</c>.</summary>
+    public static string NormalizeSize(string? size) => size switch
+    {
+        "xs" => "xs",
+        "md" => "md",
+        "lg" => "lg",
+        "xl" => "xl",
+        _ => "sm",
+    };
+
+    /// <summary>Normalizes the shape to <c>round</c> or <c>square</c>.</summary>
+    public static string NormalizeShape(string? shape) => shape switch
+    {
+        "square" => "square",
+        _ => "round",
+    };
+
+    /// <summary>Computes the M3 Expressive button Tailwind classes.</summary>
+    public static string Classes(string? variant = "filled", string? size = "sm", string? shape = "round", bool toggle = false, bool selected = false)
+    {
+        var v = NormalizeVariant(variant);
+        var s = NormalizeSize(size);
+        var sh = NormalizeShape(shape);
+
+        const string baseClasses =
+            "group/md-btn relative inline-flex shrink-0 cursor-pointer items-center justify-center whitespace-nowrap font-medium select-none outline-none " +
+            "transition-[border-radius,background-color,color,box-shadow,border-color] duration-350 ease-m3-fast-spatial motion-reduce:transition-none " +
+            "focus-visible:ring-2 focus-visible:ring-m3-primary focus-visible:ring-offset-2 focus-visible:ring-offset-m3-surface " +
+            "disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-m3-on-surface/12 disabled:text-m3-on-surface/38 disabled:shadow-none disabled:border-m3-on-surface/12";
+
+        var sizeClasses = s switch
+        {
+            "xs" => "h-8 gap-1.5 px-3 text-xs [&>span>svg]:size-4",
+            "md" => "h-14 gap-2 px-6 text-base [&>span>svg]:size-6",
+            "lg" => "h-16 gap-3 px-8 text-lg [&>span>svg]:size-6",
+            "xl" => "h-20 gap-3 px-10 text-xl [&>span>svg]:size-7",
+            _ => "h-10 gap-2 px-6 text-sm [&>span>svg]:size-5",
+        };
+
+        // M3 Expressive shape morph: use exact half-height pill radii (not 9999px!) so CSS border-radius
+        // interpolates smoothly from 0ms without stalling or overshooting to 0px under the spatial spring.
+        var isSquareEffective = toggle ? (sh == "round" ? selected : !selected) : sh == "square";
+        var shapeClasses = isSquareEffective
+            ? (s switch
+            {
+                "xs" => "rounded-m3-sm active:rounded-[6px]",
+                "md" => "rounded-m3-lg active:rounded-m3-md",
+                "lg" or "xl" => "rounded-m3-xl active:rounded-m3-lg",
+                _ => "rounded-m3-md active:rounded-m3-sm",
+            })
+            : (s switch
+            {
+                "xs" => "rounded-[16px] active:rounded-m3-sm",
+                "md" => "rounded-[28px] active:rounded-m3-md",
+                "lg" => "rounded-[32px] active:rounded-m3-lg",
+                "xl" => "rounded-[40px] active:rounded-m3-lg-inc",
+                _ => "rounded-[20px] active:rounded-m3-sm",
+            });
+
+        string colorClasses;
+        if (toggle)
+        {
+            colorClasses = v switch
+            {
+                "tonal" => selected
+                    ? "bg-m3-secondary text-m3-on-secondary"
+                    : "bg-m3-secondary-container text-m3-on-secondary-container",
+                "elevated" => selected
+                    ? "bg-m3-primary text-m3-on-primary shadow-m3-1 hover:shadow-m3-2"
+                    : "bg-m3-surface-container-low text-m3-primary shadow-m3-1 hover:shadow-m3-2",
+                "outlined" => selected
+                    ? "border border-m3-on-surface bg-m3-on-surface text-m3-surface"
+                    : "border border-m3-outline-variant bg-transparent text-m3-on-surface-variant",
+                "text" => selected
+                    ? "bg-m3-primary-container text-m3-on-primary-container"
+                    : "bg-transparent text-m3-primary",
+                _ => selected
+                    ? "bg-m3-primary text-m3-on-primary"
+                    : "bg-m3-surface-container text-m3-on-surface-variant",
+            };
+        }
+        else
+        {
+            colorClasses = v switch
+            {
+                "tonal" => "bg-m3-secondary-container text-m3-on-secondary-container",
+                "elevated" => "bg-m3-surface-container-low text-m3-primary shadow-m3-1 hover:shadow-m3-2",
+                "outlined" => "border border-m3-outline-variant bg-transparent text-m3-on-surface-variant",
+                "text" => "bg-transparent text-m3-primary px-3",
+                _ => "bg-m3-primary text-m3-on-primary hover:shadow-m3-1",
+            };
+        }
+
+        return baseClasses + " " + sizeClasses + " " + shapeClasses + " " + colorClasses;
+    }
+
+    private Signal<bool> ActiveSelected() => Selected ?? (localSelected ??= new Signal<bool>(DefaultSelected));
+
+    private bool IsSelected() => Toggle.Value && ActiveSelected().Value;
+
+    private void HandleClick()
+    {
+        if (Disabled.Value) return;
+        if (Toggle.Value)
+        {
+            var sig = ActiveSelected();
+            var next = !sig.Peek();
+            sig.Value = next;
+            OnSelectedChange?.Invoke(next);
+        }
+
+        OnClick?.Invoke();
+    }
+}

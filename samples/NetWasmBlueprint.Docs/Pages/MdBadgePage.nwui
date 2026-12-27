@@ -1,0 +1,88 @@
+@namespace NetWasmBlueprint.Docs.Pages
+@using NetWasmBlueprint
+@using NetWasmBlueprint.Docs.Shared
+@using NwUi.Icons
+<DocPage RegistryName="mdbadge" Title="Badge">
+    <Example Title="Sizes (sm, default, lg)" Source="@SizesSource">
+        <div class="flex flex-wrap items-center gap-6">
+            <div class="flex items-center gap-2">
+                <MdBadge Dot="@(true)" Size="sm" data-testid="m3-badge-dot" />
+                <MdBadge Dot="@(true)" Size="default" />
+                <MdBadge Dot="@(true)" Size="lg" />
+            </div>
+            <div class="flex items-center gap-3">
+                <MdBadge Count="@(3)" Size="sm" data-testid="m3-badge-count" />
+                <MdBadge Count="@(12)" Size="default" />
+                <MdBadge Count="@(99)" Size="lg" />
+            </div>
+            <div class="flex items-center gap-3">
+                <MdBadge Variant="primary" Size="sm" Label="SM" />
+                <MdBadge Variant="primary" Size="default" Label="Default" />
+                <MdBadge Variant="primary" Size="lg" Label="Large" />
+            </div>
+        </div>
+    </Example>
+
+    <Example Title="Color variants & overflow clamping" Source="@VariantsSource">
+        <div class="flex flex-wrap items-center gap-3">
+            <MdBadge Variant="error" Count="@(5)" />
+            <MdBadge Variant="error" Count="@(1200)" Max="@(999)" data-testid="m3-badge-overflow" />
+            <MdBadge Variant="primary" Label="New" />
+            <MdBadge Variant="secondary" Label="Beta" />
+            <MdBadge Variant="tertiary" Label="M3E" />
+        </div>
+    </Example>
+
+    <Example Title="Anchored on icons & avatars" Source="@AnchoredSource">
+        <div class="flex flex-wrap items-center gap-8">
+            <div class="relative inline-flex">
+                <MdIconButton Variant="tonal" aria-label="Notifications"><Icon Of="@Lucide.Bell" /></MdIconButton>
+                <MdBadge Count="@(8)" Size="sm" class="pointer-events-none absolute -top-1 -end-1" />
+            </div>
+            <div class="relative inline-flex">
+                <MdIconButton Variant="outlined" aria-label="Messages"><Icon Of="@Lucide.Mail" /></MdIconButton>
+                <MdBadge Dot="@(true)" Size="default" class="pointer-events-none absolute top-0 end-0" />
+            </div>
+            <div class="relative inline-flex">
+                <MdAvatar Fallback="AL" Tone="primary" />
+                <MdBadge Variant="tertiary" Count="@(3)" Size="sm" class="pointer-events-none absolute -top-1 -end-1" />
+            </div>
+        </div>
+    </Example>
+
+    <ApiTable Title="MdBadge Props" Rows="@Props" />
+</DocPage>
+
+@code {
+    private static readonly ApiTable.ApiRow[] Props =
+    [
+        new("Size", "string", "\"default\"", "Badge scale: sm, default, or lg."),
+        new("Variant", "string", "\"error\"", "Color role: error, primary, secondary, or tertiary."),
+        new("Dot", "bool", "false", "Renders a compact circular activity dot."),
+        new("Count", "int?", "null", "Numeric badge value (clamped by Max)."),
+        new("Max", "int", "999", "Maximum numeric value before showing Max+."),
+        new("Label", "string?", "null", "Custom short text label."),
+    ];
+
+    private const string SizesSource = """
+        <MdBadge Dot="@(true)" Size="sm" />
+        <MdBadge Dot="@(true)" Size="lg" />
+        <MdBadge Count="@(3)" Size="sm" />
+        <MdBadge Count="@(99)" Size="lg" />
+        <MdBadge Variant="primary" Size="lg" Label="Large" />
+        """;
+
+    private const string VariantsSource = """
+        <MdBadge Variant="error" Count="@(1200)" Max="@(999)" />
+        <MdBadge Variant="primary" Label="New" />
+        <MdBadge Variant="secondary" Label="Beta" />
+        <MdBadge Variant="tertiary" Label="M3E" />
+        """;
+
+    private const string AnchoredSource = """
+        <div class="relative inline-flex">
+            <MdIconButton Variant="tonal" aria-label="Notifications"><Icon Of="@Lucide.Bell" /></MdIconButton>
+            <MdBadge Count="@(8)" Size="sm" class="pointer-events-none absolute -top-1 -end-1" />
+        </div>
+        """;
+}

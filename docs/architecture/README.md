@@ -1,22 +1,17 @@
-# Registry architecture
+# Architecture (Material Design 3 Expressive)
 
-## Authority
+## Token Layer ([src/Styles/m3.css](../../src/Styles/m3.css))
+- **Color roles (26)**: `primary*`, `secondary*`, `tertiary*`, `error*`, `surface`, `surface-dim`, `surface-bright`, `surface-container-{lowest,low,default,high,highest}`, `on-surface`, `on-surface-variant`, `outline`, `outline-variant`. Mapped via Tailwind v4 `@theme inline` (`bg-m3-*`, `text-m3-*`, `border-m3-*`).
+- **Corner scale (10 steps)**: `0 / 4 / 8 / 12 / 16 / 20 / 28 / 32 / 48 / full` (`rounded-m3-*`). Pill controls that morph on press/toggle use exact half-height radii (`rounded-[16px]` / `20px` / `28px` / `32px` / `40px`) so CSS spatial springs animate smoothly without stalling or overshooting to `0px`.
+- **Motion springs (6)**: Official web `cubic-bezier` fallbacks for `fast/default/slow` × `spatial` (bouncy) and `effects` (no overshoot, color/opacity only). Product-level toggle via `[data-m3-motion="standard"]`.
+- **Elevations**: `--m3-elevation-1..3` (`shadow-m3-1..3`).
 
-1. NetWasm and NetWasm.UI define runtime, lifecycle and AOT constraints. Use [native composition](https://github.com/matengo/NetWasm.UI/blob/b030c0a2005465e232878db2b61e6a509ab483fb/docs/components.md) and NwUi.Primitives.
-2. Kit v0.2.0 defines [component conventions](https://github.com/matengo/NetWasm.UI.Kit/blob/v0.2.0/docs/components.md), [themes](https://github.com/matengo/NetWasm.UI.Kit/blob/v0.2.0/docs/theming.md), [Tailwind](https://github.com/matengo/NetWasm.UI.Kit/blob/v0.2.0/docs/tailwind.md) and [distribution](https://github.com/matengo/NetWasm.UI.Kit/blob/v0.2.0/docs/registry.md).
-3. [Blueprint](../upstream/blueprint-api.md) defines requested behavior. Record differences in names, defaults, binding, async completion, cancellation and accessibility.
-4. [Blaizio](../upstream/README.md) provides historical evidence for specific issues.
+## Dynamic Theme Engine ([MdTheme.cs](../../src/Components/MdTheme/MdTheme.cs))
+- Pure C# OKLCH generator (zero JS, no `CultureInfo`).
+- Accepts any `#RRGGBB` hex or `(hue, chroma)` seed, generates all 26 color roles across **9 official M3 scheme variants** (`tonal-spot`, `expressive`, `vibrant`, `neutral`, `monochrome`, `fidelity`, `content`, `rainbow`, `fruit-salad`), **3 contrast levels** (`standard`, `medium`, `high`), and light/dark mode.
 
-## Distribution
-
-- Keep registry metadata in [registry.json](../../src/Components/registry.json). Each extension owns one PascalCase folder with a component.json and its .nwui or .cs sources. Use the NetWasmBlueprint source namespace. The CLI rewrites it under the consumer namespace.
-- Reference Kit dependencies as `@nwui/<name>` in registryDependencies. Use local names within this registry. Dependencies on a third registry are unsupported. Verify installed sources in a fresh consumer.
-- Prefer composition over copying upstream. Document any deliberate replacement with a distinct name and coexistence test. Never patch the bundled catalog or depend on unpublished shared projects.
-- No component JavaScript. External registries install C# and template sources. Flag requirements for extra assets or unsupported browser behavior during planning.
-
-## Implementation conventions
-
-- Use .nwui for markup and C# for bindings or state. Use Slot, Prop<T>, Signal<T>, DefaultValue and OnValueChange following the closest Kit example. Use Field<T> where applicable. Keep user requests distinct from external updates. Dispose effects and handlers with their owner.
-- Prefer native elements. Forward attributes last. For C# classes use Class plus Splat with the base classes. Expose data-slot and primitive state. Use Kit string variants with fallback defaults, literal Tailwind utilities, semantic tokens and logical directions. Avoid a separate theme, prefix or global radius API.
-- Reuse Kit dialogs, focus behavior and placement. Test nested overlays, exit cleanup, touch and keyboard fallbacks. Evaluate Kit charts and accessible tables before extending chart types.
-- Include XML summaries, examples and verification evidence alongside the [family record](../components/template.md). Kit repository site-generation steps apply only to changes made upstream.
+## Component Conventions
+- Namespace `NetWasmBlueprint` (rewritten automatically by `dotnet nwui add`).
+- `Md*` prefix avoids collisions with `NwUi` routing (`Link`) and `NwUi.Kit` components.
+- Controlled `Signal<T>?` + uncontrolled `Default*` + `Action<T>? On*Change` callbacks.
+- Logical CSS properties only (`LogicalPropertyTests` enforced).

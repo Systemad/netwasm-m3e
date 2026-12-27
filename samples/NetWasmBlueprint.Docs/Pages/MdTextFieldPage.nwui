@@ -1,0 +1,36 @@
+@namespace NetWasmBlueprint.Docs.Pages
+@using NetWasmBlueprint
+@using NetWasmBlueprint.Docs.Shared
+<DocPage RegistryName="mdtextfield" Title="Text Field">
+    <Example Title="Outlined, filled & error" Source="@Source">
+        <div class="grid w-full max-w-xl gap-4 sm:grid-cols-2">
+            <MdTextField Variant="outlined" Label="Project name" Placeholder="NetWasm M3E" Value="@name" SupportingText="Shown in header" data-testid="m3-tf-outlined" />
+            <MdTextField Variant="filled" Label="Seed hex" DefaultValue="#6750A4" SupportingText="Filled variant" />
+            <MdTextField Variant="outlined" Label="Email" DefaultValue="invalid" Error="@(true)" SupportingText="Enter a valid email" />
+            <MdTextField Variant="filled" Label="Read-only" DefaultValue="Disabled" Disabled="@(true)" />
+        </div>
+    </Example>
+
+    <ApiTable Title="MdTextField Props" Rows="@Props" />
+</DocPage>
+
+@code {
+    private static readonly ApiTable.ApiRow[] Props =
+    [
+        new("Variant", "string", "\"outlined\"", "Field style: outlined or filled."),
+        new("Type", "string", "\"text\"", "Native input type attribute."),
+        new("Label", "string?", "null", "Visible field label."),
+        new("Placeholder", "string?", "null", "Placeholder hint text."),
+        new("SupportingText", "string?", "null", "Helper or validation message below the field."),
+        new("Error", "bool", "false", "Applies M3 error styling and aria-invalid."),
+        new("Disabled", "bool", "false", "Disables input editing."),
+        new("Value", "Signal<string>?", "null", "Controlled text value signal."),
+        new("DefaultValue", "string", "\"\"", "Initial value when uncontrolled."),
+        new("OnValueChange", "Action<string>?", "null", "Callback on text input."),
+    ];
+    private readonly Signal<string> name = new("NetWasm M3E");
+    private const string Source = """
+        <MdTextField Variant="outlined" Label="Project name" Value="@name" SupportingText="Shown in header" />
+        <MdTextField Variant="filled" Label="Seed hex" DefaultValue="#6750A4" />
+        """;
+}

@@ -1,0 +1,14 @@
+{
+  "name": "mdfab",
+  "title": "MdFab",
+  "description": "Material Design 3 Expressive floating action button (small, standard, large, and extended) with container tone variants.",
+  "files": [
+    "MdFab.nwui"
+  ],
+  "dependencies": {
+    "nuget": [
+      "NwUi"
+    ]
+  },
+  "registryDependencies": []
+}

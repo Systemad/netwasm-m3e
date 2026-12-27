@@ -1,0 +1,48 @@
+@namespace NetWasmBlueprint
+@* Material Design 3 avatar with circular/rounded shape, image with fallback initials, and M3 tonal container roles. *@
+<span data-slot="md-avatar"
+      data-size="@(NormalizeSize(Size.Value))"
+      data-tone="@(NormalizeTone(Tone.Value))"
+      class="@(Classes(Size.Value, Tone.Value))"
+      @attributes="Attributes">
+    @if (!string.IsNullOrWhiteSpace(Src.Value) && !failed.Value) {
+        <img src="@(Src.Value!)"
+             alt="@(Alt.Value ?? "")"
+             class="size-full object-cover"
+             @onerror="@(() => failed.Value = true)" />
+    } else {
+        <span data-slot="md-avatar-fallback" class="select-none font-medium">@(Fallback.Value ?? "")@render(ChildContent)</span>
+    }
+</span>
+
+@prop string? Src;
+@prop string? Alt;
+@prop string? Fallback;
+@prop string Size = "default";
+@prop string Tone = "primary";
+
+@code {
+    /// <summary>Optional custom fallback content.</summary>
+    public Slot? ChildContent { get; set; }
+
+    private readonly Signal<bool> failed = new(false);
+
+    /// <summary>Normalizes size to <c>sm</c>, <c>default</c>, or <c>lg</c>.</summary>
+    public static string NormalizeSize(string? s) => s switch { "sm" => "sm", "lg" => "lg", _ => "default" };
+
+    /// <summary>Normalizes tonal container to <c>primary</c>, <c>secondary</c>, or <c>tertiary</c>.</summary>
+    public static string NormalizeTone(string? t) => t switch { "secondary" => "secondary", "tertiary" => "tertiary", _ => "primary" };
+
+    /// <summary>Computes M3 avatar classes.</summary>
+    public static string Classes(string? size = "default", string? tone = "primary")
+    {
+        var sz = NormalizeSize(size) switch { "sm" => "size-8 text-xs", "lg" => "size-12 text-base", _ => "size-10 text-sm" };
+        var clr = NormalizeTone(tone) switch
+        {
+            "secondary" => "bg-m3-secondary-container text-m3-on-secondary-container",
+            "tertiary" => "bg-m3-tertiary-container text-m3-on-tertiary-container",
+            _ => "bg-m3-primary-container text-m3-on-primary-container",
+        };
+        return "relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-m3-full " + sz + " " + clr;
+    }
+}

@@ -2,7 +2,7 @@
 @* A live example section with a title, optional description, interactive preview area, and source code snippet. *@
 <section class="flex flex-col gap-3">
     <h2 class="text-lg font-semibold tracking-tight">@(Title)</h2>
-    <div class="flex min-h-32 flex-wrap items-center justify-center gap-6 rounded-lg border bg-card p-8 text-card-foreground" @attributes="Attributes">@render(ChildContent)</div>
+    <div class="flex min-h-32 flex-wrap items-center justify-center gap-6 rounded-m3-lg border border-m3-outline-variant bg-m3-surface p-8 text-m3-on-surface" @attributes="Attributes">@render(ChildContent)</div>
     @if (!string.IsNullOrWhiteSpace(Source)) {
         <CodeBlock Label="@(Title + " source")" Source="@(Source!)" />
     }

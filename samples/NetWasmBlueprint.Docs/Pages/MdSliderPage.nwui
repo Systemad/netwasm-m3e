@@ -1,0 +1,55 @@
+@namespace NetWasmBlueprint.Docs.Pages
+@using NetWasmBlueprint
+@using NetWasmBlueprint.Docs.Shared
+<DocPage RegistryName="mdslider" Title="Slider">
+    <Example Title="Continuous & disabled sliders" Source="@Source">
+        <div class="flex w-full max-w-md flex-col gap-6">
+            <MdSlider Value="@volume" ShowValue="@(true)" AriaLabel="Volume" data-testid="m3-slider-vol" />
+            <MdSlider DefaultValue="@(35.0)" Disabled="@(true)" ShowValue="@(true)" AriaLabel="Disabled slider" />
+        </div>
+    </Example>
+
+    <Example Title="Custom bounds & discrete steps" Source="@StepSource">
+        <div class="flex w-full max-w-md flex-col gap-6">
+            <div class="flex flex-col gap-1">
+                <span class="text-xs font-medium text-m3-on-surface-variant">Steps of 10 (0–100)</span>
+                <MdSlider Value="@stepped" Min="@(0.0)" Max="@(100.0)" Step="@(10.0)" ShowValue="@(true)" AriaLabel="Stepped slider" />
+            </div>
+            <div class="flex flex-col gap-1">
+                <span class="text-xs font-medium text-m3-on-surface-variant">Balance (-50 to +50, step 5)</span>
+                <MdSlider Value="@balance" Min="@(-50.0)" Max="@(50.0)" Step="@(5.0)" ShowValue="@(true)" AriaLabel="Balance slider" />
+            </div>
+        </div>
+    </Example>
+
+    <ApiTable Title="MdSlider Props" Rows="@Props" />
+</DocPage>
+
+@code {
+    private readonly Signal<double> volume = new(65);
+    private readonly Signal<double> stepped = new(40);
+    private readonly Signal<double> balance = new(0);
+
+    private static readonly ApiTable.ApiRow[] Props =
+    [
+        new("Value", "Signal<double>?", "null", "Controlled numeric value signal."),
+        new("DefaultValue", "double", "50", "Initial value when uncontrolled."),
+        new("Min", "double", "0", "Minimum slider value."),
+        new("Max", "double", "100", "Maximum slider value."),
+        new("Step", "double", "1", "Step increment."),
+        new("ShowValue", "bool", "false", "Displays the current numeric value readout."),
+        new("Disabled", "bool", "false", "Disables slider interaction."),
+        new("AriaLabel", "string", "\"Slider\"", "Accessible label for the native range input."),
+        new("OnValueChange", "Action<double>?", "null", "Callback invoked on input change."),
+    ];
+
+    private const string Source = """
+        <MdSlider Value="@volume" ShowValue="@(true)" AriaLabel="Volume" />
+        <MdSlider DefaultValue="@(35.0)" Disabled="@(true)" ShowValue="@(true)" AriaLabel="Disabled" />
+        """;
+
+    private const string StepSource = """
+        <MdSlider Value="@stepped" Min="@(0.0)" Max="@(100.0)" Step="@(10.0)" ShowValue="@(true)" />
+        <MdSlider Value="@balance" Min="@(-50.0)" Max="@(50.0)" Step="@(5.0)" ShowValue="@(true)" />
+        """;
+}

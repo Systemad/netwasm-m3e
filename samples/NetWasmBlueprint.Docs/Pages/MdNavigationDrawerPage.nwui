@@ -1,0 +1,60 @@
+@namespace NetWasmBlueprint.Docs.Pages
+@using NetWasmBlueprint
+@using NetWasmBlueprint.Docs.Shared
+@using NwUi.Icons
+<DocPage RegistryName="mdnavigationdrawer" Title="Navigation Drawer">
+    <Example Title="Modal navigation drawer (NwUi.Primitives)" Source="@BasicSource">
+        <MdNavigationDrawer Open="@open" data-testid="md-drawer-root">
+            <MdNavigationDrawerTrigger Variant="tonal" data-testid="md-drawer-trigger">Open drawer</MdNavigationDrawerTrigger>
+            <MdNavigationDrawerContent data-testid="md-drawer-content">
+                <MdNavigationDrawerHeader>
+                    <MdNavigationDrawerTitle>Mailboxes</MdNavigationDrawerTitle>
+                    <MdNavigationDrawerClose data-testid="md-drawer-close">Close</MdNavigationDrawerClose>
+                </MdNavigationDrawerHeader>
+                <MdNavigationDrawerItem Active="@(selected.Value == "inbox")" OnClick="@(() => { selected.Value = "inbox"; open.Value = false; })">
+                    <template slot="Leading"><Icon Of="@Lucide.Inbox" /></template>
+                    <span>Inbox</span>
+                    <template slot="Trailing"><MdBadge Count="@(8)" /></template>
+                </MdNavigationDrawerItem>
+                <MdNavigationDrawerItem Active="@(selected.Value == "sent")" OnClick="@(() => { selected.Value = "sent"; open.Value = false; })">
+                    <template slot="Leading"><Icon Of="@Lucide.Send" /></template>
+                    <span>Sent</span>
+                </MdNavigationDrawerItem>
+                <MdNavigationDrawerItem Active="@(selected.Value == "settings")" OnClick="@(() => { selected.Value = "settings"; open.Value = false; })">
+                    <template slot="Leading"><Icon Of="@Lucide.Settings" /></template>
+                    <span>Settings</span>
+                </MdNavigationDrawerItem>
+            </MdNavigationDrawerContent>
+        </MdNavigationDrawer>
+        <span class="text-sm text-m3-on-surface-variant">Selected: @(selected.Value)</span>
+    </Example>
+
+    <ApiTable Title="MdNavigationDrawer Props" Rows="@Props" />
+</DocPage>
+
+@code {
+    private readonly Signal<bool> open = new(false);
+    private readonly Signal<string> selected = new("inbox");
+
+    private static readonly ApiTable.ApiRow[] Props =
+    [
+        new("Open", "Signal<bool>?", "null", "Controlled open state signal."),
+        new("DefaultOpen", "bool", "false", "Initial open state when uncontrolled."),
+        new("Content.Side", "string", "\"start\"", "Edge to slide in from: start or end (RTL-aware)."),
+        new("Content.CloseOnBackdrop", "Prop<bool>", "true", "Closes drawer when clicking outside."),
+        new("Item.Active", "Prop<bool>", "false", "Applies secondary-container pill highlight."),
+    ];
+
+    private const string BasicSource = """
+        <MdNavigationDrawer Open="@open">
+            <MdNavigationDrawerTrigger>Open drawer</MdNavigationDrawerTrigger>
+            <MdNavigationDrawerContent>
+                <MdNavigationDrawerHeader>
+                    <MdNavigationDrawerTitle>Mailboxes</MdNavigationDrawerTitle>
+                    <MdNavigationDrawerClose>Close</MdNavigationDrawerClose>
+                </MdNavigationDrawerHeader>
+                <MdNavigationDrawerItem Active="@(true)">Inbox</MdNavigationDrawerItem>
+            </MdNavigationDrawerContent>
+        </MdNavigationDrawer>
+        """;
+}

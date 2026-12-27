@@ -1,0 +1,17 @@
+{
+  "name": "mdmenu",
+  "title": "MdMenu",
+  "description": "Material Design 3 Expressive menu powered by NwUi.Primitives Menu with standard and vibrant tonal surfaces.",
+  "files": [
+    "MdMenu.cs"
+  ],
+  "dependencies": {
+    "nuget": [
+      "NwUi",
+      "NwUi.Primitives"
+    ]
+  },
+  "registryDependencies": [
+    "mdbutton"
+  ]
+}

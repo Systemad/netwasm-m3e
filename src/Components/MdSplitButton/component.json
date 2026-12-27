@@ -1,0 +1,17 @@
+{
+  "name": "mdsplitbutton",
+  "title": "MdSplitButton",
+  "description": "Material Design 3 Expressive split button pairing a primary action with a NwUi.Primitives Menu chevron trigger.",
+  "files": [
+    "MdSplitButton.cs"
+  ],
+  "dependencies": {
+    "nuget": [
+      "NwUi",
+      "NwUi.Primitives"
+    ]
+  },
+  "registryDependencies": [
+    "mdmenu"
+  ]
+}

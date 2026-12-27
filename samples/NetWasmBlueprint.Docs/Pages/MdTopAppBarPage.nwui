@@ -1,0 +1,89 @@
+@namespace NetWasmBlueprint.Docs.Pages
+@using NetWasmBlueprint
+@using NetWasmBlueprint.Docs.Shared
+@using NwUi.Icons
+<DocPage RegistryName="mdtopappbar" Title="Top App Bar">
+    <Example Title="Small & center-aligned" Source="@BasicSource">
+        <div class="flex w-full flex-col gap-4">
+            <div class="overflow-hidden rounded-m3-md border border-m3-outline-variant">
+                <MdTopAppBar Variant="small" Title="Inbox" Scrolled="@scrolled.Value" data-testid="md-top-app-bar-small">
+                    <template slot="Leading">
+                        <MdIconButton Variant="standard" aria-label="Open menu"><Icon Of="@Lucide.Menu" /></MdIconButton>
+                    </template>
+                    <template slot="Trailing">
+                        <MdIconButton Variant="standard" aria-label="Search"><Icon Of="@Lucide.Search" /></MdIconButton>
+                        <MdIconButton Variant="standard" aria-label="More options"><Icon Of="@Lucide.EllipsisVertical" /></MdIconButton>
+                    </template>
+                </MdTopAppBar>
+            </div>
+            <div class="overflow-hidden rounded-m3-md border border-m3-outline-variant">
+                <MdTopAppBar Variant="center-aligned" Title="Messages" Scrolled="@scrolled.Value" data-testid="md-top-app-bar-center">
+                    <template slot="Leading">
+                        <MdIconButton Variant="standard" aria-label="Back"><Icon Of="@Lucide.ArrowLeft" /></MdIconButton>
+                    </template>
+                    <template slot="Trailing">
+                        <MdAvatar Fallback="AL" Size="sm" />
+                    </template>
+                </MdTopAppBar>
+            </div>
+            <div class="flex items-center gap-3">
+                <MdSwitch Checked="@scrolled" aria-label="Toggle scrolled tone" />
+                <span class="text-sm text-m3-on-surface-variant">Scrolled tonal elevation</span>
+            </div>
+        </div>
+    </Example>
+
+    <Example Title="Medium & large" Source="@StackedSource">
+        <div class="flex w-full flex-col gap-4">
+            <div class="overflow-hidden rounded-m3-md border border-m3-outline-variant">
+                <MdTopAppBar Variant="medium" Title="Library" Subtitle="24 playlists" Scrolled="@(true)">
+                    <template slot="Leading">
+                        <MdIconButton Variant="standard" aria-label="Back"><Icon Of="@Lucide.ArrowLeft" /></MdIconButton>
+                    </template>
+                    <template slot="Trailing">
+                        <MdIconButton Variant="standard" aria-label="Filter"><Icon Of="@Lucide.SlidersHorizontal" /></MdIconButton>
+                    </template>
+                </MdTopAppBar>
+            </div>
+            <div class="overflow-hidden rounded-m3-md border border-m3-outline-variant">
+                <MdTopAppBar Variant="large" Title="Release Notes" Subtitle="NetWasm M3E">
+                    <template slot="Leading">
+                        <MdIconButton Variant="standard" aria-label="Menu"><Icon Of="@Lucide.Menu" /></MdIconButton>
+                    </template>
+                    <template slot="Trailing">
+                        <MdIconButton Variant="standard" aria-label="Share"><Icon Of="@Lucide.Share2" /></MdIconButton>
+                    </template>
+                </MdTopAppBar>
+            </div>
+        </div>
+    </Example>
+
+    <ApiTable Title="MdTopAppBar Props" Rows="@Props" />
+</DocPage>
+
+@code {
+    private readonly Signal<bool> scrolled = new(false);
+
+    private static readonly ApiTable.ApiRow[] Props =
+    [
+        new("Variant", "string", "\"small\"", "Layout style: small, center-aligned, medium, or large."),
+        new("Scrolled", "bool", "false", "Applies surface-container tone and level-1 shadow."),
+        new("Title", "string", "\"\"", "Primary bar headline text."),
+        new("Subtitle", "string", "\"\"", "Optional supporting subtitle."),
+        new("Leading", "Slot?", "null", "Leading navigation control (menu or back button)."),
+        new("Trailing", "Slot?", "null", "Trailing action buttons or avatar."),
+        new("ChildContent", "Slot?", "null", "Custom headline content overriding Title/Subtitle."),
+    ];
+
+    private const string BasicSource = """
+        <MdTopAppBar Variant="small" Title="Inbox" Scrolled="@scrolled.Value">
+            <Leading><MdIconButton Variant="standard" aria-label="Menu"><Icon Of="@Lucide.Menu" /></MdIconButton></Leading>
+            <Trailing><MdIconButton Variant="standard" aria-label="Search"><Icon Of="@Lucide.Search" /></MdIconButton></Trailing>
+        </MdTopAppBar>
+        """;
+
+    private const string StackedSource = """
+        <MdTopAppBar Variant="medium" Title="Library" Subtitle="24 playlists" Scrolled="@(true)" />
+        <MdTopAppBar Variant="large" Title="Release Notes" Subtitle="NetWasm M3E" />
+        """;
+}

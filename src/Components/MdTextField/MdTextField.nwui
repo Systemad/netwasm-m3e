@@ -1,0 +1,77 @@
+@namespace NetWasmBlueprint
+@using System
+@* Material Design 3 filled and outlined text field with label, supporting/error text, and controlled or uncontrolled value binding. *@
+<div data-slot="md-text-field"
+     data-variant="@(NormalizeVariant(Variant.Value))"
+     data-error="@(Error.Value ? "true" : null)"
+     data-disabled="@(Disabled.Value ? "" : null)"
+     class="flex w-full flex-col gap-1">
+    <label class="@(ContainerClasses(Variant.Value, Error.Value, Disabled.Value))">
+        @if (!string.IsNullOrWhiteSpace(Label.Value)) {
+            <span data-slot="md-text-field-label" class="@("text-xs font-medium " + (Error.Value ? "text-m3-error" : "text-m3-on-surface-variant group-focus-within/md-tf:text-m3-primary"))">@(Label.Value!)</span>
+        }
+        <input type="@(Type.Value)"
+               data-slot="md-text-field-input"
+               value="@(Active().Value)"
+               placeholder="@(Placeholder.Value)"
+               disabled="@(Disabled.Value)"
+               aria-invalid="@(Error.Value ? "true" : null)"
+               class="w-full bg-transparent text-base text-m3-on-surface placeholder:text-m3-on-surface-variant/70 outline-none disabled:cursor-not-allowed"
+               @oninput="@(e => HandleInput(e.Value))"
+               @attributes="Attributes" />
+    </label>
+    @if (!string.IsNullOrWhiteSpace(SupportingText.Value)) {
+        <span data-slot="md-text-field-supporting" class="@("px-4 text-xs " + (Error.Value ? "text-m3-error" : "text-m3-on-surface-variant"))">@(SupportingText.Value!)</span>
+    }
+</div>
+
+@prop string Variant = "outlined";
+@prop string Type = "text";
+@prop string? Label;
+@prop string? Placeholder;
+@prop string? SupportingText;
+@prop bool Error = false;
+@prop bool Disabled = false;
+
+@code {
+    /// <summary>Supported <see cref="Variant"/> values for <see cref="MdTextField"/>.</summary>
+    public static class Variants
+    {
+        public const string Outlined = "outlined";
+        public const string Filled = "filled";
+    }
+
+    /// <summary>Controlled input value signal.</summary>
+    public Signal<string>? Value { get; set; }
+    /// <summary>Initial value when uncontrolled.</summary>
+    public string DefaultValue { get; set; } = "";
+    /// <summary>Callback invoked when input value changes.</summary>
+    public Action<string>? OnValueChange { get; set; }
+
+    private Signal<string>? local;
+    partial void OnInit() { if (Value is null) local = new Signal<string>(DefaultValue); }
+
+    /// <summary>Normalizes variant to <c>filled</c> or <c>outlined</c>.</summary>
+    public static string NormalizeVariant(string? v) => v == "filled" ? "filled" : "outlined";
+
+    /// <summary>Computes M3 text field container classes.</summary>
+    public static string ContainerClasses(string? variant = "outlined", bool error = false, bool disabled = false)
+    {
+        var isFilled = NormalizeVariant(variant) == "filled";
+        var baseCls = "group/md-tf flex min-h-14 w-full flex-col justify-center gap-0.5 px-4 py-2 transition-colors duration-150 ease-m3-fast-effects ";
+        var styleCls = isFilled
+            ? ("rounded-t-m3-xs border-b-2 bg-m3-surface-container-highest " + (error ? "border-m3-error" : "border-m3-on-surface-variant focus-within:border-m3-primary"))
+            : ("rounded-m3-xs border bg-transparent " + (error ? "border-m3-error focus-within:ring-1 focus-within:ring-m3-error" : "border-m3-outline focus-within:border-m3-primary focus-within:ring-1 focus-within:ring-m3-primary"));
+        return baseCls + styleCls + (disabled ? " opacity-38 pointer-events-none" : "");
+    }
+
+    private Signal<string> Active() => Value ?? (local ??= new Signal<string>(DefaultValue));
+
+    private void HandleInput(string? next)
+    {
+        if (Disabled.Value) return;
+        var val = next ?? "";
+        Active().Value = val;
+        OnValueChange?.Invoke(val);
+    }
+}

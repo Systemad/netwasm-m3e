@@ -1,0 +1,14 @@
+{
+  "name": "mdavatar",
+  "title": "MdAvatar",
+  "description": "Material Design 3 avatar with image error fallback and primary, secondary, and tertiary tonal containers.",
+  "files": [
+    "MdAvatar.nwui"
+  ],
+  "dependencies": {
+    "nuget": [
+      "NwUi"
+    ]
+  },
+  "registryDependencies": []
+}

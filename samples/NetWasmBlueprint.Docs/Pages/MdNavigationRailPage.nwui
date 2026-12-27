@@ -1,0 +1,88 @@
+@namespace NetWasmBlueprint.Docs.Pages
+@using NetWasmBlueprint
+@using NetWasmBlueprint.Docs.Shared
+@using NwUi.Icons
+<DocPage RegistryName="mdnavigationrail" Title="Navigation Rail">
+    <Example Title="Collapsed & expanded rail" Source="@BasicSource">
+        <div class="flex min-h-[26rem] w-full overflow-hidden rounded-m3-md border border-m3-outline-variant bg-m3-surface">
+            <MdNavigationRail Value="@active" Expanded="@expanded.Value" Label="Workspace rail" data-testid="md-nav-rail">
+                <template slot="Header">
+                    <MdIconButton Variant="standard"
+                                  aria-label="@(expanded.Value ? "Collapse rail" : "Expand rail")"
+                                  OnClick="@(() => expanded.Value = !expanded.Value)"
+                                  data-testid="md-nav-rail-toggle">
+                        <Icon Of="@(expanded.Value ? Lucide.PanelLeftClose : Lucide.PanelLeftOpen)" />
+                    </MdIconButton>
+                    <MdFab Extended="@(expanded.Value)" aria-label="Compose">
+                        <Icon Of="@Lucide.Pencil" />
+                        @if (expanded.Value)
+                        {
+                            <span>Compose</span>
+                        }
+                    </MdFab>
+                </template>
+                <MdNavigationRailItem Value="mail" Label="Mail">
+                    <template slot="Icon"><Icon Of="@Lucide.Mail" /></template>
+                    <template slot="Badge"><MdBadge Count="@(12)" /></template>
+                </MdNavigationRailItem>
+                <MdNavigationRailItem Value="chat" Label="Chat">
+                    <template slot="Icon"><Icon Of="@Lucide.MessageSquare" /></template>
+                </MdNavigationRailItem>
+                <MdNavigationRailItem Value="calendar" Label="Calendar">
+                    <template slot="Icon"><Icon Of="@Lucide.Calendar" /></template>
+                </MdNavigationRailItem>
+                <MdNavigationRailItem Value="settings" Label="Settings">
+                    <template slot="Icon"><Icon Of="@Lucide.Settings" /></template>
+                </MdNavigationRailItem>
+            </MdNavigationRail>
+            <div class="flex flex-1 flex-col justify-center gap-2 p-6">
+                <p class="text-sm font-medium text-m3-on-surface" data-testid="md-nav-rail-value">Active: @(active.Value ?? "")</p>
+                <p class="text-xs text-m3-on-surface-variant">Toggle the top icon button to morph between collapsed (80dp) and expanded (224dp) modes.</p>
+            </div>
+        </div>
+    </Example>
+
+    <ApiTable Title="MdNavigationRail Props" Rows="@RailProps" />
+    <ApiTable Title="MdNavigationRailItem Props" Rows="@ItemProps" />
+</DocPage>
+
+@code {
+    private readonly Signal<string?> active = new("mail");
+    private readonly Signal<bool> expanded = new(false);
+
+    private static readonly ApiTable.ApiRow[] RailProps =
+    [
+        new("Expanded", "bool", "false", "Switches between 80dp collapsed and 224dp expanded rail."),
+        new("Value", "Signal<string?>?", "null", "Controlled active destination value."),
+        new("DefaultValue", "string?", "null", "Initial destination when uncontrolled."),
+        new("OnValueChange", "Action<string?>?", "null", "Invoked when destination changes."),
+        new("Header", "Slot?", "null", "Top slot for menu toggle and FAB."),
+        new("Footer", "Slot?", "null", "Bottom-pinned utility slot."),
+        new("Label", "string", "\"Navigation rail\"", "Accessible nav landmark label."),
+    ];
+
+    private static readonly ApiTable.ApiRow[] ItemProps =
+    [
+        new("Value", "string", "\"\"", "Unique destination identifier."),
+        new("Label", "string", "\"\"", "Visible destination label."),
+        new("Icon", "Slot?", "null", "Destination icon slot."),
+        new("Badge", "Slot?", "null", "Optional MdBadge."),
+        new("Disabled", "bool", "false", "Disables interaction."),
+        new("OnClick", "Action?", "null", "Optional click handler."),
+    ];
+
+    private const string BasicSource = """
+        <MdNavigationRail Value="@active" Expanded="@expanded.Value">
+            <Header>
+                <MdIconButton Variant="standard" OnClick="@(() => expanded.Value = !expanded.Value)">
+                    <Icon Of="@Lucide.Menu" />
+                </MdIconButton>
+            </Header>
+            <ChildContent>
+                <MdNavigationRailItem Value="mail" Label="Mail">
+                    <Icon><Icon Of="@Lucide.Mail" /></Icon>
+                </MdNavigationRailItem>
+            </ChildContent>
+        </MdNavigationRail>
+        """;
+}

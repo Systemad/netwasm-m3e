@@ -1,2 +1,14 @@
 @import "tailwindcss";
 @import "./kit.css";
+@import "../../../src/Styles/m3.css";
+
+/* Keep Docs shell & Kit Sheet aligned with the active M3 dynamic color scheme */
+:root,
+.dark {
+  --background: var(--m3-surface);
+  --foreground: var(--m3-on-surface);
+  --card: var(--m3-surface-container-low);
+  --card-foreground: var(--m3-on-surface);
+  --border: var(--m3-outline-variant);
+  --ring: var(--m3-primary);
+}

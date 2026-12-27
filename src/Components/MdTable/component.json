@@ -1,0 +1,20 @@
+{
+  "name": "mdtable",
+  "title": "MdTable",
+  "description": "Material Design 3 basic data table with composable header, body, row, cell, and caption parts.",
+  "files": [
+    "MdTable.nwui",
+    "MdTableHeader.nwui",
+    "MdTableBody.nwui",
+    "MdTableRow.nwui",
+    "MdTableHead.nwui",
+    "MdTableCell.nwui",
+    "MdTableCaption.nwui"
+  ],
+  "dependencies": {
+    "nuget": [
+      "NwUi"
+    ]
+  },
+  "registryDependencies": []
+}

@@ -1,0 +1,59 @@
+@namespace NetWasmBlueprint
+@using System
+@* Material Design 3 horizontal or vertical stepper container. Compose with MdStep. *@
+<ol data-slot="md-stepper"
+    data-orientation="@(NormalizeOrientation(Orientation.Value))"
+    class="@(Classes(Orientation.Value))"
+    @attributes="Attributes">@render(ChildContent)</ol>
+
+@prop string Orientation = "horizontal";
+
+@code {
+    internal static readonly Context<MdStepper?> Current = new("NetWasmBlueprint.MdStepper", null);
+
+    /// <summary>Controlled 0-based active step index.</summary>
+    public Signal<int>? ActiveStep { get; set; }
+
+    /// <summary>Initial 0-based active step when uncontrolled.</summary>
+    public int DefaultStep { get; set; }
+
+    /// <summary>Callback invoked when the active step changes.</summary>
+    public Action<int>? OnStepChange { get; set; }
+
+    /// <summary><see cref="MdStep"/> items.</summary>
+    public Slot? ChildContent { get; set; }
+
+    private Signal<int>? local;
+
+    partial void OnInit()
+    {
+        if (ActiveStep is null)
+        {
+            local = new Signal<int>(Math.Max(0, DefaultStep));
+        }
+
+        Provide(Current, this);
+    }
+
+    internal int CurrentIndex => (ActiveStep ?? (local ??= new Signal<int>(Math.Max(0, DefaultStep)))).Value;
+    internal bool IsVertical => NormalizeOrientation(Orientation.Value) == MdOrientation.Vertical;
+
+    internal void Select(int index)
+    {
+        var sig = ActiveStep ?? (local ??= new Signal<int>(0));
+        if (sig.Peek() == index) return;
+        sig.Value = index;
+        OnStepChange?.Invoke(index);
+    }
+
+    /// <summary>Normalizes orientation to <c>horizontal</c> or <c>vertical</c>.</summary>
+    public static string NormalizeOrientation(string? orientation) => orientation switch
+    {
+        "vertical" => MdOrientation.Vertical,
+        _ => MdOrientation.Horizontal,
+    };
+
+    private static string Classes(string? orientation) => NormalizeOrientation(orientation) == MdOrientation.Vertical
+        ? "flex w-full flex-col gap-3"
+        : "flex w-full flex-wrap items-start gap-4";
+}

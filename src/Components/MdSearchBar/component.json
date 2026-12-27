@@ -1,0 +1,15 @@
+{
+  "name": "mdsearchbar",
+  "title": "MdSearchBar",
+  "description": "Material Design 3 Expressive pill search bar and filterable results view powered by NwUi.Primitives Command.",
+  "files": [
+    "MdSearchBar.cs"
+  ],
+  "dependencies": {
+    "nuget": [
+      "NwUi",
+      "NwUi.Primitives"
+    ]
+  },
+  "registryDependencies": []
+}

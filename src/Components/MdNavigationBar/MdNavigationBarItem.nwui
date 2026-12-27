@@ -1,0 +1,63 @@
+@namespace NetWasmBlueprint
+@using System
+@* Single destination inside an MdNavigationBar with a 64x32dp M3 active indicator pill and optional badge slot. *@
+<button type="button"
+        data-slot="md-navigation-bar-item"
+        data-active="@(IsActive() ? "true" : "false")"
+        aria-current="@(IsActive() ? "page" : null)"
+        disabled="@(Disabled.Value)"
+        class="group/md-nav-item flex min-w-0 flex-1 cursor-pointer flex-col items-center justify-center gap-1 py-2 outline-none select-none disabled:pointer-events-none disabled:opacity-38"
+        @onclick="() => HandleClick()"
+        @attributes="Attributes">
+    <span class="@(IndicatorClasses(IsActive()))">
+        <span aria-hidden="true" class="pointer-events-none absolute inset-0 rounded-[inherit] bg-current opacity-0 transition-opacity duration-150 ease-m3-fast-effects group-hover/md-nav-item:opacity-[0.08] group-focus-visible/md-nav-item:opacity-[0.10] group-active/md-nav-item:opacity-[0.12]"></span>
+        <span class="relative inline-flex items-center justify-center [&>svg]:size-5">@render(Icon)</span>
+        @if (Badge is not null)
+        {
+            <span class="pointer-events-none absolute -top-0.5 end-2.5">@render(Badge)</span>
+        }
+    </span>
+    @if (!string.IsNullOrEmpty(Label.Value))
+    {
+        <span class="@(IsActive() ? "truncate text-xs font-semibold text-m3-on-surface" : "truncate text-xs font-medium text-m3-on-surface-variant")">@(Label.Value)</span>
+    }
+</button>
+
+@prop string Value = "";
+@prop string Label = "";
+@prop bool Disabled = false;
+
+@code {
+    /// <summary>Leading destination icon slot.</summary>
+    public Slot? Icon { get; set; }
+
+    /// <summary>Optional badge slot (e.g. <see cref="MdBadge"/>) anchored over the icon.</summary>
+    public Slot? Badge { get; set; }
+
+    /// <summary>Optional click callback invoked when selected.</summary>
+    public Action? OnClick { get; set; }
+
+    private MdNavigationBar? bar;
+
+    partial void OnInit()
+    {
+        bar = Use(MdNavigationBar.Current);
+    }
+
+    private bool IsActive() => bar is not null && !string.IsNullOrEmpty(Value.Value) && bar.Selected == Value.Value;
+
+    private void HandleClick()
+    {
+        if (Disabled.Value) return;
+        bar?.Select(Value.Value);
+        OnClick?.Invoke();
+    }
+
+    private static string IndicatorClasses(bool active) =>
+        "relative inline-flex h-8 w-16 items-center justify-center rounded-[16px] " +
+        "transition-[background-color,color,transform] duration-250 ease-m3-fast-spatial motion-reduce:transition-none " +
+        "group-focus-visible/md-nav-item:ring-2 group-focus-visible/md-nav-item:ring-m3-primary group-focus-visible/md-nav-item:ring-offset-2 group-focus-visible/md-nav-item:ring-offset-m3-surface-container " +
+        (active
+            ? "bg-m3-secondary-container text-m3-on-secondary-container"
+            : "bg-transparent text-m3-on-surface-variant");
+}

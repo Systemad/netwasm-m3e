@@ -1,30 +1,24 @@
-# NetWasmBlueprint
+# NetWasm M3E (`explore/m3-expressive`)
 
-Personal third-party component registry extending [NetWasm.UI.Kit](https://github.com/matengo/NetWasm.UI.Kit) with extra components inspired by [Blazor Blueprint](https://github.com/blazorblueprintui/ui).
+Personal **Material Design 3 Expressive** component registry for [NetWasm.UI](https://github.com/matengo/NetWasm.UI).
 
-Built on **[NetWasm](https://github.com/matengo/NetWasm)**, **[NetWasm.UI](https://github.com/matengo/NetWasm.UI)**, and **[NetWasm.UI.Kit](https://github.com/matengo/NetWasm.UI.Kit)** — all credit for the runtime, UI framework, CLI, Tailwind pipeline, and design token system belongs to those projects.
+Built on **[NetWasm](https://github.com/matengo/NetWasm)**, **[NetWasm.UI](https://github.com/matengo/NetWasm.UI)**, and **[NetWasm.UI.Kit](https://github.com/matengo/NetWasm.UI.Kit)** (`v0.3.0`) — all credit for the runtime, UI framework, CLI, Tailwind pipeline, and registry tooling belongs to those projects. Design spec and web references: [google-m3-expressive-design-skill](https://github.com/abhixv/google-m3-expressive-design-skill) and [matraic/m3e](https://github.com/matraic/m3e).
 
-## Use in an app
+## What's in this branch
 
-```sh
-dotnet nwui init
-dotnet nwui registry add blueprint https://systemad.github.io/netwasmblueprint/r
-dotnet nwui list @blueprint
-dotnet nwui add @blueprint/segmentedcontrol @blueprint/stat @blueprint/banner
-```
-
-## Verify tooling
-
-Use .NET 11. Run `dotnet tool restore` then `dotnet nwui --version` (0.2.0).
+- **Tokens**: [src/Styles/m3.css](src/Styles/m3.css) — 26 M3 tonal color roles, 10-step Expressive corner radii, 6 spatial/effects spring curves (`expressive` & `standard`), M3 elevations.
+- **Registry (`src/Components/`, 8 entries)**: `mdtheme`, `mdbutton`, `mdbuttongroup`, `mdswitch`, `mdcard`, `mdtabs`, `mdbadge`, `mdchip`.
+- **Dynamic Theme Engine**: Pure C# OKLCH generator in `MdTheme` supporting any seed color, all 9 official M3 scheme variants (`tonal-spot`, `expressive`, `vibrant`, `neutral`, `monochrome`, `fidelity`, `content`, `rainbow`, `fruit-salad`), and 3 contrast levels (`standard`, `medium`, `high`).
 
 ## Local dev
 
 ```sh
-# Docs showcase (http://localhost:8765)
+# Docs showcase & Dynamic Theme Studio (http://localhost:8765)
 dotnet run --project samples/NetWasmBlueprint.AppHost/NetWasmBlueprint.AppHost.csproj --launch-profile http
 
 # Build registry JSON locally
+dotnet tool restore
 dotnet nwui registry build src/Components artifacts/registry
 ```
 
-[Docs showcase](https://systemad.github.io/netwasmblueprint/) · [Inventory](docs/components/inventory.md) · [Architecture](docs/architecture/README.md)
+[Roadmap](TODO.md) · [Architecture](docs/architecture/README.md) · [Inventory](docs/components/inventory.md) · [Porting](docs/porting-guidelines/README.md) · [Verification](docs/porting-guidelines/verification.md) · [Upstream](docs/upstream/README.md)

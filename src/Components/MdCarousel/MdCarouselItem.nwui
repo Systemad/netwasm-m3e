@@ -1,0 +1,165 @@
+@namespace NetWasmBlueprint
+@using System
+@* Individual rounded-m3-xl (28dp) slide inside an MdCarousel. Dynamically morphs width between focal (large), preview (medium), and peeking sliver (small) in multi-browse/hero modes. *@
+<div role="group"
+     aria-roledescription="slide"
+     data-slot="md-carousel-item"
+     data-size="@(EffectiveTier())"
+     class="@(ItemClasses())"
+     style="@(ItemStyle())"
+     @onclick="() => HandleClick()"
+     @attributes="Attributes">
+    @render(ChildContent)
+    @if (!string.IsNullOrEmpty(Title.Value) || !string.IsNullOrEmpty(Subtitle.Value))
+    {
+        <div data-slot="md-carousel-overlay"
+             class="@(OverlayClasses())">
+            @if (!string.IsNullOrEmpty(Title.Value))
+            {
+                <span class="truncate text-lg font-semibold leading-6">@(Title.Value)</span>
+            }
+            @if (!string.IsNullOrEmpty(Subtitle.Value))
+            {
+                <span class="truncate text-xs opacity-90">@(Subtitle.Value)</span>
+            }
+        </div>
+    }
+</div>
+
+@prop string Size = "medium";
+@prop string Title = "";
+@prop string Subtitle = "";
+@prop bool Scrim = true;
+
+@code {
+    /// <summary>Supported <see cref="Size"/> presets for <see cref="MdCarouselItem"/>.</summary>
+    public static class Sizes
+    {
+        public const string Small = "small";
+        public const string Medium = "medium";
+        public const string Large = "large";
+        public const string Hero = "hero";
+    }
+
+    /// <summary>Slide visual content.</summary>
+    public Slot? ChildContent { get; set; }
+
+    private MdCarousel? carousel;
+    private int slideIndex = -1;
+
+    partial void OnInit()
+    {
+        carousel = Use(MdCarousel.Current);
+        if (carousel is not null)
+        {
+            slideIndex = carousel.RegisterSlide();
+        }
+    }
+
+    private void HandleClick()
+    {
+        if (carousel is not null && !carousel.IsPaged() && slideIndex >= 0 && slideIndex != carousel.CurrentIndex())
+        {
+            carousel.GoTo(slideIndex);
+        }
+    }
+
+    private int WindowOffset()
+    {
+        if (carousel is null || slideIndex < 0) return 0;
+        var total = carousel.TotalSlides();
+        var cur = carousel.CurrentIndex();
+        var mode = carousel.NormalizedMode;
+        var windowSize = mode == MdCarousel.Modes.Hero ? 3 : 4;
+
+        // Near the end of the collection, keep the last `windowSize` items visible so previews move ahead of focal items
+        var start = total <= windowSize ? 0 : Math.Min(cur, total - windowSize);
+        return slideIndex - start;
+    }
+
+    private bool IsFocal()
+    {
+        if (carousel is null || carousel.IsPaged()) return true;
+        var cur = carousel.CurrentIndex();
+        if (carousel.NormalizedMode == MdCarousel.Modes.Hero)
+        {
+            return slideIndex == cur;
+        }
+
+        // In multi-browse, the active item and its immediate neighbor are wide focal cards
+        return slideIndex == cur || slideIndex == cur + 1 || (cur == carousel.TotalSlides() - 1 && slideIndex == cur - 1);
+    }
+
+    private string EffectiveTier()
+    {
+        if (carousel is null || carousel.IsPaged()) return NormalizeSize(Size.Value);
+        var mode = carousel.NormalizedMode;
+        var total = carousel.TotalSlides();
+        var cur = carousel.CurrentIndex();
+        var winSize = mode == MdCarousel.Modes.Hero ? 3 : 4;
+        var start = total <= winSize ? 0 : Math.Min(cur, total - winSize);
+        var pos = slideIndex - start;
+
+        if (pos < 0 || pos >= winSize) return "hidden";
+        if (mode == MdCarousel.Modes.Hero)
+        {
+            if (slideIndex == cur) return Sizes.Hero;
+            if (Math.Abs(slideIndex - cur) == 1) return Sizes.Medium;
+            return Sizes.Small;
+        }
+
+        // Multi-browse: 2 focal large cards + 1 medium + 1 narrow sliver
+        if (IsFocal()) return Sizes.Large;
+        if (Math.Abs(slideIndex - cur) <= 2) return Sizes.Medium;
+        return Sizes.Small;
+    }
+
+    private string ItemClasses()
+    {
+        if (carousel is null || carousel.IsPaged())
+        {
+            return "relative w-full shrink-0 overflow-hidden rounded-m3-xl bg-m3-surface-container-low text-m3-on-surface";
+        }
+
+        var tier = EffectiveTier();
+        if (tier == "hidden")
+        {
+            return "relative shrink-0 overflow-hidden rounded-m3-xl opacity-0 pointer-events-none transition-[flex-grow,width,opacity,margin] duration-500 ease-m3-slow-spatial motion-reduce:transition-none";
+        }
+
+        var interactive = !IsFocal() ? " cursor-pointer" : "";
+        return "relative min-w-0 overflow-hidden rounded-m3-xl bg-m3-surface-container-low text-m3-on-surface me-2 last:me-0 transition-[flex-grow,width,opacity,margin] duration-500 ease-m3-slow-spatial motion-reduce:transition-none" + interactive;
+    }
+
+    private string ItemStyle()
+    {
+        if (carousel is null || carousel.IsPaged()) return "";
+        return EffectiveTier() switch
+        {
+            "hidden" => "flex:0 0 0px;width:0px;margin-inline-end:0px;",
+            Sizes.Hero => "flex:5.5 1 0%;",
+            Sizes.Large => "flex:3.5 1 0%;",
+            Sizes.Medium => "flex:1.6 1 0%;",
+            _ => "flex:0.55 1 0%;",
+        };
+    }
+
+    private string OverlayClasses()
+    {
+        var showText = carousel is null || carousel.IsPaged() || IsFocal();
+        var vis = showText ? "opacity-100" : "opacity-0";
+        var bg = Scrim.Value
+            ? "bg-gradient-to-t from-black/75 via-black/35 to-transparent text-white"
+            : "";
+        return "pointer-events-none absolute inset-x-0 bottom-0 flex flex-col gap-0.5 p-5 pt-10 transition-opacity duration-300 ease-m3-fast-effects " + vis + " " + bg;
+    }
+
+    /// <summary>Normalizes carousel item size to <c>small</c>, <c>medium</c>, <c>large</c>, or <c>hero</c>.</summary>
+    public static string NormalizeSize(string? size) => size switch
+    {
+        "small" => Sizes.Small,
+        "large" => Sizes.Large,
+        "hero" => Sizes.Hero,
+        _ => Sizes.Medium,
+    };
+}

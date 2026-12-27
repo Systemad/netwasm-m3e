@@ -12,107 +12,135 @@ using static NetWasm.UI.Html;
 namespace NetWasmBlueprint.Docs;
 
 /// <summary>
-/// Docs showcase shell modeled after NetWasm.UI.Kit's Showcase: top header with official Kit theme picker,
-/// RTL and light/dark toggles, left sidebar with an "Extra" heading listing NetWasmBlueprint registry components,
-/// and routed content.
+/// Pure Material Design 3 Expressive showcase shell with dynamic color, contrast, motion scheme, RTL, and light/dark controls.
 /// </summary>
 public sealed class App : Component
 {
-    private static readonly (string Path, string Title, Func<Node> Page)[] ExtraPages =
+    private static readonly (string Category, (string Path, string Title, Func<Node> Page)[] Items)[] ComponentGroups =
     [
-        ("/appbar", "App Bar", () => new AppBarPage().Render()),
-        ("/aspectratio", "Aspect Ratio", () => new AspectRatioPage().Render()),
-        ("/banner", "Banner", () => new BannerPage().Render()),
-        ("/bottomnav", "Bottom Nav", () => new BottomNavPage().Render()),
-        ("/bpavatar", "BpAvatar", () => new AvatarPage().Render()),
-        ("/bpprogress", "BpProgress", () => new ProgressPage().Render()),
-        ("/bpspinner", "BpSpinner", () => new SpinnerPage().Render()),
-        ("/bptoggle", "BpToggle", () => new TogglePage().Render()),
-        ("/buttongroup", "Button Group", () => new ButtonGroupPage().Render()),
-        ("/chip", "Chip", () => new ChipPage().Render()),
-        ("/descriptionlist", "Description List", () => new DescriptionListPage().Render()),
-        ("/highlighter", "Highlighter", () => new HighlighterPage().Render()),
-        ("/image", "Image", () => new ImagePage().Render()),
-        ("/item", "Item", () => new ItemPage().Render()),
-        ("/marker", "Marker", () => new MarkerPage().Render()),
-        ("/navtabs", "Nav Tabs", () => new NavTabsPage().Render()),
-        ("/notificationbadge", "Notification Badge", () => new NotificationBadgePage().Render()),
-        ("/rating", "Rating", () => new RatingPage().Render()),
-        ("/scrollarea", "Scroll Area", () => new ScrollAreaPage().Render()),
-        ("/sectionheader", "Section Header", () => new SectionHeaderPage().Render()),
-        ("/segmentedcontrol", "SegmentedControl", () => new SegmentedControlPage().Render()),
-        ("/slider", "Slider", () => new SliderPage().Render()),
-        ("/stat", "Stat", () => new StatPage().Render()),
-        ("/stepper", "Stepper", () => new StepperPage().Render()),
-        ("/textlink", "TextLink", () => new LinkPage().Render()),
-        ("/timeinput", "Time Input", () => new TimeInputPage().Render()),
-        ("/timeline", "Timeline", () => new TimelinePage().Render()),
-        ("/typography", "Typography", () => new TypographyPage().Render()),
+        ("Actions", [
+            ("/mdbutton", "Button", () => new MdButtonPage().Render()),
+            ("/mdbuttongroup", "Button Group", () => new MdButtonGroupPage().Render()),
+            ("/mdfab", "FAB", () => new MdFabPage().Render()),
+            ("/mdiconbutton", "Icon Button", () => new MdIconButtonPage().Render()),
+            ("/mdsplitbutton", "Split Button", () => new MdSplitButtonPage().Render()),
+        ]),
+        ("Inputs & Selection", [
+            ("/mdcheckbox", "Checkbox", () => new MdCheckboxPage().Render()),
+            ("/mdchip", "Chip", () => new MdChipPage().Render()),
+            ("/mdradiogroup", "Radio Group", () => new MdRadioGroupPage().Render()),
+            ("/mdsearchbar", "Search Bar", () => new MdSearchBarPage().Render()),
+            ("/mdselect", "Select", () => new MdSelectPage().Render()),
+            ("/mdslider", "Slider", () => new MdSliderPage().Render()),
+            ("/mdswitch", "Switch", () => new MdSwitchPage().Render()),
+            ("/mdtextfield", "Text Field", () => new MdTextFieldPage().Render()),
+        ]),
+        ("Navigation & Shell", [
+            ("/mdappshell", "App Shell", () => new MdAppShellPage().Render()),
+            ("/mdnavigationbar", "Navigation Bar", () => new MdNavigationBarPage().Render()),
+            ("/mdnavigationdrawer", "Navigation Drawer", () => new MdNavigationDrawerPage().Render()),
+            ("/mdnavigationrail", "Navigation Rail", () => new MdNavigationRailPage().Render()),
+            ("/mdtabs", "Tabs", () => new MdTabsPage().Render()),
+            ("/mdtoolbar", "Toolbar", () => new MdToolbarPage().Render()),
+            ("/mdtopappbar", "Top App Bar", () => new MdTopAppBarPage().Render()),
+        ]),
+        ("Overlays & Feedback", [
+            ("/mdaccordion", "Accordion", () => new MdAccordionPage().Render()),
+            ("/mdbadge", "Badge", () => new MdBadgePage().Render()),
+            ("/mdbottomsheet", "Bottom Sheet", () => new MdBottomSheetPage().Render()),
+            ("/mddialog", "Dialog", () => new MdDialogPage().Render()),
+            ("/mdhovercard", "Hover Card", () => new MdHoverCardPage().Render()),
+            ("/mdloadingindicator", "Loading Indicator", () => new MdLoadingIndicatorPage().Render()),
+            ("/mdmenu", "Menu", () => new MdMenuPage().Render()),
+            ("/mdprogress", "Progress", () => new MdProgressPage().Render()),
+            ("/mdskeleton", "Skeleton", () => new MdSkeletonPage().Render()),
+            ("/mdsnackbar", "Snackbar", () => new MdSnackbarPage().Render()),
+            ("/mdtooltip", "Tooltip", () => new MdTooltipPage().Render()),
+        ]),
+        ("Data & Layout", [
+            ("/mdavatar", "Avatar", () => new MdAvatarPage().Render()),
+            ("/mdcard", "Card", () => new MdCardPage().Render()),
+            ("/mdcarousel", "Carousel", () => new MdCarouselPage().Render()),
+            ("/mddatatable", "Data Table", () => new MdDataTablePage().Render()),
+            ("/mddivider", "Divider", () => new MdDividerPage().Render()),
+            ("/mdlist", "List", () => new MdListPage().Render()),
+            ("/mdpaginator", "Paginator", () => new MdPaginatorPage().Render()),
+            ("/mdstepper", "Stepper", () => new MdStepperPage().Render()),
+            ("/mdtable", "Table", () => new MdTablePage().Render()),
+            ("/mdtypography", "Typography", () => new MdTypographyPage().Render()),
+        ]),
     ];
 
-    private const string LinkClasses = "rounded-md px-3 py-1.5 text-sm transition-colors hover:bg-accent hover:text-accent-foreground ";
+    private static IEnumerable<(string Path, string Title, Func<Node> Page)> AllComponentPages()
+    {
+        foreach (var (_, items) in ComponentGroups)
+            foreach (var item in items)
+                yield return item;
+    }
+
+    private const string LinkClasses = "rounded-m3-full px-4 py-2 text-sm font-medium transition-colors duration-150 ease-m3-fast-effects ";
 
     private readonly Signal<bool> rtl = new(false);
 
     protected override Node Build()
     {
         var dark = SiteTheme.Dark;
-        _ = new Effect(() => SiteJs.ApplyDocumentTheme(dark.Value, SiteTheme.Style() ?? ""));
+        _ = new Effect(() => SiteJs.ApplyDocumentTheme(dark.Value, SiteTheme.Style()));
         return Div(
             Attr("class", () => dark.Value ? "font-sans dark [color-scheme:dark]" : "font-sans"),
             Attr("dir", () => rtl.Value ? "rtl" : "ltr"),
+            Attr("data-m3-motion", () => SiteTheme.Motion.Value),
             Attr("style", SiteTheme.Style),
             Div(
-                Class("min-h-screen bg-background text-foreground"),
+                Class("min-h-screen bg-m3-surface text-m3-on-surface"),
                 Header(
-                    Class("sticky top-0 z-40 flex h-14 items-center gap-1 border-b bg-background/95 px-4 backdrop-blur sm:gap-2 md:px-6"),
+                    Class("sticky top-0 z-40 flex h-16 items-center gap-2 border-b border-m3-outline-variant bg-m3-surface-container-low/95 px-4 backdrop-blur md:px-6"),
                     new MobileNav
                     {
                         ChildContent = new Slot(() => Spread(MobileLinks())),
                     },
-                    Link("/", Class("font-semibold whitespace-nowrap"), "NetWasmBlueprint"),
-                    Span(Class("hidden text-xs text-muted-foreground sm:inline"), "v0.1.0"),
+                    Link("/", Class("font-semibold tracking-tight whitespace-nowrap text-m3-on-surface"), "NetWasm M3E"),
+                    Span(Class("hidden rounded-m3-full bg-m3-tertiary-container px-2.5 py-0.5 text-xs font-medium text-m3-on-tertiary-container sm:inline"), "Expressive"),
                     Nav(
                         Attr("aria-label", "Main"),
                         Class("ms-4 hidden items-center gap-1 md:flex"),
                         TopLink("/", "Overview"),
-                        TopLink("/appbar", "Extra"),
-                        TopLink("/themes", "Themes")),
+                        TopLink("/mdbutton", "Components"),
+                        TopLink("/themes", "Dynamic Theme")),
                     Div(Class("flex-1")),
-                    new ThemePicker(),
-                    new Button
+                    new MdButton
                     {
-                        Variant = "ghost",
-                        Size = "sm",
+                        Variant = "text",
+                        Size = "xs",
+                        OnClick = () => rtl.Value = !rtl.Value,
                         ChildContent = new Slot(() => Span("RTL")),
                         Attributes =
                         [
                             Attr("data-testid", "dir-toggle"),
                             Attr("aria-pressed", () => rtl.Value ? "true" : "false"),
                             Attr("title", "Toggle right-to-left direction"),
-                            OnClick(() => rtl.Value = !rtl.Value),
                         ],
                     },
-                    new Button
+                    new MdButton
                     {
-                        Variant = "ghost",
-                        Size = "icon",
+                        Variant = "tonal",
+                        Size = "xs",
+                        OnClick = () => dark.Value = !dark.Value,
                         ChildContent = new Slot(() => new Icon { Of = new Prop<IconData>(() => dark.Value ? Lucide.Sun : Lucide.Moon) }),
                         Attributes =
                         [
                             Attr("data-testid", "theme-toggle"),
                             Attr("aria-pressed", () => dark.Value ? "true" : "false"),
                             Attr("aria-label", () => dark.Value ? "Switch to light theme" : "Switch to dark theme"),
-                            OnClick(() => dark.Value = !dark.Value),
                         ],
                     }),
                 Div(
-                    Class("mx-auto flex max-w-6xl gap-10 px-4 md:px-6"),
+                    Class("mx-auto flex max-w-6xl gap-8 px-4 md:px-6"),
                     El("aside",
-                        Class("sticky top-14 hidden h-[calc(100vh-3.5rem)] w-48 shrink-0 overflow-y-auto border-e py-8 pe-4 md:block"),
+                        Class("hidden w-52 shrink-0 border-e border-m3-outline-variant py-6 pe-4 md:block"),
                         Nav(
-                            Attr("aria-label", "Extra components"),
-                            Class("flex flex-col gap-1"),
+                            Attr("aria-label", "M3 Expressive components"),
+                            Class("flex flex-col gap-5"),
                             Spread(SideLinks()))),
                     Main(
                         Class("min-w-0 flex-1 py-8"),
@@ -133,13 +161,13 @@ public sealed class App : Component
         {
             var routes = new List<Route>
             {
-                Route("/", () => new HomePage().Render(), title: "NetWasmBlueprint"),
-                Route("/themes", () => new ThemesPage().Render(), title: "Themes - NetWasmBlueprint"),
+                Route("/", () => new HomePage().Render(), title: "NetWasm M3E"),
+                Route("/themes", () => new ThemesPage().Render(), title: "Dynamic Theme - NetWasm M3E"),
             };
 
-            foreach (var (path, title, page) in ExtraPages)
+            foreach (var (path, title, page) in AllComponentPages())
             {
-                routes.Add(Route(path, page, title: title + " - NetWasmBlueprint"));
+                routes.Add(Route(path, page, title: title + " - NetWasm M3E"));
             }
 
             return Div(Routes(NotFound, [.. routes]));
@@ -148,21 +176,27 @@ public sealed class App : Component
 
     private static string CurrentPath => Router.Current?.PathName ?? "/";
 
-    private static bool IsExtraPage(string path) => Array.Exists(ExtraPages, p => p.Path == path);
+    private static bool IsComponentPage(string path)
+    {
+        foreach (var (p, _, _) in AllComponentPages())
+            if (p == path) return true;
+        return false;
+    }
 
     private static Content[] SideLinks()
     {
-        var links = new List<Content>
+        var groups = new List<Content>();
+        foreach (var (category, items) in ComponentGroups)
         {
-            SideHeading("Extra"),
-        };
-
-        foreach (var (path, title, _) in ExtraPages)
-        {
-            links.Add(SideLink(path, title));
+            var sectionItems = new List<Content> { SideHeading(category) };
+            foreach (var (path, title, _) in items)
+            {
+                sectionItems.Add(SideLink(path, title));
+            }
+            groups.Add(Div(Class("flex flex-col gap-0.5"), Spread([.. sectionItems])));
         }
 
-        return [.. links];
+        return [.. groups];
     }
 
     private static Content[] MobileLinks()
@@ -170,14 +204,17 @@ public sealed class App : Component
         var links = new List<Content>
         {
             SideLink("/", "Overview"),
-            SideLink("/themes", "Themes"),
+            SideLink("/themes", "Dynamic Theme"),
             new Separator { Attributes = [Class("my-2")] },
-            SideHeading("Extra"),
         };
 
-        foreach (var (path, title, _) in ExtraPages)
+        foreach (var (category, items) in ComponentGroups)
         {
-            links.Add(SideLink(path, title));
+            links.Add(SideHeading(category));
+            foreach (var (path, title, _) in items)
+            {
+                links.Add(SideLink(path, title));
+            }
         }
 
         return [.. links];
@@ -186,23 +223,27 @@ public sealed class App : Component
     private static Element TopLink(string path, string title)
     {
         Func<bool> active = () => Router.Current is { } r
-            && (path == "/appbar" ? IsExtraPage(r.PathName) : r.IsActive(path, exact: true));
+            && (path == "/mdbutton" ? IsComponentPage(r.PathName) : r.IsActive(path, exact: true));
         return Link(
             path,
-            Attr("class", () => LinkClasses + (active() ? "font-medium text-foreground" : "text-muted-foreground")),
+            Attr("class", () => LinkClasses + (active()
+                ? "bg-m3-secondary-container text-m3-on-secondary-container"
+                : "text-m3-on-surface-variant hover:bg-m3-on-surface/8 hover:text-m3-on-surface")),
             Attr("aria-current", () => active() ? "page" : null),
             title);
     }
 
     private static Element SideHeading(string text) =>
-        P(Class("mb-1 px-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground"), text);
+        P(Class("mb-1.5 px-4 text-[13px] font-bold uppercase tracking-wider text-m3-on-surface"), text);
 
     private static Element SideLink(string path, string title)
     {
         Func<bool> active = () => Router.Current is { } r && r.IsActive(path, exact: true);
         return Link(
             path,
-            Attr("class", () => LinkClasses + (active() ? "bg-accent font-medium text-accent-foreground" : "text-muted-foreground")),
+            Attr("class", () => LinkClasses + (active()
+                ? "bg-m3-secondary-container text-m3-on-secondary-container"
+                : "text-m3-on-surface-variant hover:bg-m3-on-surface/8 hover:text-m3-on-surface")),
             Attr("aria-current", () => active() ? "page" : null),
             title);
     }
@@ -211,6 +252,6 @@ public sealed class App : Component
         Section(
             Class("flex flex-col gap-2"),
             H1(Class("text-2xl font-semibold"), "Not found"),
-            P(Class("text-muted-foreground"), "Nothing lives at ", Code(Text(() => CurrentPath)), "."),
-            Link("/", Class("underline"), "Back to overview"));
+            P(Class("text-m3-on-surface-variant"), "Nothing lives at ", Code(Text(() => CurrentPath)), "."),
+            Link("/", Class("text-m3-primary underline"), "Back to overview"));
 }

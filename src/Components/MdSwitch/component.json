@@ -1,0 +1,14 @@
+{
+  "name": "mdswitch",
+  "title": "MdSwitch",
+  "description": "Material Design 3 Expressive binary switch with 52x32 track, spring-animated 16dp/24dp/28dp handle, and optional selection icons.",
+  "files": [
+    "MdSwitch.nwui"
+  ],
+  "dependencies": {
+    "nuget": [
+      "NwUi"
+    ]
+  },
+  "registryDependencies": []
+}

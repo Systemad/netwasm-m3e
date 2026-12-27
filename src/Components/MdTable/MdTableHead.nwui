@@ -1,0 +1,13 @@
+@namespace NetWasmBlueprint
+@* Table header cell (<th/>) with logical start alignment. *@
+<th data-slot="md-table-head"
+    scope="@(Scope.Value)"
+    class="h-11 px-4 text-start align-middle font-medium whitespace-nowrap text-m3-on-surface-variant"
+    @attributes="Attributes">@render(ChildContent)</th>
+
+@prop string Scope = "col";
+
+@code {
+    /// <summary>Column heading content.</summary>
+    public Slot? ChildContent { get; set; }
+}

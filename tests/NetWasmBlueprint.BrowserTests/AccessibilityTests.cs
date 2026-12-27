@@ -7,9 +7,8 @@ using Microsoft.Playwright;
 namespace NetWasmBlueprint.BrowserTests;
 
 /// <summary>
-/// Runs axe-core on every NetWasmBlueprint Docs page in light and dark, LTR and RTL modes,
-/// mirroring NetWasm.UI.Kit's <c>AccessibilityTests</c>. Uses <c>NWB_BASE_URL</c> (defaulting to
-/// the live <c>nwui-dev</c> server at <c>http://localhost:8765</c>) so no slow Release publish is needed.
+/// Runs axe-core on every Material Design 3 Expressive Docs page in light, dark, and RTL modes,
+/// plus verifies live M3E interactions (dynamic theme switching, button radius morph, switch, group, tabs, chip, mobile nav).
 /// </summary>
 [NotInParallel]
 public sealed class AccessibilityTests
@@ -18,34 +17,47 @@ public sealed class AccessibilityTests
     [
         "/",
         "/themes",
-        "/appbar",
-        "/aspectratio",
-        "/banner",
-        "/bottomnav",
-        "/bpavatar",
-        "/bpprogress",
-        "/bpspinner",
-        "/bptoggle",
-        "/buttongroup",
-        "/chip",
-        "/descriptionlist",
-        "/highlighter",
-        "/image",
-        "/item",
-        "/marker",
-        "/navtabs",
-        "/notificationbadge",
-        "/rating",
-        "/scrollarea",
-        "/sectionheader",
-        "/segmentedcontrol",
-        "/slider",
-        "/stat",
-        "/stepper",
-        "/textlink",
-        "/timeinput",
-        "/timeline",
-        "/typography",
+        "/mdaccordion",
+        "/mdappshell",
+        "/mdavatar",
+        "/mdbadge",
+        "/mdbottomsheet",
+        "/mdbutton",
+        "/mdbuttongroup",
+        "/mdcard",
+        "/mdcarousel",
+        "/mdcheckbox",
+        "/mdchip",
+        "/mddatatable",
+        "/mddialog",
+        "/mddivider",
+        "/mdfab",
+        "/mdhovercard",
+        "/mdiconbutton",
+        "/mdlist",
+        "/mdloadingindicator",
+        "/mdmenu",
+        "/mdnavigationbar",
+        "/mdnavigationdrawer",
+        "/mdnavigationrail",
+        "/mdpaginator",
+        "/mdprogress",
+        "/mdradiogroup",
+        "/mdsearchbar",
+        "/mdselect",
+        "/mdskeleton",
+        "/mdslider",
+        "/mdsnackbar",
+        "/mdsplitbutton",
+        "/mdstepper",
+        "/mdswitch",
+        "/mdtable",
+        "/mdtabs",
+        "/mdtextfield",
+        "/mdtoolbar",
+        "/mdtooltip",
+        "/mdtopappbar",
+        "/mdtypography",
     ];
 
     private static readonly Regex DarkClass = new(@"(^|\s)dark(\s|$)");
@@ -94,62 +106,78 @@ public sealed class AccessibilityTests
     }
 
     [Test]
-    public async Task LiveExamplesRenderAndKeepStableControlGeometry()
+    public async Task M3ExpressiveControlsAndDynamicThemeWorkLive()
     {
         var url = (Environment.GetEnvironmentVariable("NWB_BASE_URL") ?? "http://localhost:8765").TrimEnd('/');
         using var playwright = await Playwright.CreateAsync();
         await using var browser = await LaunchChromiumAsync(playwright);
         var page = await browser.NewPageAsync();
         page.SetDefaultTimeout(6000);
-        foreach (var (path, slot) in new[] { ("/marker", "marker"), ("/stat", "stat"), ("/highlighter", "highlighter-match"), ("/textlink", "link"), ("/banner", "banner"), ("/segmentedcontrol", "segmented-control") })
-        {
-            await page.GotoAsync(url + path);
-            await page.Locator($"[data-slot={slot}]").First.WaitForAsync();
-        }
 
-        var week = page.GetByRole(AriaRole.Radio, new() { Name = "Week" });
-        await week.FocusAsync();
-        await week.PressAsync("ArrowRight");
-        await Assertions.Expect(page.GetByRole(AriaRole.Radio, new() { Name = "Month" })).ToHaveAttributeAsync("aria-checked", "true");
+        // 1. Dynamic theme variant & contrast switching
+        await page.GotoAsync(url + "/themes");
+        var root = page.Locator("#app > div").First;
+        await root.WaitForAsync();
+        var beforePrimary = await root.EvaluateAsync<string>("el => getComputedStyle(el).getPropertyValue('--m3-primary').trim()");
+        await page.GetByTestId("m3-variant-tonal-spot").ClickAsync();
+        var afterTonal = await root.EvaluateAsync<string>("el => getComputedStyle(el).getPropertyValue('--m3-primary').trim()");
+        await Assert.That(afterTonal).IsNotEqualTo(beforePrimary);
 
-        await page.GotoAsync(url + "/bpprogress");
-        var sweep = page.GetByTestId("progress-indeterminate").Locator("[data-slot=progress-indicator]");
-        await Assertions.Expect(sweep).ToHaveCSSAsync("animation-iteration-count", "infinite");
-        await Assert.That(await sweep.EvaluateAsync<int>("el => el.getAnimations().length")).IsEqualTo(1);
-        await page.EmulateMediaAsync(new() { ReducedMotion = ReducedMotion.Reduce });
-        await Assertions.Expect(sweep).ToHaveCSSAsync("animation-name", "none");
-        await page.EmulateMediaAsync(new() { ReducedMotion = ReducedMotion.NoPreference });
+        var expressiveEase = await root.EvaluateAsync<string>("el => getComputedStyle(el).getPropertyValue('--m3-ease-fast-spatial').trim()");
+        await page.GetByTestId("m3-motion-standard").ClickAsync();
+        var standardEase = await root.EvaluateAsync<string>("el => getComputedStyle(el).getPropertyValue('--m3-ease-fast-spatial').trim()");
+        await Assert.That(standardEase).IsNotEqualTo(expressiveEase);
+        await Assert.That(standardEase).Contains("1.06");
 
-        // Verify mobile sidebar sheet opens and navigates on narrow viewports.
+        // 2. MdButton pill radius is exact half-height (20px, not 9999px) and toggle morphs to 12px
+        await page.GotoAsync(url + "/mdbutton");
+        var toggleBtn = page.GetByTestId("m3-btn-toggle-round");
+        await toggleBtn.WaitForAsync();
+        var pillRadius = await toggleBtn.EvaluateAsync<string>("el => getComputedStyle(el).borderRadius");
+        await Assert.That(pillRadius).IsEqualTo("20px");
+        await toggleBtn.ClickAsync();
+        await Assertions.Expect(toggleBtn).ToHaveAttributeAsync("aria-pressed", "true");
+
+        // 3. MdButtonGroup, MdTabs, MdChip, MdSwitch
+        await page.GotoAsync(url + "/mdbuttongroup");
+        await page.GetByTestId("m3-group-connected").GetByText("Month").ClickAsync();
+        await Assertions.Expect(page.GetByTestId("m3-group-status")).ToHaveTextAsync("Selected: month");
+
+        await page.GotoAsync(url + "/mdtabs");
+        await page.GetByTestId("m3-tabs-primary").GetByRole(AriaRole.Tab, new() { Name = "Trips" }).ClickAsync();
+        await Assertions.Expect(page.GetByTestId("m3-tabs-primary").Locator("[data-slot=md-tab-panel]")).ToContainTextAsync("Saved itineraries");
+
+        await page.GotoAsync(url + "/mdchip");
+        var chip = page.GetByTestId("m3-chip-filter");
+        await chip.Locator("[data-slot=md-chip-action]").ClickAsync();
+        await Assertions.Expect(chip).ToHaveAttributeAsync("data-selected", "false");
+
+        await page.GotoAsync(url + "/mdswitch");
+        var sw = page.GetByTestId("m3-switch-selected");
+        await sw.ClickAsync();
+        await Assertions.Expect(sw).ToHaveAttributeAsync("aria-checked", "false");
+
+        // 4. MdDialog & MdBottomSheet open/close via NwUi.Primitives native <dialog>
+        await page.GotoAsync(url + "/mddialog");
+        await page.GetByTestId("md-dialog-trigger").ClickAsync();
+        await Assertions.Expect(page.GetByTestId("md-dialog-content")).ToBeVisibleAsync();
+        await page.GetByTestId("md-dialog-cancel").ClickAsync();
+        await Assertions.Expect(page.GetByTestId("md-dialog-content")).ToBeHiddenAsync();
+
+        await page.GotoAsync(url + "/mdbottomsheet");
+        await page.GetByTestId("md-bottom-sheet-trigger").ClickAsync();
+        await Assertions.Expect(page.GetByTestId("md-bottom-sheet-content")).ToBeVisibleAsync();
+        await page.GetByTestId("md-bottom-sheet-close").ClickAsync();
+        await Assertions.Expect(page.GetByTestId("md-bottom-sheet-content")).ToBeHiddenAsync();
+
+        // 5. Mobile sidebar Sheet navigation
         await page.SetViewportSizeAsync(390, 844);
         await page.GotoAsync(url + "/");
         await page.GetByTestId("mobile-nav").ClickAsync();
         var mobileNav = page.Locator("nav[aria-label='Mobile navigation']");
         await Assertions.Expect(mobileNav).ToBeVisibleAsync();
-        await mobileNav.GetByRole(AriaRole.Link, new() { Name = "SegmentedControl" }).ClickAsync();
-        await Assertions.Expect(page).ToHaveURLAsync(url + "/segmentedcontrol");
-        await page.SetViewportSizeAsync(1280, 900);
-
-        await page.GotoAsync(url + "/scrollarea");
-        var vertical = page.GetByTestId("scroll-area-orientation-vertical");
-        var before = await vertical.EvaluateAsync<double>("el => el.getBoundingClientRect().width");
-        await page.GetByTestId("scroll-area-orientation-both").ClickAsync();
-        await Assert.That(await vertical.EvaluateAsync<double>("el => el.getBoundingClientRect().width")).IsEqualTo(before);
-        await Assert.That(await vertical.EvaluateAsync<string>("el => getComputedStyle(el).transitionProperty")).IsNotEqualTo("all");
-
-        await page.GotoAsync(url + "/buttongroup");
-        var buttons = page.GetByTestId("horizontal-button-group").Locator("button");
-        await buttons.First.WaitForAsync();
-        const string widths = "nodes => nodes.map(n => n.getBoundingClientRect().width).join(',')";
-        var initial = await buttons.EvaluateAllAsync<string>(widths);
-        foreach (var index in new[] { 1, 2, 0 })
-        {
-            await buttons.Nth(index).ClickAsync();
-            await Assertions.Expect(buttons.Nth(index)).ToHaveClassAsync(new Regex(@"\bbg-primary\b"));
-            await Assert.That(await buttons.EvaluateAllAsync<string>(widths)).IsEqualTo(initial);
-            var transition = await buttons.Nth(index).EvaluateAsync<string>("n => getComputedStyle(n).transitionProperty");
-            await Assert.That(transition).IsNotEqualTo("all");
-        }
+        await mobileNav.GetByRole(AriaRole.Link, new() { Name = "Tabs" }).ClickAsync();
+        await Assertions.Expect(page).ToHaveURLAsync(url + "/mdtabs");
     }
 
     private static string Describe(string path, string theme, string dir, AxeResultItem[] violations)

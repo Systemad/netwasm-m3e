@@ -1,0 +1,66 @@
+@namespace NetWasmBlueprint.Docs.Pages
+@using NetWasmBlueprint
+@using NetWasmBlueprint.Docs.Shared
+<DocPage RegistryName="mdaccordion" Title="Accordion">
+    <Example Title="Separated expressive cards (NwUi.Primitives)" Source="@BasicSource">
+        <div class="w-full max-w-xl">
+            <MdAccordion DefaultValue="tokens" data-testid="md-accordion">
+                <MdAccordionItem Value="tokens">
+                    <MdAccordionTrigger>How are M3 tokens structured?</MdAccordionTrigger>
+                    <MdAccordionContent>All 26 color roles, 10 corner radii, 3 elevations, and 6 spring curves live under --m3-* CSS variables.</MdAccordionContent>
+                </MdAccordionItem>
+                <MdAccordionItem Value="primitives">
+                    <MdAccordionTrigger>Does this require custom JavaScript?</MdAccordionTrigger>
+                    <MdAccordionContent>No. Focus management, ARIA attributes, and keyboard navigation come directly from NwUi.Primitives.</MdAccordionContent>
+                </MdAccordionItem>
+                <MdAccordionItem Value="rtl">
+                    <MdAccordionTrigger>Is RTL supported?</MdAccordionTrigger>
+                    <MdAccordionContent>Yes, all spacing and corner classes use CSS logical properties (ms-, me-, ps-, pe-, rounded-s-, rounded-e-).</MdAccordionContent>
+                </MdAccordionItem>
+            </MdAccordion>
+        </div>
+    </Example>
+
+    <Example Title="Multiple items open simultaneously" Source="@MultipleSource">
+        <div class="w-full max-w-xl">
+            <MdAccordion Multiple="@(true)">
+                <MdAccordionItem Value="m1">
+                    <MdAccordionTrigger>Section A (independent)</MdAccordionTrigger>
+                    <MdAccordionContent>Opening Section B keeps Section A expanded when Multiple is true.</MdAccordionContent>
+                </MdAccordionItem>
+                <MdAccordionItem Value="m2">
+                    <MdAccordionTrigger>Section B (independent)</MdAccordionTrigger>
+                    <MdAccordionContent>Great for filter panels and multi-section settings.</MdAccordionContent>
+                </MdAccordionItem>
+            </MdAccordion>
+        </div>
+    </Example>
+
+    <ApiTable Title="MdAccordion Props" Rows="@Props" />
+</DocPage>
+
+@code {
+    private static readonly ApiTable.ApiRow[] Props =
+    [
+        new("Value", "Signal<string?>?", "null", "Controlled open item value."),
+        new("DefaultValue", "string?", "null", "Initially expanded item value."),
+        new("Collapsible", "bool", "true", "Allows closing the currently open item."),
+        new("Multiple", "bool", "false", "Allows multiple items open simultaneously."),
+        new("Disabled", "Prop<bool>", "false", "Disables all items."),
+    ];
+
+    private const string BasicSource = """
+        <MdAccordion DefaultValue="tokens">
+            <MdAccordionItem Value="tokens">
+                <MdAccordionTrigger>How are M3 tokens structured?</MdAccordionTrigger>
+                <MdAccordionContent>26 OKLCH roles under --m3-*.</MdAccordionContent>
+            </MdAccordionItem>
+        </MdAccordion>
+        """;
+    private const string MultipleSource = """
+        <MdAccordion Multiple="@(true)">
+            <MdAccordionItem Value="m1">...</MdAccordionItem>
+            <MdAccordionItem Value="m2">...</MdAccordionItem>
+        </MdAccordion>
+        """;
+}

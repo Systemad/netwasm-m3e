@@ -1,0 +1,14 @@
+{
+  "name": "mdpaginator",
+  "title": "MdPaginator",
+  "description": "Material Design 3 paginator with item range readout and RTL-aware first/previous/next/last navigation.",
+  "files": [
+    "MdPaginator.nwui"
+  ],
+  "dependencies": {
+    "nuget": [
+      "NwUi"
+    ]
+  },
+  "registryDependencies": []
+}

@@ -1,0 +1,15 @@
+{
+  "name": "mdaccordion",
+  "title": "MdAccordion",
+  "description": "Material Design 3 Expressive separated-card accordion powered by NwUi.Primitives Accordion.",
+  "files": [
+    "MdAccordion.cs"
+  ],
+  "dependencies": {
+    "nuget": [
+      "NwUi",
+      "NwUi.Primitives"
+    ]
+  },
+  "registryDependencies": []
+}

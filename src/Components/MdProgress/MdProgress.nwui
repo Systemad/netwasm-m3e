@@ -1,0 +1,105 @@
+@namespace NetWasmBlueprint
+@using System
+@* Material Design 3 Expressive progress indicator supporting linear and circular shapes, flat and animated wavy variants, determinate and indeterminate states, track gap, and stop indicator. *@
+<div role="progressbar"
+     data-slot="md-progress"
+     data-shape="@(NormalizeShape(Shape.Value))"
+     data-variant="@(NormalizeVariant(Variant.Value))"
+     data-state="@(Value.Value is null ? "indeterminate" : "determinate")"
+     aria-valuemin="0"
+     aria-valuemax="100"
+     aria-valuenow="@(PercentString())"
+     class="@(RootClasses(Shape.Value))"
+     @attributes="Attributes">
+    @if (NormalizeShape(Shape.Value) == "circular") {
+        <svg viewBox="0 0 48 48"
+             aria-hidden="true"
+             class="@("size-12 " + (Value.Value is null ? "animate-spin motion-reduce:animate-none" : "-rotate-90"))">
+            <circle cx="24" cy="24" r="19" fill="none" stroke="currentColor" stroke-width="4" class="text-m3-secondary-container"></circle>
+            <circle cx="24" cy="24" r="19" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"
+                    class="text-m3-primary transition-[stroke-dashoffset] duration-350 ease-m3-default-spatial motion-reduce:transition-none"
+                    stroke-dasharray="119.4"
+                    stroke-dashoffset="@(CircularDashOffset())"></circle>
+        </svg>
+    } else if (NormalizeVariant(Variant.Value) == "wavy") {
+        <div class="relative flex h-3 w-full items-center gap-1">
+            <div data-slot="md-progress-active"
+                 class="relative h-3 overflow-hidden"
+                 style="@(ActiveWidthStyle())">
+                <svg viewBox="0 0 240 12"
+                     preserveAspectRatio="none"
+                     aria-hidden="true"
+                     class="h-3 w-[calc(100%+24px)] text-m3-primary motion-safe:animate-[m3-wave-slide_0.9s_linear_infinite]">
+                    <path d="M0 6 Q6 1 12 6 T24 6 T36 6 T48 6 T60 6 T72 6 T84 6 T96 6 T108 6 T120 6 T132 6 T144 6 T156 6 T168 6 T180 6 T192 6 T204 6 T216 6 T228 6 T240 6"
+                          fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"></path>
+                </svg>
+            </div>
+            <div class="relative h-1 flex-1 rounded-m3-full bg-m3-secondary-container">
+                <span aria-hidden="true" class="absolute end-0 top-1/2 size-1 -translate-y-1/2 rounded-m3-full bg-m3-primary"></span>
+            </div>
+        </div>
+    } else {
+        <div class="relative flex h-1.5 w-full items-center gap-1 overflow-hidden rounded-m3-full">
+            @if (Value.Value is null) {
+                <div class="relative h-full w-full overflow-hidden rounded-m3-full bg-m3-secondary-container">
+                    <div data-slot="md-progress-active" class="h-full w-2/5 rounded-m3-full bg-m3-primary motion-safe:animate-[m3-progress-indeterminate_1.4s_linear_infinite]"></div>
+                </div>
+            } else {
+                <div class="flex h-full w-full items-center gap-1">
+                    <div data-slot="md-progress-active"
+                         class="h-full rounded-m3-full bg-m3-primary transition-[width] duration-350 ease-m3-default-spatial motion-reduce:transition-none"
+                         style="@(ActiveWidthStyle())"></div>
+                    <div class="relative h-full flex-1 rounded-m3-full bg-m3-secondary-container">
+                        <span aria-hidden="true" class="absolute end-0.5 top-1/2 size-1 -translate-y-1/2 rounded-m3-full bg-m3-primary"></span>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@prop double? Value;
+@prop double Max = 100;
+@prop string Shape = "linear";
+@prop string Variant = "flat";
+
+@code {
+    /// <summary>Supported <see cref="Variant"/> values for <see cref="MdProgress"/>.</summary>
+    public static class Variants
+    {
+        public const string Flat = "flat";
+        public const string Wavy = "wavy";
+    }
+
+    /// <summary>Normalizes shape to <c>linear</c> or <c>circular</c>.</summary>
+    public static string NormalizeShape(string? s) => s == "circular" ? "circular" : "linear";
+
+    /// <summary>Normalizes variant to <c>flat</c> or <c>wavy</c>.</summary>
+    public static string NormalizeVariant(string? v) => v == "wavy" ? "wavy" : "flat";
+
+    /// <summary>Computes clamped percentage (0..100) or null when indeterminate.</summary>
+    public static int? ComputePercent(double? value, double max = 100)
+    {
+        if (value is null || max <= 0) return null;
+        var clamped = Math.Clamp(value.Value, 0, max);
+        return (int)Math.Round((clamped / max) * 100.0, MidpointRounding.AwayFromZero);
+    }
+
+    private static string RootClasses(string? shape) =>
+        NormalizeShape(shape) == "circular" ? "inline-flex items-center justify-center" : "flex w-full items-center";
+
+    private string? PercentString() => ComputePercent(Value.Value, Max.Value)?.ToString();
+
+    private string ActiveWidthStyle()
+    {
+        var pct = ComputePercent(Value.Value, Max.Value) ?? 45;
+        return "width:" + pct.ToString() + "%";
+    }
+
+    private string CircularDashOffset()
+    {
+        var pct = ComputePercent(Value.Value, Max.Value) ?? 30;
+        var offset = (int)Math.Round(119.4 * (1.0 - (pct / 100.0)), MidpointRounding.AwayFromZero);
+        return offset.ToString();
+    }
+}

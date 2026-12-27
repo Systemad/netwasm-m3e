@@ -1,0 +1,22 @@
+@namespace NetWasmBlueprint
+@* Tab panel content shown when its Value matches the parent MdTabs selection. *@
+<div class="contents">
+    @if (IsSelected()) {
+        <div role="tabpanel"
+             data-slot="md-tab-panel"
+             class="pt-4 text-sm text-m3-on-surface"
+             @attributes="Attributes">@render(ChildContent)</div>
+    }
+</div>
+
+@prop string Value = "";
+
+@code {
+    /// <summary>Panel content.</summary>
+    public Slot? ChildContent { get; set; }
+
+    private MdTabs? tabs;
+    partial void OnInit() => tabs = Use(MdTabs.Current);
+
+    private bool IsSelected() => tabs is not null && tabs.Selected == Value.Value;
+}

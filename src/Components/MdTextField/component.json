@@ -1,0 +1,14 @@
+{
+  "name": "mdtextfield",
+  "title": "MdTextField",
+  "description": "Material Design 3 filled and outlined text field with label, supporting/error text, and reactive value binding.",
+  "files": [
+    "MdTextField.nwui"
+  ],
+  "dependencies": {
+    "nuget": [
+      "NwUi"
+    ]
+  },
+  "registryDependencies": []
+}

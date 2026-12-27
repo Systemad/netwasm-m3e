@@ -1,0 +1,17 @@
+{
+  "name": "mdbottomsheet",
+  "title": "MdBottomSheet",
+  "description": "Material Design 3 Expressive modal bottom sheet powered by NwUi.Primitives native dialog with drag handle pill and spring slide motion.",
+  "files": [
+    "MdBottomSheet.cs"
+  ],
+  "dependencies": {
+    "nuget": [
+      "NwUi",
+      "NwUi.Primitives"
+    ]
+  },
+  "registryDependencies": [
+    "mdbutton"
+  ]
+}
