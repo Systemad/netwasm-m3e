@@ -208,5 +208,59 @@ public sealed class M3BatchCDTests
         await Assert.That(progView.Find("[data-slot=md-progress-content]").Text).IsEqualTo("50");
         await Assert.That(MdProgress.ClampThickness(20)).IsEqualTo(12);
         progView.Dispose();
+
+        var cardClicked = false;
+        using var ccView = TestRenderer.Render(new MdClickableCard
+        {
+            Variant = MdCard.Variants.Outlined,
+            OnClick = () => cardClicked = true,
+            ChildContent = new Slot("Click me"),
+        });
+        var ccBtn = ccView.Find("button[data-slot=md-clickable-card]");
+        ccView.Click(ccBtn);
+        await Assert.That(cardClicked).IsTrue();
+        ccView.Dispose();
+
+        using var ccLinkView = TestRenderer.Render(new MdClickableCard
+        {
+            Href = "/themes",
+            ChildContent = new Slot("Go"),
+        });
+        await Assert.That(ccLinkView.Find("a[data-slot=md-clickable-card]").GetAttribute("href")).IsEqualTo("/themes");
+        ccLinkView.Dispose();
+
+        var navSig = new Signal<string>("style");
+        using var fnavView = TestRenderer.Render(new MdFloatingNavBar
+        {
+            Value = navSig,
+            Tone = MdFloatingNavBar.Tones.Vibrant,
+            LabelMode = MdFloatingNavBar.LabelModes.Always,
+            ActiveIconOnly = true,
+            MobileOnly = true,
+            ChildContent = new Slot(() => Spread(
+                new MdFloatingNavBarItem { Value = "style", Label = "Style" },
+                new MdFloatingNavBarItem { Value = "colour", Label = "Colour" })),
+            Companion = new Slot("Search"),
+        });
+        await Assert.That(fnavView.Find("[data-slot=md-floating-nav]").GetAttribute("data-tone")).IsEqualTo("vibrant");
+        await Assert.That(fnavView.Find("[data-slot=md-floating-nav-companion]").Text).IsEqualTo("Search");
+        fnavView.Click(fnavView.Find("[data-value=colour]"));
+        await Assert.That(navSig.Value).IsEqualTo("colour");
+        fnavView.Dispose();
+
+        var busyClicks = 0;
+        using var loadBtnView = TestRenderer.Render(new MdButton
+        {
+            Loading = true,
+            LoadingIndicator = MdButton.LoadingIndicators.Wavy,
+            OnClick = () => busyClicks++,
+            ChildContent = new Slot("Save"),
+        });
+        var loadBtn = loadBtnView.Find("[data-slot=md-button]");
+        await Assert.That(loadBtn.GetAttribute("aria-busy")).IsEqualTo("true");
+        await Assert.That(loadBtnView.Find("[data-slot=md-button-loader]")).IsNotNull();
+        loadBtnView.Click(loadBtn);
+        await Assert.That(busyClicks).IsEqualTo(0);
+        loadBtnView.Dispose();
     }
 }

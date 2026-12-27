@@ -4,6 +4,7 @@
 */
 
 :root {
+  interpolate-size: allow-keywords;
   /* M3 Baseline Purple seed (#6750A4) — Light scheme */
   --m3-primary: oklch(0.44 0.14 295);
   --m3-on-primary: oklch(1 0 0);
@@ -227,6 +228,11 @@
 @keyframes m3-accordion-in {
   from { opacity: 0; transform: translateY(-6px); }
   to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes m3-nav-fade-in {
+  from { opacity: 0; transform: scale(0.92); }
+  to { opacity: 1; transform: scale(1); }
 }
 
 /* M3 Expressive thin, subtle scrollbars (Firefox + Chromium/WebKit) */

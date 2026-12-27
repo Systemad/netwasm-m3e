@@ -1,0 +1,66 @@
+@namespace NetWasmBlueprint
+@using System
+@* Semantic Material Design 3 clickable card rendering a keyboard-accessible button or anchor with per-variant M3 state layers, focus ring, selected state, and disabled support. *@
+<div class="contents">
+    @if (!string.IsNullOrEmpty(Href.Value)) {
+        <a href="@(Disabled.Value ? null : Href.Value)"
+           data-slot="md-clickable-card"
+           data-variant="@(MdCard.NormalizeVariant(Variant.Value))"
+           data-shape="@(MdCard.NormalizeShape(Shape.Value))"
+           data-orientation="@(MdCard.NormalizeOrientation(Orientation.Value))"
+           data-selected="@(Selected.Value ? "true" : "false")"
+           data-disabled="@(Disabled.Value ? "true" : "false")"
+           aria-disabled="@(Disabled.Value ? "true" : null)"
+           tabindex="@(Disabled.Value ? "-1" : null)"
+           class="@(BuildClasses())"
+           @attributes="Attributes">@render(ChildContent)</a>
+    } else {
+        <button type="button"
+                data-slot="md-clickable-card"
+                data-variant="@(MdCard.NormalizeVariant(Variant.Value))"
+                data-shape="@(MdCard.NormalizeShape(Shape.Value))"
+                data-orientation="@(MdCard.NormalizeOrientation(Orientation.Value))"
+                data-selected="@(Selected.Value ? "true" : "false")"
+                data-disabled="@(Disabled.Value ? "true" : "false")"
+                disabled="@(Disabled.Value)"
+                class="@(BuildClasses())"
+                @onclick="() => HandleClick()"
+                @attributes="Attributes">@render(ChildContent)</button>
+    }
+</div>
+
+@prop string Variant = "elevated";
+@prop string Shape = "md";
+@prop string Orientation = "vertical";
+@prop bool Selected = false;
+@prop bool Flush = false;
+@prop bool Disabled = false;
+@prop string? Href;
+
+@code {
+    /// <summary>Click callback invoked when rendered as a button.</summary>
+    public Action? OnClick { get; set; }
+
+    /// <summary>Card body content.</summary>
+    public Slot? ChildContent { get; set; }
+
+    private string BuildClasses()
+    {
+        var baseClasses = MdCard.Classes(
+            Variant.Value,
+            Shape.Value,
+            interactive: !Disabled.Value,
+            selected: Selected.Value,
+            flush: Flush.Value,
+            orientation: Orientation.Value);
+        var disabledClasses = Disabled.Value ? " pointer-events-none opacity-38" : "";
+        return baseClasses
+            + " w-full text-start no-underline outline-none focus-visible:ring-2 focus-visible:ring-m3-primary focus-visible:ring-offset-2 focus-visible:ring-offset-m3-surface"
+            + disabledClasses;
+    }
+
+    private void HandleClick()
+    {
+        if (!Disabled.Value) OnClick?.Invoke();
+    }
+}

@@ -44,6 +44,9 @@ public sealed class App : Component
             ("/mdtoolbar", "Toolbar", () => new MdToolbarPage().Render()),
             ("/mdtopappbar", "Top App Bar", () => new MdTopAppBarPage().Render()),
         ]),
+        ("Mobile Only", [
+            ("/mdfloatingnavbar", "Floating Nav Bar", () => new MdFloatingNavBarPage().Render()),
+        ]),
         ("Overlays & Feedback", [
             ("/mdaccordion", "Accordion", () => new MdAccordionPage().Render()),
             ("/mdbadge", "Badge", () => new MdBadgePage().Render()),
@@ -146,7 +149,7 @@ public sealed class App : Component
                             Spread(SideLinks()))),
                     Main(
                         Attr("tabindex", "0"),
-                        Class("min-w-0 flex-1 overflow-y-auto py-8 pe-2 focus:outline-none"),
+                        Class("min-w-0 flex-1 overflow-y-auto px-2 py-8 focus:outline-none"),
                         new DirectionProvider
                         {
                             Dir = new Prop<string>(() => rtl.Value ? "rtl" : "ltr"),

@@ -1,0 +1,220 @@
+@namespace NetWasmBlueprint
+@using System
+@* Material Design 3 Expressive floating pill navigation bar for mobile with traveling indicator pill, standard/vibrant tones, icon-only or active-expanding labels, and optional detached companion slot. *@
+<div data-slot="md-floating-nav-wrapper"
+     data-floating="@(Floating.Value ? "true" : "false")"
+     data-mobile-only="@(MobileOnly.Value ? "true" : "false")"
+     class="@(WrapperClasses())">
+    <div class="@(RowClasses())">
+        <nav @ref="navEl"
+             role="navigation"
+             aria-label="@(Label.Value)"
+             data-slot="md-floating-nav"
+             data-tone="@(NormalizeTone(Tone.Value))"
+             data-label-mode="@(NormalizeLabelMode(LabelMode.Value))"
+             class="@(PillClasses())"
+             style="@(NavWidthStyle())"
+             @attributes="Attributes">
+            @if (pillReady.Value) {
+                <span aria-hidden="true"
+                      data-slot="md-floating-nav-pill"
+                      class="@(IndicatorClasses())"
+                      style="@(IndicatorStyle())"></span>
+            }
+            @render(ChildContent)
+        </nav>
+        @if (Companion is not null) {
+            <div data-slot="md-floating-nav-companion" class="pointer-events-auto flex shrink-0 items-center">
+                @render(Companion)
+            </div>
+        }
+    </div>
+</div>
+
+@prop Signal<string>? Value;
+@prop string DefaultValue = "";
+@prop string Tone = "standard";
+@prop string LabelMode = "active";
+@prop bool ActiveIconOnly = false;
+@prop bool Floating = false;
+@prop bool MobileOnly = false;
+@prop string Label = "Floating navigation";
+
+@code {
+    /// <summary>Supported <see cref="Tone"/> values for <see cref="MdFloatingNavBar"/>.</summary>
+    public static class Tones
+    {
+        public const string Standard = "standard";
+        public const string Vibrant = "vibrant";
+    }
+
+    /// <summary>Supported <see cref="LabelMode"/> values for <see cref="MdFloatingNavBar"/>.</summary>
+    public static class LabelModes
+    {
+        public const string Active = "active";
+        public const string Always = "always";
+        public const string None = "none";
+    }
+
+    /// <summary>Callback invoked when the selected item changes.</summary>
+    public Action<string>? OnValueChange { get; set; }
+
+    /// <summary>Navigation items (<see cref="MdFloatingNavBarItem"/>).</summary>
+    public Slot? ChildContent { get; set; }
+
+    /// <summary>Optional detached companion control (e.g. <see cref="MdFloatingNavBarAction"/>) placed beside the floating pill.</summary>
+    public Slot? Companion { get; set; }
+
+    private readonly Dictionary<string, Element> itemEls = new();
+    private readonly Signal<string> internalValue = new("");
+    private readonly Signal<bool> pillReady = new(false);
+    private readonly Signal<bool> pillAnimate = new(false);
+    private readonly Signal<double> pillOffset = new(0);
+    private readonly Signal<double> pillWidth = new(0);
+    private readonly Signal<double> minNavWidth = new(0);
+
+    partial void OnInit()
+    {
+        internalValue.Value = DefaultValue.Value ?? "";
+        Provide(
+            MdFloatingNavBarContext.Context,
+            new MdFloatingNavBarContext(
+                GetActiveValue,
+                SelectValue,
+                () => NormalizeTone(Tone.Value),
+                () => NormalizeLabelMode(LabelMode.Value),
+                () => ActiveIconOnly.Value,
+                () => pillReady.Value,
+                RegisterItem,
+                UnregisterItem));
+        OnMount(() =>
+        {
+            _ = new Effect(() =>
+            {
+                _ = GetActiveValue();
+                Scheduler.AfterFlush(() => MeasurePill(animate: pillReady.Value));
+            });
+        });
+    }
+
+    /// <summary>Normalizes tone to <c>standard</c> or <c>vibrant</c>.</summary>
+    public static string NormalizeTone(string? t) => t == "vibrant" ? "vibrant" : "standard";
+
+    /// <summary>Normalizes label mode to <c>active</c>, <c>always</c>, or <c>none</c>.</summary>
+    public static string NormalizeLabelMode(string? m) => m switch
+    {
+        "always" => "always",
+        "none" => "none",
+        _ => "active",
+    };
+
+    private string GetActiveValue() =>
+        Value.Value is not null ? Value.Value.Value : internalValue.Value;
+
+    private void RegisterItem(string val, Element el)
+    {
+        itemEls[val] = el;
+        if (val == GetActiveValue())
+        {
+            Scheduler.AfterFlush(() => MeasurePill(animate: pillReady.Value));
+        }
+    }
+
+    private void UnregisterItem(string val)
+    {
+        itemEls.Remove(val);
+    }
+
+    private void SelectValue(string next)
+    {
+        if (Value.Value is not null)
+        {
+            Value.Value.Value = next;
+        }
+        else
+        {
+            internalValue.Value = next;
+        }
+        OnValueChange?.Invoke(next);
+        Scheduler.AfterFlush(() => MeasurePill(animate: true));
+    }
+
+    private void MeasurePill(bool animate)
+    {
+        if (navEl is null) return;
+        var active = GetActiveValue();
+        if (!itemEls.TryGetValue(active, out var activeEl))
+        {
+            pillReady.Value = false;
+            return;
+        }
+
+        try
+        {
+            var navRect = navEl.GetRect();
+            var itemRect = activeEl.GetRect();
+            if (itemRect.Width <= 0) return;
+
+            if (NormalizeLabelMode(LabelMode.Value) == "active" && navRect.Width > minNavWidth.Value)
+            {
+                minNavWidth.Value = navRect.Width;
+            }
+
+            pillAnimate.Value = animate && pillReady.Value;
+            pillOffset.Value = itemRect.X - navRect.X;
+            pillWidth.Value = itemRect.Width;
+            pillReady.Value = true;
+        }
+        catch (NotSupportedException)
+        {
+            // Headless test renderer without DOM layout queries; items fall back to inline active pill background.
+        }
+    }
+
+    private string IndicatorClasses()
+    {
+        var color = NormalizeTone(Tone.Value) == "vibrant"
+            ? "bg-m3-surface-container-lowest shadow-m3-1"
+            : "bg-m3-secondary-container";
+        var motion = pillAnimate.Value
+            ? "transition-[transform,width] duration-350 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none"
+            : "";
+        return $"pointer-events-none absolute inset-y-1.5 z-0 rounded-[24px] {color} {motion}";
+    }
+
+    private string IndicatorStyle() =>
+        $"left:0;transform:translateX({Fmt(pillOffset.Value)}px);width:{Fmt(pillWidth.Value)}px";
+
+    private string? NavWidthStyle() =>
+        minNavWidth.Value > 0 ? $"min-width:{Fmt(minNavWidth.Value)}px" : null;
+
+    private static string Fmt(double v)
+    {
+        var scaled = (int)Math.Round(v * 10.0, MidpointRounding.AwayFromZero);
+        var sign = scaled < 0 ? "-" : "";
+        var abs = Math.Abs(scaled);
+        return sign + (abs / 10).ToString() + "." + (abs % 10).ToString();
+    }
+
+    private string WrapperClasses()
+    {
+        var mobile = MobileOnly.Value ? " md:hidden" : "";
+        if (Floating.Value)
+        {
+            return "pointer-events-none fixed inset-x-0 bottom-4 z-40 flex justify-center px-4" + mobile;
+        }
+        return "inline-flex max-w-full justify-center" + mobile;
+    }
+
+    private static string RowClasses() =>
+        "flex max-w-full items-center gap-2";
+
+    private string PillClasses()
+    {
+        var surface = NormalizeTone(Tone.Value) == "vibrant"
+            ? "bg-m3-primary-container text-m3-on-primary-container shadow-m3-3"
+            : "bg-m3-surface-container-high text-m3-on-surface shadow-m3-3";
+        var justify = NormalizeLabelMode(LabelMode.Value) == "active" ? "justify-between " : "";
+        return "pointer-events-auto relative inline-flex h-15 items-center gap-1 rounded-m3-full p-1.5 transition-colors duration-200 ease-m3-default-effects " + justify + surface;
+    }
+}

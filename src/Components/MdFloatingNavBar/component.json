@@ -1,0 +1,17 @@
+{
+  "name": "mdfloatingnavbar",
+  "title": "MdFloatingNavBar",
+  "description": "Material Design 3 Expressive floating pill navigation bar for mobile with standard/vibrant tones, icon-only or active-expanding labels, and detached companion action/search slot.",
+  "files": [
+    "MdFloatingNavBarContext.cs",
+    "MdFloatingNavBar.nwui",
+    "MdFloatingNavBarItem.nwui",
+    "MdFloatingNavBarAction.nwui"
+  ],
+  "dependencies": {
+    "nuget": [
+      "NwUi"
+    ]
+  },
+  "registryDependencies": []
+}

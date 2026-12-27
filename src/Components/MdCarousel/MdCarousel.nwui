@@ -1,6 +1,5 @@
 @namespace NetWasmBlueprint
 @using System
-@using System.Threading
 @* Material Design 3 Expressive carousel supporting dynamic-width morphing (multi-browse, hero) and full-width paged modes, with arrows, clickable peeking slides, infinite loop, optional pill indicators, and auto-play. *@
 <section role="region"
          aria-roledescription="carousel"
@@ -106,7 +105,6 @@
 
     private Signal<int>? localIndex;
     private readonly Signal<int> registeredCount = new(0);
-    private Timer? timer;
     private bool paused;
 
     internal string NormalizedMode => NormalizeMode(Mode.Value);
@@ -124,18 +122,13 @@
         if (AutoPlayMs.Value > 0)
         {
             var ms = Math.Max(500, AutoPlayMs.Value);
-            timer = new Timer(_ =>
+            SetInterval(() =>
             {
                 if (!paused && TotalSlides() > 1)
                 {
                     Next();
                 }
-            }, null, ms, ms);
-            OnCleanup(() =>
-            {
-                timer?.Dispose();
-                timer = null;
-            });
+            }, ms);
         }
     }
 

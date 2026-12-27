@@ -7,7 +7,7 @@
             <MdCarousel Mode="multi-browse"
                         Loop="@(true)"
                         ShowArrows="@(true)"
-                        ShowIndicators="@(showIndicators.Value)"
+                        ShowIndicators="@(new Prop<bool>(() => showIndicators.Value))"
                         Label="Multi-browse destinations"
                         data-testid="md-carousel">
                 <MdCarouselItem Title="Valley" Subtitle="Wander beyond the ridge">

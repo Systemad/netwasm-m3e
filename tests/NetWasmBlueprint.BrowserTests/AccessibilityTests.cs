@@ -32,6 +32,7 @@ public sealed class AccessibilityTests
         "/mddialog",
         "/mddivider",
         "/mdfab",
+        "/mdfloatingnavbar",
         "/mdgrid",
         "/mdhovercard",
         "/mdiconbutton",

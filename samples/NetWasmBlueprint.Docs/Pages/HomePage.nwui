@@ -16,7 +16,7 @@
     </header>
 
     <section class="grid gap-4 sm:grid-cols-3">
-        <MdCard Variant="elevated" Shape="lg" Interactive="@(true)">
+        <MdCard Variant="elevated" Shape="lg">
             <div class="flex items-center justify-between">
                 <h2 class="text-lg font-semibold">Button</h2>
                 <Link href="/mdbutton" class="text-xs font-medium text-m3-primary hover:underline">Open</Link>
@@ -28,7 +28,7 @@
             </div>
         </MdCard>
 
-        <MdCard Variant="filled" Shape="lg" Interactive="@(true)">
+        <MdCard Variant="filled" Shape="lg">
             <div class="flex items-center justify-between">
                 <h2 class="text-lg font-semibold">Switch</h2>
                 <Link href="/mdswitch" class="text-xs font-medium text-m3-primary hover:underline">Open</Link>
@@ -39,7 +39,7 @@
             </div>
         </MdCard>
 
-        <MdCard Variant="outlined" Shape="lg" Interactive="@(true)">
+        <MdCard Variant="outlined" Shape="lg">
             <div class="flex items-center justify-between">
                 <h2 class="text-lg font-semibold">Card</h2>
                 <Link href="/mdcard" class="text-xs font-medium text-m3-primary hover:underline">Open</Link>
@@ -47,7 +47,7 @@
             <p class="text-sm text-m3-on-surface-variant">Elevated, filled, and outlined surface-container tiers.</p>
         </MdCard>
 
-        <MdCard Variant="elevated" Shape="lg" Interactive="@(true)">
+        <MdCard Variant="elevated" Shape="lg">
             <div class="flex items-center justify-between">
                 <h2 class="text-lg font-semibold">Button Group</h2>
                 <Link href="/mdbuttongroup" class="text-xs font-medium text-m3-primary hover:underline">Open</Link>
@@ -59,7 +59,7 @@
             </MdButtonGroup>
         </MdCard>
 
-        <MdCard Variant="filled" Shape="lg" Interactive="@(true)">
+        <MdCard Variant="filled" Shape="lg">
             <div class="flex items-center justify-between">
                 <h2 class="text-lg font-semibold">Tabs & Badge</h2>
                 <Link href="/mdtabs" class="text-xs font-medium text-m3-primary hover:underline">Open</Link>
@@ -71,7 +71,7 @@
             </div>
         </MdCard>
 
-        <MdCard Variant="outlined" Shape="lg" Interactive="@(true)">
+        <MdCard Variant="outlined" Shape="lg">
             <div class="flex items-center justify-between">
                 <h2 class="text-lg font-semibold">Chip</h2>
                 <Link href="/mdchip" class="text-xs font-medium text-m3-primary hover:underline">Open</Link>

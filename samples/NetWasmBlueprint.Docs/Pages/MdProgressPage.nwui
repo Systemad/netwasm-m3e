@@ -1,6 +1,5 @@
 @namespace NetWasmBlueprint.Docs.Pages
 @using System
-@using System.Threading
 @using NetWasmBlueprint
 @using NetWasmBlueprint.Docs.Shared
 <DocPage RegistryName="mdprogress" Title="Progress">
@@ -85,39 +84,34 @@
     private readonly Signal<double> progress = new(62);
     private readonly Signal<double> thickness = new(6);
     private readonly Signal<bool> running = new(false);
-    private Timer? timer;
 
     partial void OnInit()
     {
-        OnCleanup(StopTimer);
+        _ = new Effect(() =>
+        {
+            if (!running.Value) return;
+            SetInterval(() =>
+            {
+                if (progress.Value >= 100)
+                {
+                    running.Value = false;
+                    return;
+                }
+                progress.Value = Math.Min(100, progress.Value + 0.5);
+            }, 25);
+        });
     }
 
     private void ToggleRun()
     {
         if (running.Value)
         {
-            StopTimer();
+            running.Value = false;
             return;
         }
 
         progress.Value = 0;
         running.Value = true;
-        timer = new Timer(_ =>
-        {
-            if (progress.Value >= 100)
-            {
-                StopTimer();
-                return;
-            }
-            progress.Value = Math.Min(100, progress.Value + 0.5);
-        }, null, 25, 25);
-    }
-
-    private void StopTimer()
-    {
-        timer?.Dispose();
-        timer = null;
-        running.Value = false;
     }
 
     private const string LinearSource = """

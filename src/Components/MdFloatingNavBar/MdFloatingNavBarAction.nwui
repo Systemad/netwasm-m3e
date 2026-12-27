@@ -1,0 +1,82 @@
+@namespace NetWasmBlueprint
+@using System
+@* Detached companion action button for MdFloatingNavBar supporting round (circle) or rounded (squircle) shapes, matching surface or M3 container color variants, and spring shape morph on selection/press. *@
+<button type="button"
+        data-slot="md-floating-nav-action"
+        data-shape="@(NormalizeShape(Shape.Value))"
+        data-variant="@(NormalizeVariant(Variant.Value))"
+        data-selected="@(Selected.Value ? "true" : "false")"
+        aria-pressed="@(Toggleable.Value ? (Selected.Value ? "true" : "false") : null)"
+        disabled="@(Disabled.Value)"
+        class="@(ButtonClasses())"
+        @onclick="() => HandleClick()"
+        @attributes="Attributes">
+    @render(ChildContent)
+</button>
+
+@prop string Shape = "round";
+@prop string Variant = "surface";
+@prop bool Selected = false;
+@prop bool Toggleable = false;
+@prop bool Disabled = false;
+
+@code {
+    /// <summary>Supported <see cref="Shape"/> values for <see cref="MdFloatingNavBarAction"/>.</summary>
+    public static class Shapes
+    {
+        public const string Round = "round";
+        public const string Rounded = "rounded";
+    }
+
+    /// <summary>Supported <see cref="Variant"/> values for <see cref="MdFloatingNavBarAction"/>.</summary>
+    public static class Variants
+    {
+        public const string Surface = "surface";
+        public const string Primary = "primary";
+        public const string Secondary = "secondary";
+        public const string Tertiary = "tertiary";
+        public const string Filled = "filled";
+    }
+
+    /// <summary>Click callback.</summary>
+    public Action? OnClick { get; set; }
+
+    /// <summary>Button icon or label content.</summary>
+    public Slot? ChildContent { get; set; }
+
+    /// <summary>Normalizes shape to <c>round</c> or <c>rounded</c>.</summary>
+    public static string NormalizeShape(string? s) => s == "rounded" ? "rounded" : "round";
+
+    /// <summary>Normalizes variant to <c>surface</c>, <c>primary</c>, <c>secondary</c>, <c>tertiary</c>, or <c>filled</c>.</summary>
+    public static string NormalizeVariant(string? v) => v switch
+    {
+        "primary" or "secondary" or "tertiary" or "filled" => v,
+        _ => "surface",
+    };
+
+    private string ButtonClasses()
+    {
+        var isRound = NormalizeShape(Shape.Value) == "round";
+        var shapeClasses = Selected.Value
+            ? (isRound ? "rounded-[16px]" : "rounded-[28px]")
+            : (isRound ? "rounded-[28px] active:rounded-[16px]" : "rounded-[16px] active:rounded-[12px]");
+
+        var colors = Selected.Value
+            ? "bg-m3-secondary-container text-m3-on-secondary-container"
+            : NormalizeVariant(Variant.Value) switch
+            {
+                "primary" => "bg-m3-primary-container text-m3-on-primary-container",
+                "secondary" => "bg-m3-secondary-container text-m3-on-secondary-container",
+                "tertiary" => "bg-m3-tertiary-container text-m3-on-tertiary-container",
+                "filled" => "bg-m3-primary text-m3-on-primary",
+                _ => "bg-m3-surface-container-high text-m3-on-surface",
+            };
+
+        return $"relative inline-flex size-15 shrink-0 cursor-pointer items-center justify-center overflow-hidden shadow-m3-3 outline-none transition-[border-radius,background-color,color,box-shadow] duration-300 ease-m3-fast-spatial after:pointer-events-none after:absolute after:inset-0 after:bg-current after:opacity-0 after:transition-opacity hover:after:opacity-8 active:after:opacity-12 focus-visible:ring-2 focus-visible:ring-m3-primary disabled:pointer-events-none disabled:opacity-38 motion-reduce:transition-none [&>svg]:size-5 {shapeClasses} {colors}";
+    }
+
+    private void HandleClick()
+    {
+        if (!Disabled.Value) OnClick?.Invoke();
+    }
+}

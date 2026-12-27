@@ -5,7 +5,7 @@
 <DocPage RegistryName="mdcard" Title="Card">
     <Example Title="Surface-container variants" Source="@VariantsSource">
         <div class="grid w-full gap-4 md:grid-cols-3">
-            <MdCard Variant="elevated" Shape="lg" Interactive="@(true)" data-testid="m3-card-elevated">
+            <MdCard Variant="elevated" Shape="lg" data-testid="m3-card-elevated">
                 <h3 class="text-base font-semibold">Elevated</h3>
                 <p class="text-sm text-m3-on-surface-variant">Surface container low + level-1 shadow.</p>
                 <div class="mt-auto flex justify-end">
@@ -47,7 +47,7 @@
                 </div>
             </MdCard>
 
-            <MdCard Variant="outlined" Shape="lg" Interactive="@(true)">
+            <MdCard Variant="outlined" Shape="lg">
                 <div class="flex items-center gap-3">
                     <MdAvatar Fallback="AL" Tone="tertiary" />
                     <div class="flex min-w-0 flex-1 flex-col">
@@ -59,37 +59,145 @@
                 <p class="text-sm text-m3-on-surface-variant">Maintains pure OKLCH color tokens, spring physics, and accessible primitives.</p>
                 <MdDivider />
                 <div class="flex items-center justify-between text-xs text-m3-on-surface-variant">
-                    <span>42 M3E Components</span>
+                    <span>44 M3E Components</span>
                     <MdBadge Variant="primary" Label="Active" />
                 </div>
             </MdCard>
         </div>
     </Example>
 
+    <Example Title="Clickable cards (vertical, horizontal & link)" Source="@ClickableSource">
+        <div class="flex w-full flex-col gap-4">
+            <div class="grid w-full gap-4 md:grid-cols-3">
+                <MdClickableCard Variant="elevated" Shape="lg" OnClick="@(() => clickCount.Value++)" data-testid="m3-clickable-elevated">
+                    <h3 class="text-base font-semibold">Elevated click</h3>
+                    <p class="text-sm text-m3-on-surface-variant">Vertical action card with M3 state layer.</p>
+                </MdClickableCard>
+
+                <MdClickableCard Variant="filled" Shape="lg" OnClick="@(() => clickCount.Value++)" data-testid="m3-clickable-filled">
+                    <h3 class="text-base font-semibold">Filled click</h3>
+                    <p class="text-sm text-m3-on-surface-variant">Stays on surface-container-highest with 8% hover tint.</p>
+                </MdClickableCard>
+
+                <MdClickableCard Variant="outlined" Shape="lg" Disabled="@(true)">
+                    <h3 class="text-base font-semibold">Disabled card</h3>
+                    <p class="text-sm text-m3-on-surface-variant">Non-interactive at 38% opacity.</p>
+                </MdClickableCard>
+            </div>
+            <div class="grid w-full gap-4 md:grid-cols-2">
+                <MdClickableCard Variant="outlined" Shape="lg" Orientation="horizontal" Href="/themes" data-testid="m3-clickable-link">
+                    <MdAvatar Fallback="DT" Tone="primary" />
+                    <div class="min-w-0 flex-1">
+                        <h3 class="text-sm font-semibold">Horizontal link card</h3>
+                        <p class="text-xs text-m3-on-surface-variant">Opens /themes as a semantic anchor.</p>
+                    </div>
+                    <Icon Of="@Lucide.ChevronRight" class="size-4 shrink-0 text-m3-on-surface-variant rtl:rotate-180" />
+                </MdClickableCard>
+
+                <MdClickableCard Variant="elevated" Shape="lg" Orientation="horizontal" OnClick="@(() => clickCount.Value++)" data-testid="m3-clickable-horizontal">
+                    <MdAvatar Fallback="AC" Tone="tertiary" />
+                    <div class="min-w-0 flex-1">
+                        <h3 class="text-sm font-semibold">Horizontal action card</h3>
+                        <p class="text-xs text-m3-on-surface-variant">Clicked @(clickCount.Value) time(s).</p>
+                    </div>
+                    <MdBadge Count="@(new Prop<int?>(() => clickCount.Value))" />
+                </MdClickableCard>
+            </div>
+        </div>
+    </Example>
+
+    <Example Title="Selectable cards (vertical & horizontal)" Source="@SelectableSource">
+        <div class="flex w-full flex-col gap-4">
+            <div class="grid w-full gap-4 md:grid-cols-3">
+                <MdClickableCard Variant="elevated" Shape="lg" Selected="@(new Prop<bool>(() => selectedCard.Value == "starter"))" OnClick="@(() => selectedCard.Value = "starter")">
+                    <h3 class="text-base font-semibold">Starter</h3>
+                    <p class="text-sm text-m3-on-surface-variant">Vertical selectable card.</p>
+                </MdClickableCard>
+
+                <MdClickableCard Variant="filled" Shape="lg" Selected="@(new Prop<bool>(() => selectedCard.Value == "pro"))" OnClick="@(() => selectedCard.Value = "pro")">
+                    <h3 class="text-base font-semibold">Pro</h3>
+                    <p class="text-sm text-m3-on-surface-variant">Filled selectable card.</p>
+                </MdClickableCard>
+
+                <MdClickableCard Variant="outlined" Shape="lg" Selected="@(new Prop<bool>(() => selectedCard.Value == "team"))" OnClick="@(() => selectedCard.Value = "team")">
+                    <h3 class="text-base font-semibold">Team</h3>
+                    <p class="text-sm text-m3-on-surface-variant">Outlined selectable card.</p>
+                </MdClickableCard>
+            </div>
+            <div class="grid w-full gap-4 md:grid-cols-2">
+                <MdClickableCard Variant="outlined" Shape="lg" Orientation="horizontal" Selected="@(new Prop<bool>(() => selectedLayout.Value == "compact"))" OnClick="@(() => selectedLayout.Value = "compact")">
+                    <Icon Of="@Lucide.Rows3" class="size-5 shrink-0 text-m3-primary" />
+                    <div class="min-w-0 flex-1">
+                        <h3 class="text-sm font-semibold">Compact layout</h3>
+                        <p class="text-xs text-m3-on-surface-variant">Horizontal selectable option.</p>
+                    </div>
+                </MdClickableCard>
+
+                <MdClickableCard Variant="outlined" Shape="lg" Orientation="horizontal" Selected="@(new Prop<bool>(() => selectedLayout.Value == "comfortable"))" OnClick="@(() => selectedLayout.Value = "comfortable")">
+                    <Icon Of="@Lucide.LayoutGrid" class="size-5 shrink-0 text-m3-primary" />
+                    <div class="min-w-0 flex-1">
+                        <h3 class="text-sm font-semibold">Comfortable layout</h3>
+                        <p class="text-xs text-m3-on-surface-variant">Horizontal selectable option.</p>
+                    </div>
+                </MdClickableCard>
+            </div>
+            <p class="text-xs text-m3-on-surface-variant">Plan: <strong class="text-m3-on-surface">@(selectedCard.Value)</strong> · Layout: <strong class="text-m3-on-surface">@(selectedLayout.Value)</strong></p>
+        </div>
+    </Example>
+
     <ApiTable Title="MdCard Props" Rows="@Props" />
+    <ApiTable Title="MdClickableCard Props" Rows="@ClickableProps" />
 </DocPage>
 
 @code {
+    private readonly Signal<int> clickCount = new(0);
+    private readonly Signal<string> selectedCard = new("starter");
+    private readonly Signal<string> selectedLayout = new("compact");
+
     private static readonly ApiTable.ApiRow[] Props =
     [
         new("Variant", "string", "\"elevated\"", "Surface tier: elevated, filled, or outlined."),
-        new("Shape", "string", "\"md\"", "Corner radius token: none, xs, sm, md, lg, or xl."),
+        new("Shape", "string", "\"md\"", "Corner radius token: md, lg, or xl."),
+        new("Orientation", "string", "\"vertical\"", "Content flow: vertical (flex-col) or horizontal (flex-row items-center)."),
         new("Interactive", "bool", "false", "Enables hover state layer and interactive elevation."),
         new("Selected", "bool", "false", "Highlights card with primary ring and secondary-container tint."),
         new("Flush", "bool", "false", "Removes default padding and clips edge-to-edge media headers to card corners."),
         new("ChildContent", "Slot?", "null", "Card body content."),
     ];
 
+    private static readonly ApiTable.ApiRow[] ClickableProps =
+    [
+        new("Variant", "string", "\"elevated\"", "Surface tier: elevated, filled, or outlined."),
+        new("Shape", "string", "\"md\"", "Corner radius token: md, lg, or xl."),
+        new("Orientation", "string", "\"vertical\"", "Content flow: vertical (flex-col) or horizontal (flex-row items-center)."),
+        new("Selected", "bool", "false", "Highlights card with primary ring and secondary-container tint."),
+        new("Flush", "bool", "false", "Removes default padding for edge-to-edge media headers."),
+        new("Disabled", "bool", "false", "Disables click/navigation and applies 38% opacity."),
+        new("Href", "string?", "null", "When set, renders as an anchor (<a>) instead of a <button>."),
+        new("OnClick", "Action?", "null", "Click callback when rendered as a button."),
+        new("ChildContent", "Slot?", "null", "Card body content."),
+    ];
+
     private const string VariantsSource = """
-        <MdCard Variant="elevated" Shape="lg" Interactive="@(true)">...</MdCard>
+        <MdCard Variant="elevated" Shape="lg">...</MdCard>
         <MdCard Variant="filled" Shape="lg">...</MdCard>
         <MdCard Variant="outlined" Shape="lg">...</MdCard>
         """;
 
     private const string RichSource = """
-        <MdCard Variant="elevated" Shape="xl" class="overflow-hidden p-0">
-            <div class="h-32 bg-m3-primary-container p-5">...</div>
+        <MdCard Variant="elevated" Shape="xl" Flush="@(true)">
+            <div class="h-36 bg-m3-primary-container p-5">...</div>
             <div class="p-5">...</div>
         </MdCard>
+        """;
+
+    private const string ClickableSource = """
+        <MdClickableCard Variant="elevated" Shape="lg" OnClick="@OnAction">...</MdClickableCard>
+        <MdClickableCard Variant="outlined" Shape="lg" Orientation="horizontal" Href="/themes">...</MdClickableCard>
+        """;
+
+    private const string SelectableSource = """
+        <MdClickableCard Variant="elevated" Shape="lg" Selected="@(plan == "starter")" OnClick="@(() => plan = "starter")">...</MdClickableCard>
+        <MdClickableCard Variant="outlined" Shape="lg" Orientation="horizontal" Selected="@(layout == "compact")" OnClick="@(() => layout = "compact")">...</MdClickableCard>
         """;
 }

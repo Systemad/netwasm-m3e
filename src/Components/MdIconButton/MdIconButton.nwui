@@ -6,19 +6,38 @@
         data-variant="@(NormalizeVariant(Variant.Value))"
         data-size="@(NormalizeSize(Size.Value))"
         data-selected="@(Toggle.Value ? (IsSelected() ? "true" : "false") : null)"
+        data-loading="@(Loading.Value ? "true" : null)"
         aria-pressed="@(Toggle.Value ? (IsSelected() ? "true" : "false") : null)"
-        disabled="@(Disabled.Value)"
+        aria-busy="@(Loading.Value ? "true" : null)"
+        disabled="@(Disabled.Value || Loading.Value)"
         class="@(Classes(Variant.Value, Size.Value, Toggle.Value, IsSelected()))"
         @onclick="() => HandleClick()"
         @attributes="Attributes">
     <span aria-hidden="true" class="pointer-events-none absolute inset-0 rounded-[inherit] bg-current opacity-0 transition-opacity duration-150 ease-m3-fast-effects group-hover/md-ib:opacity-[0.08] group-focus-visible/md-ib:opacity-[0.10] group-active/md-ib:opacity-[0.12] group-disabled/md-ib:opacity-0"></span>
-    <span class="relative inline-flex items-center justify-center [&>svg]:shrink-0">@render(ChildContent)</span>
+    <span class="relative inline-flex items-center justify-center [&>svg]:shrink-0">
+        @if (Loading.Value) {
+            <span data-slot="md-icon-button-loader" aria-hidden="true" class="inline-flex items-center justify-center text-m3-primary" style="@(LoaderSizeStyle())">
+                @if (NormalizeLoadingIndicator(LoadingIndicator.Value) == "circular") {
+                    <svg viewBox="0 0 24 24" class="h-full w-full motion-safe:animate-[spin_1.5s_linear_infinite]">
+                        <circle cx="12" cy="12" r="9" pathLength="100" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                                class="motion-safe:animate-[m3-circular-indeterminate-dash_1.4s_cubic-bezier(0.4,0,0.2,1)_infinite]"></circle>
+                    </svg>
+                } else {
+                    <span class="block h-full w-full bg-current motion-safe:animate-[m3-morph-spin_2.4s_ease-in-out_infinite]"></span>
+                }
+            </span>
+        } else {
+            <span class="inline-flex items-center justify-center [&>svg]:shrink-0">@render(ChildContent)</span>
+        }
+    </span>
 </button>
 
 @prop string Variant = "standard";
 @prop string Size = "sm";
 @prop bool Toggle = false;
 @prop bool Disabled = false;
+@prop bool Loading = false;
+@prop string LoadingIndicator = "circular";
 
 @code {
     /// <summary>Supported <see cref="Variant"/> values for <see cref="MdIconButton"/>.</summary>
@@ -92,12 +111,27 @@
                "disabled:pointer-events-none disabled:opacity-38 " + sizeCls + " " + shapeCls + " " + colorCls;
     }
 
+    private static string NormalizeLoadingIndicator(string? indicator) =>
+        indicator == "morph" ? "morph" : "circular";
+
+    private string LoaderSizeStyle()
+    {
+        var px = NormalizeSize(Size.Value) switch
+        {
+            "xs" => "16px",
+            "md" => "22px",
+            "lg" => "26px",
+            _ => "18px",
+        };
+        return $"width:{px};height:{px}";
+    }
+
     private Signal<bool> Active() => Selected ?? (local ??= new Signal<bool>(DefaultSelected));
     private bool IsSelected() => Toggle.Value && Active().Value;
 
     private void HandleClick()
     {
-        if (Disabled.Value) return;
+        if (Disabled.Value || Loading.Value) return;
         if (Toggle.Value)
         {
             var sig = Active();

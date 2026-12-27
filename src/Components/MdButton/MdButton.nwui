@@ -7,13 +7,39 @@
         data-size="@(NormalizeSize(Size.Value))"
         data-shape="@(NormalizeShape(Shape.Value))"
         data-selected="@(Toggle.Value ? (IsSelected() ? "true" : "false") : null)"
+        data-loading="@(Loading.Value ? "true" : null)"
         aria-pressed="@(Toggle.Value ? (IsSelected() ? "true" : "false") : null)"
-        disabled="@(Disabled.Value)"
+        aria-busy="@(Loading.Value ? "true" : null)"
+        disabled="@(Disabled.Value || Loading.Value)"
         class="@(Classes(Variant.Value, Size.Value, Shape.Value, Toggle.Value, IsSelected()))"
         @onclick="() => HandleClick()"
         @attributes="Attributes">
     <span aria-hidden="true" class="pointer-events-none absolute inset-0 rounded-[inherit] bg-current opacity-0 transition-opacity duration-150 ease-m3-fast-effects group-hover/md-btn:opacity-[0.08] group-focus-visible/md-btn:opacity-[0.10] group-active/md-btn:opacity-[0.12] group-disabled/md-btn:opacity-0"></span>
-    <span class="relative inline-flex items-center justify-center gap-[inherit] [&>svg]:shrink-0">@render(ChildContent)</span>
+    <span class="relative inline-flex items-center justify-center gap-[inherit] [&>svg]:shrink-0">
+        @if (Loading.Value) {
+            <span data-slot="md-button-loader" aria-hidden="true" class="inline-flex shrink-0 items-center justify-center text-m3-primary" style="@(LoaderSizeStyle())">
+                @if (NormalizeLoadingIndicator(LoadingIndicator.Value) == "circular") {
+                    <svg viewBox="0 0 24 24" class="h-full w-full motion-safe:animate-[spin_1.5s_linear_infinite]">
+                        <circle cx="12" cy="12" r="9" pathLength="100" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                                class="motion-safe:animate-[m3-circular-indeterminate-dash_1.4s_cubic-bezier(0.4,0,0.2,1)_infinite]"></circle>
+                    </svg>
+                } else if (NormalizeLoadingIndicator(LoadingIndicator.Value) == "wavy") {
+                    <svg viewBox="0 0 48 48" class="h-full w-full origin-center motion-safe:animate-[m3-circular-wavy-rotate_6s_linear_infinite]">
+                        <circle cx="24" cy="24" r="18" pathLength="100" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"
+                                transform="rotate(-90 24 24)"
+                                style="animation-delay:-1.5s"
+                                class="opacity-30 motion-safe:animate-[m3-circular-wavy-track_6s_ease-in-out_infinite]"></circle>
+                        <path d="@(WavyLoaderPath)" pathLength="100" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"
+                              style="animation-delay:-1.5s"
+                              class="motion-safe:animate-[m3-circular-wavy-sweep_6s_ease-in-out_infinite]"></path>
+                    </svg>
+                } else {
+                    <span class="block h-full w-full bg-current motion-safe:animate-[m3-morph-spin_2.4s_ease-in-out_infinite]"></span>
+                }
+            </span>
+        }
+        @render(ChildContent)
+    </span>
 </button>
 
 @prop string Variant = "filled";
@@ -21,7 +47,10 @@
 @prop string Shape = "round";
 @prop string Type = "button";
 @prop bool Toggle = false;
+@prop bool AutoToggle = true;
 @prop bool Disabled = false;
+@prop bool Loading = false;
+@prop string LoadingIndicator = "morph";
 
 @code {
     /// <summary>Supported <see cref="Variant"/> values for <see cref="MdButton"/>.</summary>
@@ -94,8 +123,8 @@
         var sh = NormalizeShape(shape);
 
         const string baseClasses =
-            "group/md-btn relative inline-flex shrink-0 cursor-pointer items-center justify-center whitespace-nowrap font-medium select-none outline-none " +
-            "transition-[border-radius,background-color,color,box-shadow,border-color] duration-350 ease-m3-fast-spatial motion-reduce:transition-none " +
+            "group/md-btn relative inline-flex shrink-0 cursor-pointer items-center justify-center overflow-hidden whitespace-nowrap font-medium select-none outline-none " +
+            "transition-[width,border-radius,background-color,color,box-shadow,border-color] duration-350 ease-m3-fast-spatial motion-reduce:transition-none " +
             "focus-visible:ring-2 focus-visible:ring-m3-primary focus-visible:ring-offset-2 focus-visible:ring-offset-m3-surface " +
             "disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-m3-on-surface/12 disabled:text-m3-on-surface/38 disabled:shadow-none disabled:border-m3-on-surface/12";
 
@@ -165,14 +194,75 @@
         return baseClasses + " " + sizeClasses + " " + shapeClasses + " " + colorClasses;
     }
 
+    /// <summary>Supported <see cref="LoadingIndicator"/> values for <see cref="MdButton"/>.</summary>
+    public static class LoadingIndicators
+    {
+        public const string Morph = "morph";
+        public const string Circular = "circular";
+        public const string Wavy = "wavy";
+    }
+
+    private static readonly string WavyLoaderPath = BuildWavyLoaderPath();
+
+    private static string BuildWavyLoaderPath()
+    {
+        const int steps = 96;
+        const int waves = 8;
+        const double c = 24.0;
+        const double rBase = 18.0;
+        const double amp = 1.6;
+        var sb = new System.Text.StringBuilder(steps * 14);
+        for (var i = 0; i <= steps; i++)
+        {
+            var t = (2.0 * Math.PI * i) / steps;
+            var angle = t - Math.PI / 2.0;
+            var r = rBase + amp * Math.Sin(waves * t);
+            var x = c + r * Math.Cos(angle);
+            var y = c + r * Math.Sin(angle);
+            sb.Append(i == 0 ? 'M' : 'L');
+            sb.Append(Fmt(x)).Append(' ').Append(Fmt(y)).Append(' ');
+        }
+        sb.Append('Z');
+        return sb.ToString();
+    }
+
+    private static string Fmt(double v)
+    {
+        var scaled = (int)Math.Round(v * 10.0, MidpointRounding.AwayFromZero);
+        var whole = scaled / 10;
+        var frac = Math.Abs(scaled % 10);
+        return whole.ToString() + "." + frac.ToString();
+    }
+
+    /// <summary>Normalizes the loading indicator style to <c>morph</c>, <c>circular</c>, or <c>wavy</c>.</summary>
+    public static string NormalizeLoadingIndicator(string? indicator) => indicator switch
+    {
+        "circular" => "circular",
+        "wavy" => "wavy",
+        _ => "morph",
+    };
+
+    private string LoaderSizeStyle()
+    {
+        var px = NormalizeSize(Size.Value) switch
+        {
+            "xs" => "16px",
+            "md" => "22px",
+            "lg" => "28px",
+            "xl" => "34px",
+            _ => "18px",
+        };
+        return $"width:{px};height:{px}";
+    }
+
     private Signal<bool> ActiveSelected() => Selected ?? (localSelected ??= new Signal<bool>(DefaultSelected));
 
     private bool IsSelected() => Toggle.Value && ActiveSelected().Value;
 
     private void HandleClick()
     {
-        if (Disabled.Value) return;
-        if (Toggle.Value)
+        if (Disabled.Value || Loading.Value) return;
+        if (Toggle.Value && AutoToggle.Value)
         {
             var sig = ActiveSelected();
             var next = !sig.Peek();

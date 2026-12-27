@@ -36,6 +36,7 @@ public sealed class RegistryInstallTests
                 "mddialog",
                 "mddivider",
                 "mdfab",
+                "mdfloatingnavbar",
                 "mdgrid",
                 "mdhovercard",
                 "mdiconbutton",

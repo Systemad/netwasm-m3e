@@ -1,0 +1,143 @@
+@namespace NetWasmBlueprint
+@using System
+@* Individual destination button inside MdFloatingNavBar. Sits above the traveling pill indicator with smooth color transitions and no press-in scale distortion. *@
+<button @ref="btnEl"
+        type="button"
+        data-slot="md-floating-nav-item"
+        data-value="@(Value.Value)"
+        data-active="@(IsActive() ? "true" : "false")"
+        aria-current="@(IsActive() ? "page" : null)"
+        aria-label="@(AccessibleLabel())"
+        disabled="@(Disabled.Value)"
+        class="@(ButtonClasses())"
+        @onclick="() => HandleClick()"
+        @attributes="Attributes">
+    @if (ShowIcon()) {
+        <span data-slot="md-floating-nav-icon" class="@(IconClasses())">
+            @render(Icon)
+            @if (BadgeDot.Value) {
+                <span aria-hidden="true" class="absolute -end-0.5 -top-0.5 size-2 rounded-m3-full bg-m3-error"></span>
+            } else if (HasBadgeCount()) {
+                <span class="absolute -end-2 -top-1.5 inline-flex h-4 min-w-4 items-center justify-center rounded-m3-full bg-m3-error px-1 text-[10px] font-semibold leading-none text-m3-on-error">
+                    @(BadgeText())
+                </span>
+            }
+        </span>
+    }
+    @if (ShowLabel()) {
+        <span data-slot="md-floating-nav-label" class="@(LabelClasses())">
+            @(Label.Value)
+        </span>
+    }
+    @render(ChildContent)
+</button>
+
+@prop string Value = "";
+@prop string Label = "";
+@prop int? BadgeCount;
+@prop bool BadgeDot = false;
+@prop bool Disabled = false;
+
+@code {
+    /// <summary>Optional icon slot rendered inside the pill.</summary>
+    public Slot? Icon { get; set; }
+
+    /// <summary>Optional custom content slot.</summary>
+    public Slot? ChildContent { get; set; }
+
+    private MdFloatingNavBarContext? ctx;
+
+    partial void OnInit()
+    {
+        ctx = Use(MdFloatingNavBarContext.Context);
+        OnMount(() =>
+        {
+            if (btnEl is not null)
+            {
+                ctx?.RegisterItem(Value.Value, btnEl);
+            }
+        });
+        OnCleanup(() => ctx?.UnregisterItem(Value.Value));
+    }
+
+    private bool IsActive() => ctx is not null && ctx.ActiveValue() == Value.Value;
+
+    private string LabelMode() => ctx?.LabelMode() ?? "active";
+
+    private string Tone() => ctx?.Tone() ?? "standard";
+
+    private bool ShowIcon()
+    {
+        if (Icon is null) return false;
+        if (ctx is not null && ctx.ActiveIconOnly() && !IsActive()) return false;
+        return true;
+    }
+
+    private bool ShowLabel()
+    {
+        if (string.IsNullOrEmpty(Label.Value)) return false;
+        return LabelMode() switch
+        {
+            "always" => true,
+            "none" => false,
+            _ => IsActive(),
+        };
+    }
+
+    private bool HasBadgeCount() => BadgeCount.Value is int c && c > 0;
+
+    private string BadgeText() => BadgeCount.Value is int c ? (c > 99 ? "99+" : c.ToString()) : "";
+
+    private string IconClasses()
+    {
+        var anim = (ctx is not null && ctx.ActiveIconOnly() && IsActive())
+            ? " motion-safe:animate-[m3-nav-fade-in_220ms_cubic-bezier(0.2,0,0,1)]"
+            : "";
+        return "relative inline-flex shrink-0 items-center justify-center [&>svg]:size-5 [&>svg]:shrink-0" + anim;
+    }
+
+    private string LabelClasses()
+    {
+        var anim = LabelMode() == "active"
+            ? " motion-safe:animate-[m3-nav-fade-in_220ms_cubic-bezier(0.2,0,0,1)]"
+            : "";
+        return "whitespace-nowrap text-sm font-medium tracking-tight" + anim;
+    }
+
+    private string? AccessibleLabel() => ShowLabel() ? null : Label.Value;
+
+    private string ButtonClasses()
+    {
+        var active = IsActive();
+        var showLabel = ShowLabel();
+        var vibrant = Tone() == "vibrant";
+        var pillActive = ctx?.PillActive() ?? false;
+
+        var sizing = showLabel
+            ? "h-12 gap-2 px-4"
+            : "h-12 w-12 px-0";
+
+        string colors;
+        if (active)
+        {
+            var bg = pillActive
+                ? "bg-transparent"
+                : (vibrant ? "bg-m3-surface-container-lowest shadow-m3-1" : "bg-m3-secondary-container");
+            var fg = vibrant ? "text-m3-on-surface" : "text-m3-on-secondary-container";
+            colors = $"{bg} {fg}";
+        }
+        else
+        {
+            colors = vibrant
+                ? "bg-transparent text-m3-on-primary-container/80 hover:bg-m3-on-primary-container/10 hover:text-m3-on-primary-container"
+                : "bg-transparent text-m3-on-surface-variant hover:bg-m3-on-surface/8 hover:text-m3-on-surface";
+        }
+
+        return $"relative z-10 inline-flex shrink-0 cursor-pointer items-center justify-center rounded-[24px] outline-none transition-colors duration-250 ease-m3-default-effects focus-visible:ring-2 focus-visible:ring-m3-primary disabled:pointer-events-none disabled:opacity-38 motion-reduce:transition-none {sizing} {colors}";
+    }
+
+    private void HandleClick()
+    {
+        if (!Disabled.Value) ctx?.Select(Value.Value);
+    }
+}
