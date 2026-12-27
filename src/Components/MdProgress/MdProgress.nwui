@@ -1,6 +1,7 @@
 @namespace NetWasmBlueprint
 @using System
-@* Material Design 3 Expressive progress indicator supporting linear and circular shapes, flat and animated wavy variants, determinate and indeterminate states, track gap, and stop indicator. *@
+@using System.Text
+@* Material Design 3 Expressive progress indicator supporting linear and circular shapes, 1:1 pixel flat and wavy variants, customizable thickness, center slot content, and M3 two-segment indeterminate motion. *@
 <div role="progressbar"
      data-slot="md-progress"
      data-shape="@(NormalizeShape(Shape.Value))"
@@ -12,46 +13,172 @@
      class="@(RootClasses(Shape.Value))"
      @attributes="Attributes">
     @if (NormalizeShape(Shape.Value) == "circular") {
-        <svg viewBox="0 0 48 48"
-             aria-hidden="true"
-             class="@("size-12 " + (Value.Value is null ? "animate-spin motion-reduce:animate-none" : "-rotate-90"))">
-            <circle cx="24" cy="24" r="19" fill="none" stroke="currentColor" stroke-width="4" class="text-m3-secondary-container"></circle>
-            <circle cx="24" cy="24" r="19" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"
-                    class="text-m3-primary transition-[stroke-dashoffset] duration-350 ease-m3-default-spatial motion-reduce:transition-none"
-                    stroke-dasharray="119.4"
-                    stroke-dashoffset="@(CircularDashOffset())"></circle>
-        </svg>
-    } else if (NormalizeVariant(Variant.Value) == "wavy") {
-        <div class="relative flex h-3 w-full items-center gap-1">
-            <div data-slot="md-progress-active"
-                 class="relative h-3 overflow-hidden"
-                 style="@(ActiveWidthStyle())">
-                <svg viewBox="0 0 240 12"
-                     preserveAspectRatio="none"
-                     aria-hidden="true"
-                     class="h-3 w-[calc(100%+24px)] text-m3-primary motion-safe:animate-[m3-wave-slide_0.9s_linear_infinite]">
-                    <path d="M0 6 Q6 1 12 6 T24 6 T36 6 T48 6 T60 6 T72 6 T84 6 T96 6 T108 6 T120 6 T132 6 T144 6 T156 6 T168 6 T180 6 T192 6 T204 6 T216 6 T228 6 T240 6"
-                          fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"></path>
-                </svg>
-            </div>
-            <div class="relative h-1 flex-1 rounded-m3-full bg-m3-secondary-container">
-                <span aria-hidden="true" class="absolute end-0 top-1/2 size-1 -translate-y-1/2 rounded-m3-full bg-m3-primary"></span>
-            </div>
+        <div class="relative inline-flex items-center justify-center" style="@(CircularSizeStyle())">
+            <svg viewBox="@(CircularViewBox())"
+                 width="@(ClampedSize())"
+                 height="@(ClampedSize())"
+                 aria-hidden="true"
+                 class="@(CircularSvgClasses())">
+                @if (Value.Value is null) {
+                    <g>
+                        @if (NormalizeVariant(Variant.Value) == "wavy") {
+                            <g>
+                                <circle cx="@(Fmt(CircularCenter()))"
+                                        cy="@(Fmt(CircularCenter()))"
+                                        r="@(Fmt(CircularRadius()))"
+                                        pathLength="100"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="@(ClampedThickness())"
+                                        stroke-linecap="round"
+                                        transform="@(CircularTopTransform())"
+                                        class="text-m3-secondary-container motion-safe:animate-[m3-circular-wavy-track_6s_ease-in-out_infinite]"></circle>
+                                <path d="@(CircularWavyClosedPath())"
+                                      pathLength="100"
+                                      fill="none"
+                                      stroke="currentColor"
+                                      stroke-width="@(ClampedThickness())"
+                                      stroke-linecap="round"
+                                      stroke-linejoin="round"
+                                      class="text-m3-primary motion-safe:animate-[m3-circular-wavy-sweep_6s_ease-in-out_infinite]"></path>
+                            </g>
+                        } else {
+                            <circle cx="@(Fmt(CircularCenter()))"
+                                    cy="@(Fmt(CircularCenter()))"
+                                    r="@(Fmt(CircularRadius()))"
+                                    pathLength="100"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="@(ClampedThickness())"
+                                    stroke-linecap="round"
+                                    class="text-m3-primary motion-safe:animate-[m3-circular-indeterminate-dash_1.4s_cubic-bezier(0.4,0,0.2,1)_infinite]"></circle>
+                        }
+                    </g>
+                } else {
+                    <g>
+                        @if (HasCircularTrackArc()) {
+                            <path d="@(CircularTrackArcPath())"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  stroke-width="@(ClampedThickness())"
+                                  stroke-linecap="round"
+                                  class="text-m3-secondary-container"></path>
+                        }
+                        @if (HasCircularActiveArc()) {
+                            <g>
+                                @if (IsCircularWavyActive()) {
+                                    <path d="@(CircularWavyClosedPath())"
+                                          pathLength="100"
+                                          fill="none"
+                                          stroke="currentColor"
+                                          stroke-width="@(ClampedThickness())"
+                                          stroke-linecap="round"
+                                          stroke-linejoin="round"
+                                          stroke-dasharray="@(CircularWavyDeterminateDashArray())"
+                                          class="origin-center text-m3-primary motion-safe:animate-[m3-circular-spin-reverse_8s_linear_infinite]"></path>
+                                } else {
+                                    <path d="@(CircularActiveArcPath())"
+                                          fill="none"
+                                          stroke="currentColor"
+                                          stroke-width="@(ClampedThickness())"
+                                          stroke-linecap="round"
+                                          class="text-m3-primary"></path>
+                                }
+                            </g>
+                        }
+                    </g>
+                }
+            </svg>
+            @if (ChildContent is not null) {
+                <span data-slot="md-progress-content" class="pointer-events-none absolute inset-0 flex items-center justify-center text-xs font-medium tabular-nums text-m3-on-surface">
+                    @render(ChildContent)
+                </span>
+            }
         </div>
-    } else {
-        <div class="relative flex h-1.5 w-full items-center gap-1 overflow-hidden rounded-m3-full">
+    } else if (NormalizeVariant(Variant.Value) == "wavy") {
+        <div class="relative flex w-full items-center" style="@(LinearWavyContainerStyle())">
             @if (Value.Value is null) {
-                <div class="relative h-full w-full overflow-hidden rounded-m3-full bg-m3-secondary-container">
-                    <div data-slot="md-progress-active" class="h-full w-2/5 rounded-m3-full bg-m3-primary motion-safe:animate-[m3-progress-indeterminate_1.4s_linear_infinite]"></div>
+                <div class="relative flex h-full w-full items-center overflow-hidden">
+                    <div class="w-full rounded-m3-full bg-m3-secondary-container" style="@(LinearTrackStyle())"></div>
+                    <div data-slot="md-progress-active"
+                         class="absolute inset-y-0 flex items-center overflow-hidden bg-m3-surface motion-safe:animate-[m3-progress-indeterminate-primary_2.1s_linear_infinite]">
+                        <svg width="1200"
+                             height="@(LinearWavyHeight())"
+                             viewBox="@(LinearWavyViewBox())"
+                             aria-hidden="true"
+                             class="block shrink-0 text-m3-primary motion-safe:animate-[m3-wave-slide-24_0.8s_linear_infinite]">
+                            <path d="@(LinearWavePath(24))"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  stroke-width="@(ClampedThickness())"
+                                  stroke-linecap="round"></path>
+                        </svg>
+                    </div>
+                    <div class="absolute inset-y-0 flex items-center overflow-hidden bg-m3-surface motion-safe:animate-[m3-progress-indeterminate-secondary_2.1s_linear_1.15s_infinite_backwards]">
+                        <svg width="1200"
+                             height="@(LinearWavyHeight())"
+                             viewBox="@(LinearWavyViewBox())"
+                             aria-hidden="true"
+                             class="block shrink-0 text-m3-primary motion-safe:animate-[m3-wave-slide-24_0.8s_linear_infinite]">
+                            <path d="@(LinearWavePath(24))"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  stroke-width="@(ClampedThickness())"
+                                  stroke-linecap="round"></path>
+                        </svg>
+                    </div>
                 </div>
             } else {
-                <div class="flex h-full w-full items-center gap-1">
+                <div class="flex h-full w-full items-center gap-1.5">
+                    @if ((ComputePercent(Value.Value, Max.Value) ?? 0) > 0) {
+                        <div data-slot="md-progress-active"
+                             class="relative flex h-full shrink-0 items-center overflow-hidden"
+                             style="@(ActiveWidthStyle())">
+                            @if (ShouldFlattenLinearWave()) {
+                                <div class="w-full rounded-m3-full bg-m3-primary" style="@(LinearTrackStyle())"></div>
+                            } else {
+                                <svg width="1200"
+                                     height="@(LinearWavyHeight())"
+                                     viewBox="@(LinearWavyViewBox())"
+                                     aria-hidden="true"
+                                     class="block shrink-0 text-m3-primary motion-safe:animate-[m3-wave-slide-40_1s_linear_infinite]">
+                                    <path d="@(LinearWavePath(40))"
+                                          fill="none"
+                                          stroke="currentColor"
+                                          stroke-width="@(ClampedThickness())"
+                                          stroke-linecap="round"></path>
+                                </svg>
+                            }
+                        </div>
+                    }
+                    @if ((ComputePercent(Value.Value, Max.Value) ?? 0) < 100) {
+                        <div class="relative flex-1 rounded-m3-full bg-m3-secondary-container" style="@(LinearTrackStyle())">
+                            <span aria-hidden="true" class="absolute end-0 top-1/2 -translate-y-1/2 rounded-m3-full bg-m3-primary" style="@(StopDotStyle())"></span>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    } else {
+        <div class="relative flex w-full items-center overflow-hidden rounded-m3-full" style="@(LinearTrackStyle())">
+            @if (Value.Value is null) {
+                <div class="relative h-full w-full overflow-hidden rounded-m3-full bg-m3-secondary-container">
                     <div data-slot="md-progress-active"
-                         class="h-full rounded-m3-full bg-m3-primary transition-[width] duration-350 ease-m3-default-spatial motion-reduce:transition-none"
-                         style="@(ActiveWidthStyle())"></div>
-                    <div class="relative h-full flex-1 rounded-m3-full bg-m3-secondary-container">
-                        <span aria-hidden="true" class="absolute end-0.5 top-1/2 size-1 -translate-y-1/2 rounded-m3-full bg-m3-primary"></span>
-                    </div>
+                         class="absolute inset-y-0 rounded-m3-full bg-m3-primary motion-safe:animate-[m3-progress-indeterminate-primary_2.1s_linear_infinite]"></div>
+                    <div class="absolute inset-y-0 rounded-m3-full bg-m3-primary motion-safe:animate-[m3-progress-indeterminate-secondary_2.1s_linear_1.15s_infinite_backwards]"></div>
+                </div>
+            } else {
+                <div class="flex h-full w-full items-center gap-1.5">
+                    @if ((ComputePercent(Value.Value, Max.Value) ?? 0) > 0) {
+                        <div data-slot="md-progress-active"
+                             class="h-full shrink-0 rounded-m3-full bg-m3-primary"
+                             style="@(ActiveWidthStyle())"></div>
+                    }
+                    @if ((ComputePercent(Value.Value, Max.Value) ?? 0) < 100) {
+                        <div class="relative h-full flex-1 rounded-m3-full bg-m3-secondary-container">
+                            <span aria-hidden="true" class="absolute end-0 top-1/2 -translate-y-1/2 rounded-m3-full bg-m3-primary" style="@(StopDotStyle())"></span>
+                        </div>
+                    }
                 </div>
             }
         </div>
@@ -62,8 +189,16 @@
 @prop double Max = 100;
 @prop string Shape = "linear";
 @prop string Variant = "flat";
+@prop int Thickness = 4;
+@prop int Size = 48;
 
 @code {
+    private const double LinearAmplitude = 3.0;
+    private const double CircularAmplitude = 1.6;
+
+    /// <summary>Optional centered label inside circular progress.</summary>
+    public Slot? ChildContent { get; set; }
+
     /// <summary>Supported <see cref="Variant"/> values for <see cref="MdProgress"/>.</summary>
     public static class Variants
     {
@@ -71,11 +206,21 @@
         public const string Wavy = "wavy";
     }
 
+    /// <summary>Supported <see cref="Shape"/> values for <see cref="MdProgress"/>.</summary>
+    public static class Shapes
+    {
+        public const string Linear = "linear";
+        public const string Circular = "circular";
+    }
+
     /// <summary>Normalizes shape to <c>linear</c> or <c>circular</c>.</summary>
     public static string NormalizeShape(string? s) => s == "circular" ? "circular" : "linear";
 
     /// <summary>Normalizes variant to <c>flat</c> or <c>wavy</c>.</summary>
     public static string NormalizeVariant(string? v) => v == "wavy" ? "wavy" : "flat";
+
+    /// <summary>Clamps stroke thickness to 2..12px.</summary>
+    public static int ClampThickness(int thickness) => Math.Clamp(thickness, 2, 12);
 
     /// <summary>Computes clamped percentage (0..100) or null when indeterminate.</summary>
     public static int? ComputePercent(double? value, double max = 100)
@@ -85,21 +230,222 @@
         return (int)Math.Round((clamped / max) * 100.0, MidpointRounding.AwayFromZero);
     }
 
+    private int ClampedThickness() => ClampThickness(Thickness.Value);
+    private int ClampedSize() => Math.Clamp(Size.Value, 24, 128);
+
     private static string RootClasses(string? shape) =>
         NormalizeShape(shape) == "circular" ? "inline-flex items-center justify-center" : "flex w-full items-center";
 
     private string? PercentString() => ComputePercent(Value.Value, Max.Value)?.ToString();
 
-    private string ActiveWidthStyle()
+    private double ProgressFraction()
     {
-        var pct = ComputePercent(Value.Value, Max.Value) ?? 45;
-        return "width:" + pct.ToString() + "%";
+        if (Value.Value is null || Max.Value <= 0) return 0;
+        return Math.Clamp(Value.Value.Value / Max.Value, 0.0, 1.0);
     }
 
-    private string CircularDashOffset()
+    private string ActiveWidthStyle()
     {
-        var pct = ComputePercent(Value.Value, Max.Value) ?? 30;
-        var offset = (int)Math.Round(119.4 * (1.0 - (pct / 100.0)), MidpointRounding.AwayFromZero);
-        return offset.ToString();
+        var pct = ProgressFraction() * 100.0;
+        return "width:" + Fmt(pct) + "%";
+    }
+
+    private string LinearTrackStyle() => "height:" + ClampedThickness().ToString() + "px";
+
+    private int LinearWavyHeight() => ClampedThickness() + (int)(LinearAmplitude * 2);
+
+    private string LinearWavyContainerStyle() => "height:" + LinearWavyHeight().ToString() + "px";
+
+    private string LinearWavyViewBox() => "0 0 1200 " + LinearWavyHeight().ToString();
+
+    private string StopDotStyle()
+    {
+        var d = Math.Max(4, ClampedThickness() / 2);
+        return "width:" + d.ToString() + "px;height:" + d.ToString() + "px";
+    }
+
+    private bool ShouldFlattenLinearWave()
+    {
+        var pct = ComputePercent(Value.Value, Max.Value);
+        return pct is not null && (pct.Value <= 10 || pct.Value >= 95);
+    }
+
+    // Exact m3e linearWavyPath algorithm: 1:1 CSS pixels, quadratic curves per half-wavelength
+    private string LinearWavePath(int wavelength)
+    {
+        var y = LinearAmplitude + ClampedThickness() / 2.0;
+        var step = wavelength / 2.0;
+        var sb = new StringBuilder(1600);
+        sb.Append("M 0,").Append(Fmt(y));
+        var x = 0.0;
+        while (x < 1200.0)
+        {
+            var endX = x + step;
+            var endY = y + LinearAmplitude * Math.Sin((2.0 * Math.PI * endX) / wavelength);
+            var cpX = x + step / 2.0;
+            var cpY = y + LinearAmplitude * Math.Sin((2.0 * Math.PI * cpX) / wavelength);
+            sb.Append(" Q ").Append(Fmt(cpX)).Append(',').Append(Fmt(cpY))
+              .Append(' ').Append(Fmt(endX)).Append(',').Append(Fmt(endY));
+            x += step;
+        }
+        return sb.ToString();
+    }
+
+    private string CircularSizeStyle()
+    {
+        var s = ClampedSize().ToString();
+        return "width:" + s + "px;height:" + s + "px";
+    }
+
+    private string CircularViewBox()
+    {
+        var s = ClampedSize().ToString();
+        return "0 0 " + s + " " + s;
+    }
+
+    private double CircularCenter() => ClampedSize() / 2.0;
+
+    private double CircularRadius()
+    {
+        var amp = NormalizeVariant(Variant.Value) == "wavy" ? CircularAmplitude : 0.0;
+        return Math.Max(6.0, (ClampedSize() - ClampedThickness()) / 2.0 - amp);
+    }
+
+    private double SizeToDegrees(double px)
+    {
+        var r = CircularRadius();
+        return r > 0 ? px * (360.0 / (2.0 * Math.PI * r)) : 0;
+    }
+
+    private bool IsCircularWavyActive()
+    {
+        if (NormalizeVariant(Variant.Value) != "wavy") return false;
+        var pct = ComputePercent(Value.Value, Max.Value);
+        return pct is null || (pct.Value > 10 && pct.Value < 95);
+    }
+
+    private bool HasCircularActiveArc() => ProgressFraction() > 0.001;
+
+    private bool HasCircularTrackArc()
+    {
+        var frac = ProgressFraction();
+        if (frac >= 0.999) return false;
+        if (frac <= 0.001) return true;
+        var gapDeg = SizeToDegrees(ClampedThickness() + 4.0);
+        var startDeg = frac * 360.0 + gapDeg;
+        var endDeg = 360.0 - gapDeg;
+        return endDeg > startDeg + 1.0;
+    }
+
+    private string CircularTrackArcPath()
+    {
+        var frac = ProgressFraction();
+        if (frac <= 0.001)
+        {
+            return CircularFlatArcPath(0, 359.9);
+        }
+        var gapDeg = SizeToDegrees(ClampedThickness() + 4.0);
+        var startDeg = frac * 360.0 + gapDeg;
+        var endDeg = 360.0 - gapDeg;
+        return CircularFlatArcPath(startDeg, endDeg);
+    }
+
+    private string CircularActiveArcPath()
+    {
+        var frac = ProgressFraction();
+        var endDeg = Math.Min(359.9, frac * 360.0);
+        if (IsCircularWavyActive())
+        {
+            return CircularWavyArcPath(0, endDeg);
+        }
+        return CircularFlatArcPath(0, endDeg);
+    }
+
+    private string CircularFlatArcPath(double startDeg, double endDeg)
+    {
+        if (endDeg - startDeg >= 360.0) endDeg = startDeg + 359.9;
+        var c = CircularCenter();
+        var r = CircularRadius();
+        var sRad = (startDeg - 90.0) * (Math.PI / 180.0);
+        var eRad = (endDeg - 90.0) * (Math.PI / 180.0);
+        var sx = c + r * Math.Cos(sRad);
+        var sy = c + r * Math.Sin(sRad);
+        var ex = c + r * Math.Cos(eRad);
+        var ey = c + r * Math.Sin(eRad);
+        var largeArc = (endDeg - startDeg) > 180.0 ? "1" : "0";
+        return $"M {Fmt(sx)} {Fmt(sy)} A {Fmt(r)} {Fmt(r)} 0 {largeArc} 1 {Fmt(ex)} {Fmt(ey)}";
+    }
+
+    private string CircularSvgClasses()
+    {
+        if (Value.Value is not null) return "block";
+        return NormalizeVariant(Variant.Value) == "wavy"
+            ? "block origin-center motion-safe:animate-[m3-circular-wavy-rotate_6s_linear_infinite]"
+            : "block motion-safe:animate-[spin_1.5s_linear_infinite]";
+    }
+
+    private string CircularTopTransform()
+    {
+        var c = Fmt(CircularCenter());
+        return $"rotate(-90 {c} {c})";
+    }
+
+    private string CircularWavyDeterminateDashArray()
+    {
+        var pct = ProgressFraction() * 100.0;
+        return Fmt(pct) + " " + Fmt(100.0 - pct);
+    }
+
+    private string CircularWavyClosedPath()
+    {
+        var c = CircularCenter();
+        var rBase = CircularRadius();
+        var circumference = Math.PI * Math.Max(0, ClampedSize() - ClampedThickness());
+        var waves = Math.Max(5, (int)Math.Round(circumference / 15.0));
+        const int steps = 120;
+        var sb = new StringBuilder(steps * 14);
+        for (var i = 0; i <= steps; i++)
+        {
+            var t = (2.0 * Math.PI * i) / steps;
+            var angle = t - Math.PI / 2.0;
+            var r = rBase + CircularAmplitude * Math.Sin(waves * t);
+            var x = c + r * Math.Cos(angle);
+            var y = c + r * Math.Sin(angle);
+            sb.Append(i == 0 ? 'M' : 'L');
+            sb.Append(Fmt(x)).Append(' ').Append(Fmt(y)).Append(' ');
+        }
+        sb.Append('Z');
+        return sb.ToString();
+    }
+
+    private string CircularWavyArcPath(double startDeg, double endDeg)
+    {
+        var c = CircularCenter();
+        var rBase = CircularRadius();
+        var circumference = Math.PI * Math.Max(0, ClampedSize() - ClampedThickness());
+        var waves = Math.Max(5, (int)Math.Round(circumference / 15.0));
+        var span = Math.Max(1.0, endDeg - startDeg);
+        var steps = Math.Max(12, (int)Math.Ceiling(span / 2.5));
+        var sb = new StringBuilder(steps * 14);
+        for (var i = 0; i <= steps; i++)
+        {
+            var deg = startDeg + (span * i) / steps;
+            var t = deg * (Math.PI / 180.0);
+            var angle = t - Math.PI / 2.0;
+            var r = rBase + CircularAmplitude * Math.Sin(waves * t);
+            var x = c + r * Math.Cos(angle);
+            var y = c + r * Math.Sin(angle);
+            sb.Append(i == 0 ? 'M' : 'L');
+            sb.Append(Fmt(x)).Append(' ').Append(Fmt(y)).Append(' ');
+        }
+        return sb.ToString();
+    }
+
+    private static string Fmt(double v)
+    {
+        var scaled = (int)Math.Round(v * 10.0, MidpointRounding.AwayFromZero);
+        var sign = scaled < 0 ? "-" : "";
+        var abs = Math.Abs(scaled);
+        return sign + (abs / 10).ToString() + "." + (abs % 10).ToString();
     }
 }

@@ -157,14 +157,63 @@
 }
 
 /* M3 Expressive wavy progress & morphing loading indicator animations */
-@keyframes m3-wave-slide {
-  from { transform: translateX(0); }
-  to { transform: translateX(-24px); }
+@keyframes m3-wave-slide-40 {
+  from { transform: translateX(-40px); }
+  to { transform: translateX(0); }
 }
 
-@keyframes m3-progress-indeterminate {
-  0% { transform: translateX(-100%); }
-  100% { transform: translateX(250%); }
+@keyframes m3-wave-slide-24 {
+  from { transform: translateX(-24px); }
+  to { transform: translateX(0); }
+}
+
+@keyframes m3-progress-indeterminate-primary {
+  0% { inset-inline-start: -145.167%; width: 8%; }
+  20% { inset-inline-start: -113.333%; width: 48%; }
+  60% { inset-inline-start: 56.333%; width: 78%; }
+  100% { inset-inline-start: 100%; width: 8%; }
+}
+
+@keyframes m3-progress-indeterminate-secondary {
+  0% { inset-inline-start: -54.888%; width: 8%; }
+  20% { inset-inline-start: -20%; width: 48%; }
+  60% { inset-inline-start: 60%; width: 78%; }
+  100% { inset-inline-start: 160%; width: 8%; }
+}
+
+@keyframes m3-circular-indeterminate-dash {
+  0% { stroke-dasharray: 8 100; stroke-dashoffset: 0; }
+  50% { stroke-dasharray: 62 100; stroke-dashoffset: -18; }
+  100% { stroke-dasharray: 8 100; stroke-dashoffset: -92; }
+}
+
+@keyframes m3-circular-spin-reverse {
+  from { transform: rotate(360deg); stroke-dashoffset: 0; }
+  to { transform: rotate(0deg); stroke-dashoffset: -100; }
+}
+
+@keyframes m3-circular-wavy-rotate {
+  0% { transform: rotate(0deg); }
+  5% { transform: rotate(144deg); }
+  25% { transform: rotate(360deg); }
+  30% { transform: rotate(504deg); }
+  50% { transform: rotate(720deg); }
+  55% { transform: rotate(864deg); }
+  75% { transform: rotate(1080deg); }
+  80% { transform: rotate(1224deg); }
+  100% { transform: rotate(1440deg); }
+}
+
+@keyframes m3-circular-wavy-sweep {
+  0% { stroke-dasharray: 10 100; }
+  50% { stroke-dasharray: 82 100; }
+  100% { stroke-dasharray: 10 100; }
+}
+
+@keyframes m3-circular-wavy-track {
+  0% { stroke-dasharray: 72 100; stroke-dashoffset: -19; }
+  50% { stroke-dasharray: 0 100; stroke-dashoffset: -91; }
+  100% { stroke-dasharray: 72 100; stroke-dashoffset: -19; }
 }
 
 @keyframes m3-morph-spin {

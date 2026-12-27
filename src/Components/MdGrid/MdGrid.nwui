@@ -1,0 +1,131 @@
+@namespace NetWasmBlueprint
+@using System
+@* Responsive typed CSS grid container with breakpoint column props, spacing presets, and alignment. *@
+<div data-slot="md-grid"
+     data-cols="@(ClampCols(Cols.Value))"
+     class="@(BuildClasses())"
+     @attributes="Attributes">
+    @render(ChildContent)
+</div>
+
+@prop int Cols = 1;
+@prop int? Sm;
+@prop int? Md;
+@prop int? Lg;
+@prop string Gap = "md";
+@prop string Align = "stretch";
+
+@code {
+    /// <summary>Grid children.</summary>
+    public Slot? ChildContent { get; set; }
+
+    /// <summary>Supported <see cref="Gap"/> values for <see cref="MdGrid"/>.</summary>
+    public static class Gaps
+    {
+        public const string None = "none";
+        public const string Xs = "xs";
+        public const string Sm = "sm";
+        public const string Md = "md";
+        public const string Lg = "lg";
+        public const string Xl = "xl";
+    }
+
+    /// <summary>Supported <see cref="Align"/> values for <see cref="MdGrid"/>.</summary>
+    public static class Alignments
+    {
+        public const string Start = "start";
+        public const string Center = "center";
+        public const string End = "end";
+        public const string Stretch = "stretch";
+    }
+
+    /// <summary>Clamps column count to 1..12.</summary>
+    public static int ClampCols(int cols) => Math.Clamp(cols, 1, 12);
+
+    private string BuildClasses()
+    {
+        var baseCols = ClampCols(Cols.Value) switch
+        {
+            1 => "grid-cols-1",
+            2 => "grid-cols-2",
+            3 => "grid-cols-3",
+            4 => "grid-cols-4",
+            5 => "grid-cols-5",
+            6 => "grid-cols-6",
+            7 => "grid-cols-7",
+            8 => "grid-cols-8",
+            9 => "grid-cols-9",
+            10 => "grid-cols-10",
+            11 => "grid-cols-11",
+            _ => "grid-cols-12",
+        };
+
+        var smCols = Sm.Value is int sm ? ClampCols(sm) switch
+        {
+            1 => "sm:grid-cols-1",
+            2 => "sm:grid-cols-2",
+            3 => "sm:grid-cols-3",
+            4 => "sm:grid-cols-4",
+            5 => "sm:grid-cols-5",
+            6 => "sm:grid-cols-6",
+            7 => "sm:grid-cols-7",
+            8 => "sm:grid-cols-8",
+            9 => "sm:grid-cols-9",
+            10 => "sm:grid-cols-10",
+            11 => "sm:grid-cols-11",
+            _ => "sm:grid-cols-12",
+        } : "";
+
+        var mdCols = Md.Value is int md ? ClampCols(md) switch
+        {
+            1 => "md:grid-cols-1",
+            2 => "md:grid-cols-2",
+            3 => "md:grid-cols-3",
+            4 => "md:grid-cols-4",
+            5 => "md:grid-cols-5",
+            6 => "md:grid-cols-6",
+            7 => "md:grid-cols-7",
+            8 => "md:grid-cols-8",
+            9 => "md:grid-cols-9",
+            10 => "md:grid-cols-10",
+            11 => "md:grid-cols-11",
+            _ => "md:grid-cols-12",
+        } : "";
+
+        var lgCols = Lg.Value is int lg ? ClampCols(lg) switch
+        {
+            1 => "lg:grid-cols-1",
+            2 => "lg:grid-cols-2",
+            3 => "lg:grid-cols-3",
+            4 => "lg:grid-cols-4",
+            5 => "lg:grid-cols-5",
+            6 => "lg:grid-cols-6",
+            7 => "lg:grid-cols-7",
+            8 => "lg:grid-cols-8",
+            9 => "lg:grid-cols-9",
+            10 => "lg:grid-cols-10",
+            11 => "lg:grid-cols-11",
+            _ => "lg:grid-cols-12",
+        } : "";
+
+        var gapClass = Gap.Value switch
+        {
+            "none" => "gap-0",
+            "xs" => "gap-1.5",
+            "sm" => "gap-2.5",
+            "lg" => "gap-6",
+            "xl" => "gap-8",
+            _ => "gap-4",
+        };
+
+        var alignClass = Align.Value switch
+        {
+            "start" => "items-start",
+            "center" => "items-center",
+            "end" => "items-end",
+            _ => "items-stretch",
+        };
+
+        return $"grid w-full {baseCols} {smCols} {mdCols} {lgCols} {gapClass} {alignClass}";
+    }
+}

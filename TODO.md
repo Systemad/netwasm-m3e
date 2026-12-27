@@ -1,8 +1,8 @@
 # M3 Expressive Component Roadmap
 
-Tracks planned Material Design 3 Expressive components for `explore/m3-expressive`.
+Tracks Material Design 3 Expressive components in this library (44 implemented).
 Design specs: [google-m3-expressive-design-skill](https://github.com/abhixv/google-m3-expressive-design-skill) & [matraic/m3e](https://github.com/matraic/m3e).
-Logic borrowed from `NwUi.Primitives` (`0.23.0`) and `NetWasm.UI.Kit` (`0.3.0`) wherever applicable.
+Built on `NwUi` / `NwUi.Primitives` (`0.24.0`) and `NetWasm.UI.Kit` (`0.4.0`).
 
 ---
 
@@ -59,17 +59,20 @@ Logic borrowed from `NwUi.Primitives` (`0.23.0`) and `NetWasm.UI.Kit` (`0.3.0`) 
 - [x] `MdTooltip` — plain & rich M3 tooltips (`NwUi.Primitives` `Tooltip`)
 - [x] `MdAccordion` — M3E separated cards morphing corners on expand (`NwUi.Primitives` `Accordion`)
 - [x] `MdSearchBar` — full-pill search bar + filterable view (`NwUi.Primitives` `Command`)
+- [x] `MdHoverCard` — rich hover preview card (`NwUi.Primitives` `Tooltip`)
 - [-] `MdFabMenu` — *Not planned for now*
 
 ---
 
-## Batch D — Tier 3 Data & Dates *(5 done, 3 deferred)*
+## Batch D — Tier 3 Data, Layout & Dates *(7 done, 3 deferred)*
 
 - [x] `MdTable` — basic composable M3E table (also powers Docs `ApiTable`)
 - [x] `MdDataTable` — typed sortable, filterable, paginated data table
 - [x] `MdPaginator` — item range readout & RTL-aware first/prev/next/last controls
+- [x] `MdGrid` (`MdGridItem`) — typed responsive CSS grid & column/row span wrapper
+- [x] `MdSurface` — M3 tonal surface container (`surface`..`highest`, elevations, `Expand`)
 - [-] `MdCalendar` — deferred
 - [-] `MdDatePicker` — deferred
 - [-] `MdCombobox` — deferred
 - [x] `MdStepper` — horizontal & vertical M3 stepper with step states & panels
-- [x] `MdCarousel` — M3E snap-scrolling multi-browse / hero carousel
+- [x] `MdCarousel` — M3E dynamic-width multi-browse, hero & paged carousel

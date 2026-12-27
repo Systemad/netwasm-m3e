@@ -165,7 +165,48 @@ public sealed class M3BatchCDTests
                 new MdHoverCardContent { ChildContent = new Slot("Preview card") })),
         });
         await Assert.That(hcView.Find("[data-slot=md-hover-card-trigger]").Text).IsEqualTo("@m3e");
+        hcView.Dispose();
         await Assert.That(MdDivider.Classes("horizontal", inset: true)).DoesNotContain("w-full");
         await Assert.That(MdLoadingIndicator.NormalizeVariant("star")).IsEqualTo("star");
+
+        using var surfView = TestRenderer.Render(new MdSurface
+        {
+            Tone = MdSurface.Tones.High,
+            Elevation = 2,
+            Outlined = true,
+            Expand = true,
+            ChildContent = new Slot("Surface body"),
+        });
+        var surfEl = surfView.Find("[data-slot=md-surface]");
+        await Assert.That(surfEl.GetAttribute("data-tone")).IsEqualTo("high");
+        await Assert.That(surfEl.GetAttribute("data-elevation")).IsEqualTo("2");
+        await Assert.That(surfEl.GetAttribute("data-expand")).IsEqualTo("true");
+        surfView.Dispose();
+
+        using var gridView = TestRenderer.Render(new MdGrid
+        {
+            Cols = 1,
+            Md = 12,
+            Gap = MdGrid.Gaps.Lg,
+            ChildContent = new Slot(() => Spread(
+                new MdGridItem { Full = true, ChildContent = new Slot("Header") },
+                new MdGridItem { MdColSpan = 8, ChildContent = new Slot("Main") })),
+        });
+        await Assert.That(gridView.Find("[data-slot=md-grid]").GetAttribute("data-cols")).IsEqualTo("1");
+        await Assert.That(gridView.FindAll("[data-slot=md-grid-item]").Count).IsEqualTo(2);
+        gridView.Dispose();
+
+        using var progView = TestRenderer.Render(new MdProgress
+        {
+            Shape = MdProgress.Shapes.Circular,
+            Variant = MdProgress.Variants.Wavy,
+            Value = 50,
+            Thickness = 8,
+            ChildContent = new Slot("50"),
+        });
+        await Assert.That(progView.Find("[data-slot=md-progress]").GetAttribute("aria-valuenow")).IsEqualTo("50");
+        await Assert.That(progView.Find("[data-slot=md-progress-content]").Text).IsEqualTo("50");
+        await Assert.That(MdProgress.ClampThickness(20)).IsEqualTo(12);
+        progView.Dispose();
     }
 }

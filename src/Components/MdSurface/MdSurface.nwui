@@ -1,0 +1,116 @@
+@namespace NetWasmBlueprint
+@using System
+@* Material Design 3 tonal surface container for contained regions with surface-container hierarchy, elevation, corner shape, outline, and expand fill. *@
+<div data-slot="md-surface"
+     data-tone="@(NormalizeTone(Tone.Value))"
+     data-elevation="@(ClampElevation(Elevation.Value))"
+     data-expand="@(Expand.Value ? "true" : "false")"
+     class="@(BuildClasses())"
+     @attributes="Attributes">
+    @render(ChildContent)
+</div>
+
+@prop string Tone = "default";
+@prop int Elevation = 0;
+@prop string Shape = "md";
+@prop string Padding = "default";
+@prop bool Outlined = false;
+@prop bool Expand = false;
+
+@code {
+    /// <summary>Surface body content.</summary>
+    public Slot? ChildContent { get; set; }
+
+    /// <summary>Supported <see cref="Tone"/> values for <see cref="MdSurface"/>.</summary>
+    public static class Tones
+    {
+        public const string Surface = "surface";
+        public const string Lowest = "lowest";
+        public const string Low = "low";
+        public const string Default = "default";
+        public const string High = "high";
+        public const string Highest = "highest";
+        public const string Primary = "primary";
+        public const string Secondary = "secondary";
+        public const string Tertiary = "tertiary";
+    }
+
+    /// <summary>Supported <see cref="Shape"/> values for <see cref="MdSurface"/>.</summary>
+    public static class Shapes
+    {
+        public const string None = "none";
+        public const string Xs = "xs";
+        public const string Sm = "sm";
+        public const string Md = "md";
+        public const string Lg = "lg";
+        public const string Xl = "xl";
+        public const string Full = "full";
+    }
+
+    /// <summary>Supported <see cref="Padding"/> values for <see cref="MdSurface"/>.</summary>
+    public static class Paddings
+    {
+        public const string None = "none";
+        public const string Sm = "sm";
+        public const string Default = "default";
+        public const string Lg = "lg";
+    }
+
+    /// <summary>Normalizes the surface tone.</summary>
+    public static string NormalizeTone(string? t) => t switch
+    {
+        "surface" or "lowest" or "low" or "default" or "high" or "highest" or "primary" or "secondary" or "tertiary" => t,
+        _ => "default",
+    };
+
+    /// <summary>Clamps elevation to 0..3.</summary>
+    public static int ClampElevation(int level) => Math.Clamp(level, 0, 3);
+
+    private string BuildClasses()
+    {
+        var toneClass = NormalizeTone(Tone.Value) switch
+        {
+            "surface" => "bg-m3-surface text-m3-on-surface",
+            "lowest" => "bg-m3-surface-container-lowest text-m3-on-surface",
+            "low" => "bg-m3-surface-container-low text-m3-on-surface",
+            "high" => "bg-m3-surface-container-high text-m3-on-surface",
+            "highest" => "bg-m3-surface-container-highest text-m3-on-surface",
+            "primary" => "bg-m3-primary-container text-m3-on-primary-container",
+            "secondary" => "bg-m3-secondary-container text-m3-on-secondary-container",
+            "tertiary" => "bg-m3-tertiary-container text-m3-on-tertiary-container",
+            _ => "bg-m3-surface-container text-m3-on-surface",
+        };
+
+        var elevationClass = ClampElevation(Elevation.Value) switch
+        {
+            1 => "shadow-m3-1",
+            2 => "shadow-m3-2",
+            3 => "shadow-m3-3",
+            _ => "",
+        };
+
+        var shapeClass = Shape.Value switch
+        {
+            "none" => "rounded-none",
+            "xs" => "rounded-m3-xs",
+            "sm" => "rounded-m3-sm",
+            "lg" => "rounded-m3-lg",
+            "xl" => "rounded-m3-xl",
+            "full" => "rounded-m3-full",
+            _ => "rounded-m3-md",
+        };
+
+        var paddingClass = Padding.Value switch
+        {
+            "none" => "p-0",
+            "sm" => "p-3",
+            "lg" => "p-6",
+            _ => "p-4",
+        };
+
+        var borderClass = Outlined.Value ? "border border-m3-outline-variant" : "";
+        var expandClass = Expand.Value ? "flex-1 h-full w-full" : "";
+
+        return $"block transition-colors duration-200 ease-m3-default-effects {toneClass} {elevationClass} {shapeClass} {paddingClass} {borderClass} {expandClass}";
+    }
+}

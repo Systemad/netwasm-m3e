@@ -1,0 +1,15 @@
+{
+  "name": "mdgrid",
+  "title": "MdGrid",
+  "description": "Responsive typed CSS grid layout wrapper (MdGrid and MdGridItem) with column counts, spans, gaps, and alignment.",
+  "files": [
+    "MdGrid.nwui",
+    "MdGridItem.nwui"
+  ],
+  "dependencies": {
+    "nuget": [
+      "NwUi"
+    ]
+  },
+  "registryDependencies": []
+}

@@ -18,7 +18,7 @@
         <MdMenu>
             <MdMenuTrigger Variant="outlined">Vibrant menu</MdMenuTrigger>
             <MdMenuContent Variant="vibrant">
-                <MdMenuItem OnSelect="@(_ => lastAction.Value = "Sparkle")"><Icon Of="@Lucide.Sparkles" /><span>Expressive</span></MdMenuItem>
+                <MdMenuItem OnSelect="@(_ => lastAction.Value = "Expressive")"><Icon Of="@Lucide.Sparkles" /><span>Expressive</span></MdMenuItem>
                 <MdMenuItem OnSelect="@(_ => lastAction.Value = "Bookmark")"><Icon Of="@Lucide.Bookmark" /><span>Save preset</span></MdMenuItem>
             </MdMenuContent>
         </MdMenu>
@@ -42,12 +42,33 @@
 
     private const string BasicSource = """
         <MdMenu>
-            <MdMenuTrigger>Actions</MdMenuTrigger>
+            <MdMenuTrigger Variant="tonal">Actions</MdMenuTrigger>
             <MdMenuContent>
-                <MdMenuItem OnSelect="@(_ => {})">Edit</MdMenuItem>
+                <MdMenuLabel>Document</MdMenuLabel>
+                <MdMenuItem OnSelect="@(_ => lastAction.Value = "Edit")">
+                    <Icon Of="@Lucide.Pencil" /><span>Edit</span>
+                </MdMenuItem>
+                <MdMenuItem OnSelect="@(_ => lastAction.Value = "Share")">
+                    <Icon Of="@Lucide.Share2" /><span>Share</span>
+                </MdMenuItem>
                 <MdMenuSeparator />
-                <MdMenuItem OnSelect="@(_ => {})">Download</MdMenuItem>
+                <MdMenuItem OnSelect="@(_ => lastAction.Value = "Download")">
+                    <Icon Of="@Lucide.Download" /><span>Download</span>
+                </MdMenuItem>
             </MdMenuContent>
         </MdMenu>
+
+        <MdMenu>
+            <MdMenuTrigger Variant="outlined">Vibrant menu</MdMenuTrigger>
+            <MdMenuContent Variant="vibrant">
+                <MdMenuItem OnSelect="@(_ => lastAction.Value = "Expressive")">
+                    <Icon Of="@Lucide.Sparkles" /><span>Expressive</span>
+                </MdMenuItem>
+                <MdMenuItem OnSelect="@(_ => lastAction.Value = "Save preset")">
+                    <Icon Of="@Lucide.Bookmark" /><span>Save preset</span>
+                </MdMenuItem>
+            </MdMenuContent>
+        </MdMenu>
+        <span>Last action: @(lastAction.Value)</span>
         """;
 }

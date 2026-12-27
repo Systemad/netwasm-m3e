@@ -79,8 +79,8 @@
                 }
                 <MdButton Variant="tonal" Size="xs" OnClick="@(() => motionTest.Value = !motionTest.Value)">Test spring</MdButton>
             </div>
-            <div class="relative h-9 w-full max-w-xs overflow-hidden rounded-m3-full bg-m3-surface-container-highest p-1">
-                <div class="@("h-7 w-20 rounded-m3-full bg-m3-primary transition-transform duration-500 ease-m3-fast-spatial motion-reduce:transition-none " + (motionTest.Value ? "translate-x-44 rtl:-translate-x-44" : "translate-x-0"))"></div>
+            <div class="relative h-9 w-80 max-w-full overflow-hidden rounded-m3-full bg-m3-surface-container-highest p-1">
+                <div class="@("h-7 w-20 rounded-m3-full bg-m3-primary transition-transform duration-500 ease-m3-fast-spatial motion-reduce:transition-none " + (motionTest.Value ? "translate-x-[232px] rtl:-translate-x-[232px]" : "translate-x-0"))"></div>
             </div>
         </section>
     </div>

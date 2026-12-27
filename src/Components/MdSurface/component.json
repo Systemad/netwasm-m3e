@@ -1,0 +1,14 @@
+{
+  "name": "mdsurface",
+  "title": "MdSurface",
+  "description": "Material Design 3 tonal surface container with surface-container hierarchy, elevation, shape, padding, outline, and expand fill.",
+  "files": [
+    "MdSurface.nwui"
+  ],
+  "dependencies": {
+    "nuget": [
+      "NwUi"
+    ]
+  },
+  "registryDependencies": []
+}

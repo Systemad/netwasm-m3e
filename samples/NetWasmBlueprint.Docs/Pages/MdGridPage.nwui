@@ -1,0 +1,76 @@
+@namespace NetWasmBlueprint.Docs.Pages
+@using NetWasmBlueprint
+@using NetWasmBlueprint.Docs.Shared
+<DocPage RegistryName="mdgrid" Title="Grid">
+    <Example Title="Responsive columns" Source="@ResponsiveSource">
+        <MdGrid Cols="@(1)" Sm="@(2)" Md="@(3)" Gap="md" data-testid="md-grid-responsive">
+            <MdSurface Tone="low" Outlined="@(true)">Column 1</MdSurface>
+            <MdSurface Tone="low" Outlined="@(true)">Column 2</MdSurface>
+            <MdSurface Tone="low" Outlined="@(true)">Column 3</MdSurface>
+            <MdSurface Tone="low" Outlined="@(true)">Column 4</MdSurface>
+            <MdSurface Tone="low" Outlined="@(true)">Column 5</MdSurface>
+            <MdSurface Tone="low" Outlined="@(true)">Column 6</MdSurface>
+        </MdGrid>
+    </Example>
+
+    <Example Title="Asymmetric spans & full-width header" Source="@SpansSource">
+        <MdGrid Cols="@(1)" Md="@(12)" Gap="md" data-testid="md-grid-spans">
+            <MdGridItem Full="@(true)">
+                <MdSurface Tone="primary">Full-width header (Full="true")</MdSurface>
+            </MdGridItem>
+            <MdGridItem MdColSpan="@(8)">
+                <MdSurface Tone="default" Expand="@(true)">Main content (MdColSpan="8")</MdSurface>
+            </MdGridItem>
+            <MdGridItem MdColSpan="@(4)">
+                <MdSurface Tone="high" Expand="@(true)">Sidebar (MdColSpan="4")</MdSurface>
+            </MdGridItem>
+        </MdGrid>
+    </Example>
+
+    <ApiTable Title="MdGrid Props" Rows="@GridProps" />
+    <ApiTable Title="MdGridItem Props" Rows="@ItemProps" />
+</DocPage>
+
+@code {
+    private static readonly ApiTable.ApiRow[] GridProps =
+    [
+        new("Cols", "int", "1", "Base column count (1..12)."),
+        new("Sm", "int?", "null", "Columns at sm breakpoint (1..12)."),
+        new("Md", "int?", "null", "Columns at md breakpoint (1..12)."),
+        new("Lg", "int?", "null", "Columns at lg breakpoint (1..12)."),
+        new("Gap", "string", "\"md\"", "Grid gap: none, xs, sm, md, lg, xl."),
+        new("Align", "string", "\"stretch\"", "Cross-axis alignment: start, center, end, stretch."),
+    ];
+
+    private static readonly ApiTable.ApiRow[] ItemProps =
+    [
+        new("ColSpan", "int?", "null", "Base column span (1..12)."),
+        new("SmColSpan", "int?", "null", "Column span at sm breakpoint (1..12)."),
+        new("MdColSpan", "int?", "null", "Column span at md breakpoint (1..12)."),
+        new("LgColSpan", "int?", "null", "Column span at lg breakpoint (1..12)."),
+        new("RowSpan", "int?", "null", "Row span (1..6)."),
+        new("Full", "bool", "false", "Spans all columns (col-span-full)."),
+    ];
+
+    private const string ResponsiveSource = """
+        <MdGrid Cols="1" Sm="2" Md="3" Gap="md">
+            <MdSurface Tone="low" Outlined="@(true)">Column 1</MdSurface>
+            <MdSurface Tone="low" Outlined="@(true)">Column 2</MdSurface>
+            <MdSurface Tone="low" Outlined="@(true)">Column 3</MdSurface>
+        </MdGrid>
+        """;
+
+    private const string SpansSource = """
+        <MdGrid Cols="1" Md="12" Gap="md">
+            <MdGridItem Full="@(true)">
+                <MdSurface Tone="primary">Full-width header</MdSurface>
+            </MdGridItem>
+            <MdGridItem MdColSpan="8">
+                <MdSurface Tone="default" Expand="@(true)">Main content</MdSurface>
+            </MdGridItem>
+            <MdGridItem MdColSpan="4">
+                <MdSurface Tone="high" Expand="@(true)">Sidebar</MdSurface>
+            </MdGridItem>
+        </MdGrid>
+        """;
+}

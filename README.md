@@ -1,14 +1,14 @@
-# NetWasm M3E (`explore/m3-expressive`)
+# NetWasm M3E
 
-Personal **Material Design 3 Expressive** component registry for [NetWasm.UI](https://github.com/matengo/NetWasm.UI).
+A **Material Design 3 Expressive** component library and source registry for [NetWasm.UI](https://github.com/matengo/NetWasm.UI).
 
-Built on **[NetWasm](https://github.com/matengo/NetWasm)**, **[NetWasm.UI](https://github.com/matengo/NetWasm.UI)**, and **[NetWasm.UI.Kit](https://github.com/matengo/NetWasm.UI.Kit)** (`v0.3.0`) — all credit for the runtime, UI framework, CLI, Tailwind pipeline, and registry tooling belongs to those projects. Design spec and web references: [google-m3-expressive-design-skill](https://github.com/abhixv/google-m3-expressive-design-skill) and [matraic/m3e](https://github.com/matraic/m3e).
+Built on **[NetWasm](https://github.com/matengo/NetWasm)** (`0.18.1`), **[NetWasm.UI](https://github.com/matengo/NetWasm.UI)** (`0.24.0`), and **[NetWasm.UI.Kit](https://github.com/matengo/NetWasm.UI.Kit)** (`0.4.0`) — all credit for the WebAssembly runtime, reactive UI framework, headless primitives, CLI, Tailwind pipeline, and registry tooling belongs to those projects. Material Design 3 Expressive spec and web references: [google-m3-expressive-design-skill](https://github.com/abhixv/google-m3-expressive-design-skill) and [matraic/m3e](https://github.com/matraic/m3e).
 
-## What's in this branch
+## Highlights
 
-- **Tokens**: [src/Styles/m3.css](src/Styles/m3.css) — 26 M3 tonal color roles, 10-step Expressive corner radii, 6 spatial/effects spring curves (`expressive` & `standard`), M3 elevations.
-- **Registry (`src/Components/`, 8 entries)**: `mdtheme`, `mdbutton`, `mdbuttongroup`, `mdswitch`, `mdcard`, `mdtabs`, `mdbadge`, `mdchip`.
-- **Dynamic Theme Engine**: Pure C# OKLCH generator in `MdTheme` supporting any seed color, all 9 official M3 scheme variants (`tonal-spot`, `expressive`, `vibrant`, `neutral`, `monochrome`, `fidelity`, `content`, `rainbow`, `fruit-salad`), and 3 contrast levels (`standard`, `medium`, `high`).
+- **44 M3 Expressive registry components** (`src/Components/`): actions, inputs & selection, adaptive navigation & shell, overlays & feedback, and data & layout (`MdGrid`, `MdSurface`, `MdDataTable`, `MdCarousel`, wavy `MdProgress`, etc.).
+- **Pure M3 tokens** ([src/Styles/m3.css](src/Styles/m3.css)): 26 tonal OKLCH color roles, 10-step Expressive corner radii, 6 spatial/effects spring curves (`expressive` & `standard`), elevations, and RTL logical properties.
+- **Dynamic Theme Engine** (`MdTheme`): pure C# OKLCH generator (zero JS) supporting any hex seed, all 9 official M3 scheme variants, 3 contrast levels, and light/dark modes.
 
 ## Local dev
 

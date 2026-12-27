@@ -36,6 +36,7 @@ public sealed class RegistryInstallTests
                 "mddialog",
                 "mddivider",
                 "mdfab",
+                "mdgrid",
                 "mdhovercard",
                 "mdiconbutton",
                 "mdlist",
@@ -54,6 +55,7 @@ public sealed class RegistryInstallTests
                 "mdsnackbar",
                 "mdsplitbutton",
                 "mdstepper",
+                "mdsurface",
                 "mdswitch",
                 "mdtable",
                 "mdtabs",
@@ -131,7 +133,7 @@ public sealed class RegistryInstallTests
             await Assert.That(await File.ReadAllTextAsync(themeCs)).Contains("namespace ConsumerApp.Components.UI.Blueprint;");
 
             // 6. Verify the fresh consumer compiles cleanly with official Kit 0.3.0 components and all @blueprint M3 components without name conflicts.
-            var compile = await RunDotnetAsync(repoRoot, "build", csprojPath, "-c", "Release");
+            var compile = await RunDotnetAsync(repoRoot, "build", csprojPath);
             await Assert.That(compile.ExitCode).IsEqualTo(0);
 
             // 7. Verify diff is clean, local edits are preserved on re-add, and remove works.

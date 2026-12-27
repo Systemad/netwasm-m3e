@@ -63,9 +63,11 @@ public sealed class App : Component
             ("/mdcarousel", "Carousel", () => new MdCarouselPage().Render()),
             ("/mddatatable", "Data Table", () => new MdDataTablePage().Render()),
             ("/mddivider", "Divider", () => new MdDividerPage().Render()),
+            ("/mdgrid", "Grid", () => new MdGridPage().Render()),
             ("/mdlist", "List", () => new MdListPage().Render()),
             ("/mdpaginator", "Paginator", () => new MdPaginatorPage().Render()),
             ("/mdstepper", "Stepper", () => new MdStepperPage().Render()),
+            ("/mdsurface", "Surface", () => new MdSurfacePage().Render()),
             ("/mdtable", "Table", () => new MdTablePage().Render()),
             ("/mdtypography", "Typography", () => new MdTypographyPage().Render()),
         ]),
@@ -92,9 +94,9 @@ public sealed class App : Component
             Attr("data-m3-motion", () => SiteTheme.Motion.Value),
             Attr("style", SiteTheme.Style),
             Div(
-                Class("min-h-screen bg-m3-surface text-m3-on-surface"),
+                Class("flex h-dvh flex-col overflow-hidden bg-m3-surface text-m3-on-surface"),
                 Header(
-                    Class("sticky top-0 z-40 flex h-16 items-center gap-2 border-b border-m3-outline-variant bg-m3-surface-container-low/95 px-4 backdrop-blur md:px-6"),
+                    Class("z-40 flex h-16 shrink-0 items-center gap-2 border-b border-m3-outline-variant bg-m3-surface-container-low/95 px-4 backdrop-blur md:px-6"),
                     new MobileNav
                     {
                         ChildContent = new Slot(() => Spread(MobileLinks())),
@@ -135,15 +137,16 @@ public sealed class App : Component
                         ],
                     }),
                 Div(
-                    Class("mx-auto flex max-w-6xl gap-8 px-4 md:px-6"),
+                    Class("mx-auto flex min-h-0 w-full max-w-6xl flex-1 gap-8 overflow-hidden px-4 md:px-6"),
                     El("aside",
-                        Class("hidden w-52 shrink-0 border-e border-m3-outline-variant py-6 pe-4 md:block"),
+                        Class("hidden w-52 shrink-0 overflow-y-auto border-e border-m3-outline-variant py-6 pe-4 md:block"),
                         Nav(
                             Attr("aria-label", "M3 Expressive components"),
                             Class("flex flex-col gap-5"),
                             Spread(SideLinks()))),
                     Main(
-                        Class("min-w-0 flex-1 py-8"),
+                        Attr("tabindex", "0"),
+                        Class("min-w-0 flex-1 overflow-y-auto py-8 pe-2 focus:outline-none"),
                         new DirectionProvider
                         {
                             Dir = new Prop<string>(() => rtl.Value ? "rtl" : "ltr"),
