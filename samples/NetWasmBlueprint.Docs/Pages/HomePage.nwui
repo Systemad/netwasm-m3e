@@ -6,12 +6,12 @@
     <header class="flex flex-col gap-3">
         <div class="flex items-center gap-2">
             <Badge Variant="secondary">Extension Registry</Badge>
-            <Badge Variant="outline">NetWasm.UI.Kit v0.2.0</Badge>
+            <Badge Variant="outline">NetWasm.UI.Kit v0.3.0</Badge>
         </div>
         <h1 class="text-3xl font-semibold tracking-tight">Extra components for NetWasm.UI.Kit</h1>
     </header>
 
-    <CodeBlock Label="Register and install" Source="@("dotnet nwui registry add blueprint https://systemad.github.io/netwasmblueprint/r\ndotnet nwui add @blueprint/avatar @blueprint/segmentedcontrol @blueprint/stat")" />
+    <CodeBlock Label="Register and install" Source="@("dotnet nwui registry add blueprint https://systemad.github.io/netwasmblueprint/r\ndotnet nwui add @blueprint/bpavatar @blueprint/segmentedcontrol @blueprint/stat")" />
 
     <section class="flex flex-col gap-4">
         <h2 class="text-xl font-semibold tracking-tight">Extra</h2>
@@ -28,27 +28,27 @@
                 </Card>
             </Link>
 
-            <Link href="/avatar" class="block rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            <Link href="/bpavatar" class="block rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                 <Card class="h-full transition-colors hover:border-foreground/30">
                     <CardHeader>
                         <CardTitle>Avatar</CardTitle>
                         <CardDescription>Circular user avatar with automatic image fallback, status dots, and overlapping groups.</CardDescription>
                     </CardHeader>
                     <CardContent class="flex items-center gap-4">
-                        <Avatar ShowDot="@(true)" DotClass="bg-chart-2">
-                            <AvatarFallback>AL</AvatarFallback>
-                        </Avatar>
-                        <AvatarGroup class="[&>[data-slot=avatar]]:border-card">
-                            <Avatar>
-                                <AvatarFallback>AL</AvatarFallback>
-                            </Avatar>
-                            <Avatar>
-                                <AvatarFallback>MK</AvatarFallback>
-                            </Avatar>
-                            <Avatar>
-                                <AvatarFallback>+3</AvatarFallback>
-                            </Avatar>
-                        </AvatarGroup>
+                        <BpAvatar ShowDot="@(true)" DotClass="bg-chart-2">
+                            <BpAvatarFallback>AL</BpAvatarFallback>
+                        </BpAvatar>
+                        <BpAvatarGroup class="[&>[data-slot=avatar]]:border-card">
+                            <BpAvatar>
+                                <BpAvatarFallback>AL</BpAvatarFallback>
+                            </BpAvatar>
+                            <BpAvatar>
+                                <BpAvatarFallback>MK</BpAvatarFallback>
+                            </BpAvatar>
+                            <BpAvatar>
+                                <BpAvatarFallback>+3</BpAvatarFallback>
+                            </BpAvatar>
+                        </BpAvatarGroup>
                     </CardContent>
                 </Card>
             </Link>
@@ -65,26 +65,6 @@
                             <BottomNavItem Value="inbox" Label="Inbox" Badge="3" />
                             <BottomNavItem Value="profile" Label="Profile" />
                         </BottomNav>
-                    </CardContent>
-                </Card>
-            </Link>
-
-            <Link href="/breadcrumb" class="block rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                <Card class="h-full transition-colors hover:border-foreground/30">
-                    <CardHeader>
-                        <CardTitle>Breadcrumb</CardTitle>
-                        <CardDescription>Hierarchical trail with semantic nav landmark, RTL-aware separators, and ellipsis.</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                        <Breadcrumb>
-                            <BreadcrumbList>
-                                <BreadcrumbItem><BreadcrumbLink>Home</BreadcrumbLink></BreadcrumbItem>
-                                <BreadcrumbSeparator />
-                                <BreadcrumbItem><BreadcrumbLink>Extra</BreadcrumbLink></BreadcrumbItem>
-                                <BreadcrumbSeparator />
-                                <BreadcrumbItem><BreadcrumbPage>Breadcrumb</BreadcrumbPage></BreadcrumbItem>
-                            </BreadcrumbList>
-                        </Breadcrumb>
                     </CardContent>
                 </Card>
             </Link>
@@ -106,18 +86,6 @@
                                 <DescriptionListDetails>NetWasm</DescriptionListDetails>
                             </DescriptionListItem>
                         </DescriptionList>
-                    </CardContent>
-                </Card>
-            </Link>
-
-            <Link href="/empty" class="block rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                <Card class="h-full transition-colors hover:border-foreground/30">
-                    <CardHeader>
-                        <CardTitle>Empty</CardTitle>
-                        <CardDescription>Empty state placeholder with optional icon, title, description, and action slots.</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                        <Empty Size="sm" Title="No items yet" Description="Create your first record to get started." class="py-4" />
                     </CardContent>
                 </Card>
             </Link>
@@ -167,14 +135,14 @@
                 </Card>
             </Link>
 
-            <Link href="/progress" class="block rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            <Link href="/bpprogress" class="block rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                 <Card class="h-full transition-colors hover:border-foreground/30">
                     <CardHeader>
                         <CardTitle>Progress</CardTitle>
                         <CardDescription>Accessible determinate and indeterminate progress bars with RTL support and labels.</CardDescription>
                     </CardHeader>
                     <CardContent class="flex flex-col gap-3">
-                        <Progress Value="@(68d)" ShowLabel="@(true)" aria-label="Example progress" />
+                        <BpProgress Value="@(68d)" ShowLabel="@(true)" aria-label="Example progress" />
                     </CardContent>
                 </Card>
             </Link>
@@ -187,31 +155,6 @@
                     </CardHeader>
                     <CardContent>
                         <SectionHeader Size="sm" Title="Team members" Description="Manage workspace access." Separator="@(true)" />
-                    </CardContent>
-                </Card>
-            </Link>
-
-            <Link href="/table" class="block rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                <Card class="h-full transition-colors hover:border-foreground/30">
-                    <CardHeader>
-                        <CardTitle>Table</CardTitle>
-                        <CardDescription>Composable semantic HTML table with responsive scroll container and row selection states.</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                        <Table>
-                            <TableHeader>
-                                <TableRow>
-                                    <TableHead>Component</TableHead>
-                                    <TableHead class="text-end">Parts</TableHead>
-                                </TableRow>
-                            </TableHeader>
-                            <TableBody>
-                                <TableRow>
-                                    <TableCell class="font-medium">Table</TableCell>
-                                    <TableCell class="text-end">8</TableCell>
-                                </TableRow>
-                            </TableBody>
-                        </Table>
                     </CardContent>
                 </Card>
             </Link>

@@ -19,20 +19,20 @@
             </CardHeader>
             <CardContent class="flex flex-wrap items-center justify-between gap-6">
                 <div class="flex items-center gap-4">
-                    <Avatar Size="lg" ShowDot="@(true)" data-testid="theme-preview-avatar">
-                        <AvatarFallback>NB</AvatarFallback>
-                    </Avatar>
-                    <AvatarGroup class="[&>[data-slot=avatar]]:border-card">
-                        <Avatar>
-                            <AvatarFallback>AL</AvatarFallback>
-                        </Avatar>
-                        <Avatar>
-                            <AvatarFallback>GH</AvatarFallback>
-                        </Avatar>
-                        <Avatar>
-                            <AvatarFallback>+4</AvatarFallback>
-                        </Avatar>
-                    </AvatarGroup>
+                    <BpAvatar Size="lg" ShowDot="@(true)" data-testid="theme-preview-avatar">
+                        <BpAvatarFallback>NB</BpAvatarFallback>
+                    </BpAvatar>
+                    <BpAvatarGroup class="[&>[data-slot=avatar]]:border-card">
+                        <BpAvatar>
+                            <BpAvatarFallback>AL</BpAvatarFallback>
+                        </BpAvatar>
+                        <BpAvatar>
+                            <BpAvatarFallback>GH</BpAvatarFallback>
+                        </BpAvatar>
+                        <BpAvatar>
+                            <BpAvatarFallback>+4</BpAvatarFallback>
+                        </BpAvatar>
+                    </BpAvatarGroup>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
                     <Badge>Primary</Badge>

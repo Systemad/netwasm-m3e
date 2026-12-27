@@ -1,0 +1,25 @@
+{
+  "name": "bpavatar",
+  "title": "BpAvatar",
+  "description": "A circular user avatar with automatic image fallback, status indicator dot, and overlapping group layout.",
+  "keywords": [
+    "profile",
+    "picture",
+    "user",
+    "initials",
+    "photo",
+    "group"
+  ],
+  "files": [
+    "BpAvatar.nwui",
+    "BpAvatarImage.cs",
+    "BpAvatarFallback.cs",
+    "BpAvatarGroup.nwui"
+  ],
+  "dependencies": {
+    "nuget": [
+      "NwUi"
+    ]
+  },
+  "registryDependencies": []
+}

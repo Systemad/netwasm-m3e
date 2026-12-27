@@ -3,17 +3,17 @@
 @using NetWasmBlueprint
 @using NetWasmBlueprint.Docs.Components.UI
 @using NetWasmBlueprint.Docs.Shared
-<DocPage RegistryName="progress"
-         Title="Progress"
+<DocPage RegistryName="bpprogress"
+         Title="BpProgress"
          Description="Displays a determinate completion bar or an indeterminate loading indicator with optional labels and full ARIA progressbar semantics.">
     <Example Title="Default"
              Description="Determinate progress bars clamp values to 0..Max and expose loading or complete state."
              Source="@BasicSource"
              data-testid="progress-basic-example">
         <div class="flex w-full max-w-md flex-col gap-4">
-            <Progress Value="@(25.0)" aria-label="Quarter complete" data-testid="progress-25" />
-            <Progress Value="@(60.0)" aria-label="Sixty percent complete" data-testid="progress-60" />
-            <Progress Value="@(100.0)" aria-label="Fully complete" data-testid="progress-100" />
+            <BpProgress Value="@(25.0)" aria-label="Quarter complete" data-testid="progress-25" />
+            <BpProgress Value="@(60.0)" aria-label="Sixty percent complete" data-testid="progress-60" />
+            <BpProgress Value="@(100.0)" aria-label="Fully complete" data-testid="progress-100" />
         </div>
     </Example>
 
@@ -24,15 +24,15 @@
         <div class="flex w-full max-w-md flex-col gap-4">
             <div class="flex flex-col gap-1.5">
                 <span class="text-xs text-muted-foreground">sm</span>
-                <Progress Size="sm" Value="@(55.0)" aria-label="Small progress" data-testid="progress-size-sm" />
+                <BpProgress Size="sm" Value="@(55.0)" aria-label="Small progress" data-testid="progress-size-sm" />
             </div>
             <div class="flex flex-col gap-1.5">
                 <span class="text-xs text-muted-foreground">default</span>
-                <Progress Size="default" Value="@(55.0)" aria-label="Default progress" data-testid="progress-size-default" />
+                <BpProgress Size="default" Value="@(55.0)" aria-label="Default progress" data-testid="progress-size-default" />
             </div>
             <div class="flex flex-col gap-1.5">
                 <span class="text-xs text-muted-foreground">lg</span>
-                <Progress Size="lg" Value="@(55.0)" aria-label="Large progress" data-testid="progress-size-lg" />
+                <BpProgress Size="lg" Value="@(55.0)" aria-label="Large progress" data-testid="progress-size-lg" />
             </div>
         </div>
     </Example>
@@ -42,9 +42,9 @@
              Source="@LabelSource"
              data-testid="progress-label-example">
         <div class="flex w-full max-w-md flex-col gap-4">
-            <Progress Value="@(68.0)" ShowLabel="@(true)" aria-label="Download progress" data-testid="progress-with-label" />
-            <Progress Value="@(7.0)" Max="@(10.0)" ShowLabel="@(true)" LabelFormat="{0}% uploaded" aria-label="Upload progress" data-testid="progress-custom-max" />
-            <Progress Value="@(100.0)" ShowLabel="@(true)" IndicatorClass="bg-chart-2" aria-label="Completed upload" data-testid="progress-custom-indicator" />
+            <BpProgress Value="@(68.0)" ShowLabel="@(true)" aria-label="Download progress" data-testid="progress-with-label" />
+            <BpProgress Value="@(7.0)" Max="@(10.0)" ShowLabel="@(true)" LabelFormat="{0}% uploaded" aria-label="Upload progress" data-testid="progress-custom-max" />
+            <BpProgress Value="@(100.0)" ShowLabel="@(true)" IndicatorClass="bg-chart-2" aria-label="Completed upload" data-testid="progress-custom-indicator" />
         </div>
     </Example>
 
@@ -53,7 +53,7 @@
              Source="@IndeterminateSource"
              data-testid="progress-indeterminate-example">
         <div class="w-full max-w-md">
-            <Progress aria-label="Loading workspace" data-testid="progress-indeterminate" />
+            <BpProgress aria-label="Loading workspace" data-testid="progress-indeterminate" />
         </div>
     </Example>
 
@@ -61,7 +61,7 @@
              Description="Adjust value, switch to indeterminate, toggle the label, and change track size reactively."
              data-testid="progress-interactive-example">
         <div class="flex w-full max-w-md flex-col items-center gap-6">
-            <Progress Value="@interactiveValue"
+            <BpProgress Value="@interactiveValue"
                       Size="@(new Prop<string>(() => interactiveSize.Value ?? "default"))"
                       ShowLabel="@interactiveShowLabel"
                       aria-label="Interactive progress"
@@ -92,7 +92,7 @@
 
     <section class="flex flex-col gap-6">
         <h2 class="text-xl font-semibold tracking-tight">API reference</h2>
-        <ApiTable Title="Progress" Rows="@ProgressRows" />
+        <ApiTable Title="BpProgress" Rows="@ProgressRows" />
     </section>
 </DocPage>
 
@@ -102,23 +102,23 @@
     private readonly Signal<string?> interactiveSize = new("default");
 
     private const string BasicSource = """
-        <Progress Value="@(60.0)" aria-label="Upload progress" />
+        <BpProgress Value="@(60.0)" aria-label="Upload progress" />
         """;
 
     private const string SizesSource = """
-        <Progress Size="sm" Value="@(55.0)" aria-label="Small progress" />
-        <Progress Size="default" Value="@(55.0)" aria-label="Default progress" />
-        <Progress Size="lg" Value="@(55.0)" aria-label="Large progress" />
+        <BpProgress Size="sm" Value="@(55.0)" aria-label="Small progress" />
+        <BpProgress Size="default" Value="@(55.0)" aria-label="Default progress" />
+        <BpProgress Size="lg" Value="@(55.0)" aria-label="Large progress" />
         """;
 
     private const string LabelSource = """
-        <Progress Value="@(68.0)" ShowLabel="@(true)" aria-label="Download progress" />
-        <Progress Value="@(7.0)" Max="@(10.0)" ShowLabel="@(true)" LabelFormat="{0}% uploaded" aria-label="Upload progress" />
-        <Progress Value="@(100.0)" ShowLabel="@(true)" IndicatorClass="bg-chart-2" aria-label="Completed upload" />
+        <BpProgress Value="@(68.0)" ShowLabel="@(true)" aria-label="Download progress" />
+        <BpProgress Value="@(7.0)" Max="@(10.0)" ShowLabel="@(true)" LabelFormat="{0}% uploaded" aria-label="Upload progress" />
+        <BpProgress Value="@(100.0)" ShowLabel="@(true)" IndicatorClass="bg-chart-2" aria-label="Completed upload" />
         """;
 
     private const string IndeterminateSource = """
-        <Progress aria-label="Loading workspace" />
+        <BpProgress aria-label="Loading workspace" />
         """;
 
     private static readonly ApiTable.ApiRow[] ProgressRows =

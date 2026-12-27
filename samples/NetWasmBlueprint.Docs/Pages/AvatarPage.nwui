@@ -2,31 +2,31 @@
 @using NetWasmBlueprint
 @using NetWasmBlueprint.Docs.Components.UI
 @using NetWasmBlueprint.Docs.Shared
-<DocPage RegistryName="avatar"
-         Title="Avatar"
+<DocPage RegistryName="bpavatar"
+         Title="BpAvatar"
          Description="A circular user avatar with automatic image fallback, status indicator dots, and overlapping group layout.">
     <Example Title="Default and fallback"
              Description="Displays the image once loaded and automatically reveals AvatarFallback when no image is provided or loading fails."
              Source="@BasicSource"
              data-testid="avatar-basic-example">
         <div class="flex flex-col items-center gap-2">
-            <Avatar data-testid="avatar-loaded">
-                <AvatarImage Source="@PortraitA" Alt="Ada Lovelace" />
-                <AvatarFallback>AL</AvatarFallback>
-            </Avatar>
+            <BpAvatar data-testid="avatar-loaded">
+                <BpAvatarImage Source="@PortraitA" Alt="Ada Lovelace" />
+                <BpAvatarFallback>AL</BpAvatarFallback>
+            </BpAvatar>
             <span class="text-xs text-muted-foreground">Loaded image</span>
         </div>
         <div class="flex flex-col items-center gap-2">
-            <Avatar data-testid="avatar-fallback-only">
-                <AvatarFallback>JD</AvatarFallback>
-            </Avatar>
+            <BpAvatar data-testid="avatar-fallback-only">
+                <BpAvatarFallback>JD</BpAvatarFallback>
+            </BpAvatar>
             <span class="text-xs text-muted-foreground">Initials fallback</span>
         </div>
         <div class="flex flex-col items-center gap-2">
-            <Avatar data-testid="avatar-broken-image">
-                <AvatarImage Source="/does-not-exist/avatar.png" Alt="Broken avatar" />
-                <AvatarFallback>ER</AvatarFallback>
-            </Avatar>
+            <BpAvatar data-testid="avatar-broken-image">
+                <BpAvatarImage Source="/does-not-exist/avatar.png" Alt="Broken avatar" />
+                <BpAvatarFallback>ER</BpAvatarFallback>
+            </BpAvatar>
             <span class="text-xs text-muted-foreground">Error fallback</span>
         </div>
     </Example>
@@ -36,31 +36,31 @@
              Source="@SizesSource"
              data-testid="avatar-sizes-example">
         <div class="flex flex-col items-center gap-2">
-            <Avatar Size="sm" data-testid="avatar-size-sm">
-                <AvatarImage Source="@PortraitB" Alt="Small avatar" />
-                <AvatarFallback>SM</AvatarFallback>
-            </Avatar>
+            <BpAvatar Size="sm" data-testid="avatar-size-sm">
+                <BpAvatarImage Source="@PortraitB" Alt="Small avatar" />
+                <BpAvatarFallback>SM</BpAvatarFallback>
+            </BpAvatar>
             <span class="text-xs text-muted-foreground">sm</span>
         </div>
         <div class="flex flex-col items-center gap-2">
-            <Avatar Size="default" data-testid="avatar-size-default">
-                <AvatarImage Source="@PortraitA" Alt="Default avatar" />
-                <AvatarFallback>MD</AvatarFallback>
-            </Avatar>
+            <BpAvatar Size="default" data-testid="avatar-size-default">
+                <BpAvatarImage Source="@PortraitA" Alt="Default avatar" />
+                <BpAvatarFallback>MD</BpAvatarFallback>
+            </BpAvatar>
             <span class="text-xs text-muted-foreground">default</span>
         </div>
         <div class="flex flex-col items-center gap-2">
-            <Avatar Size="lg" data-testid="avatar-size-lg">
-                <AvatarImage Source="@PortraitC" Alt="Large avatar" />
-                <AvatarFallback>LG</AvatarFallback>
-            </Avatar>
+            <BpAvatar Size="lg" data-testid="avatar-size-lg">
+                <BpAvatarImage Source="@PortraitC" Alt="Large avatar" />
+                <BpAvatarFallback>LG</BpAvatarFallback>
+            </BpAvatar>
             <span class="text-xs text-muted-foreground">lg</span>
         </div>
         <div class="flex flex-col items-center gap-2">
-            <Avatar Size="xl" data-testid="avatar-size-xl">
-                <AvatarImage Source="@PortraitA" Alt="Extra large avatar" />
-                <AvatarFallback>XL</AvatarFallback>
-            </Avatar>
+            <BpAvatar Size="xl" data-testid="avatar-size-xl">
+                <BpAvatarImage Source="@PortraitA" Alt="Extra large avatar" />
+                <BpAvatarFallback>XL</BpAvatarFallback>
+            </BpAvatar>
             <span class="text-xs text-muted-foreground">xl</span>
         </div>
     </Example>
@@ -70,30 +70,30 @@
              Source="@DotSource"
              data-testid="avatar-dot-example">
         <div class="flex flex-col items-center gap-2">
-            <Avatar ShowDot="@(true)" data-testid="avatar-dot-default">
-                <AvatarImage Source="@PortraitA" Alt="Default status" />
-                <AvatarFallback>AL</AvatarFallback>
-            </Avatar>
+            <BpAvatar ShowDot="@(true)" data-testid="avatar-dot-default">
+                <BpAvatarImage Source="@PortraitA" Alt="Default status" />
+                <BpAvatarFallback>AL</BpAvatarFallback>
+            </BpAvatar>
             <span class="text-xs text-muted-foreground">Default</span>
         </div>
         <div class="flex flex-col items-center gap-2">
-            <Avatar ShowDot="@(true)" DotClass="bg-chart-2" data-testid="avatar-dot-online">
-                <AvatarImage Source="@PortraitB" Alt="Online user" />
-                <AvatarFallback>ON</AvatarFallback>
-            </Avatar>
+            <BpAvatar ShowDot="@(true)" DotClass="bg-chart-2" data-testid="avatar-dot-online">
+                <BpAvatarImage Source="@PortraitB" Alt="Online user" />
+                <BpAvatarFallback>ON</BpAvatarFallback>
+            </BpAvatar>
             <span class="text-xs text-muted-foreground">Online</span>
         </div>
         <div class="flex flex-col items-center gap-2">
-            <Avatar Size="lg" ShowDot="@(true)" DotClass="bg-chart-3" data-testid="avatar-dot-away">
-                <AvatarFallback>AW</AvatarFallback>
-            </Avatar>
+            <BpAvatar Size="lg" ShowDot="@(true)" DotClass="bg-chart-3" data-testid="avatar-dot-away">
+                <BpAvatarFallback>AW</BpAvatarFallback>
+            </BpAvatar>
             <span class="text-xs text-muted-foreground">Away</span>
         </div>
         <div class="flex flex-col items-center gap-2">
-            <Avatar Size="xl" ShowDot="@(true)" DotClass="bg-destructive" data-testid="avatar-dot-busy">
-                <AvatarImage Source="@PortraitC" Alt="Busy user" />
-                <AvatarFallback>BS</AvatarFallback>
-            </Avatar>
+            <BpAvatar Size="xl" ShowDot="@(true)" DotClass="bg-destructive" data-testid="avatar-dot-busy">
+                <BpAvatarImage Source="@PortraitC" Alt="Busy user" />
+                <BpAvatarFallback>BS</BpAvatarFallback>
+            </BpAvatar>
             <span class="text-xs text-muted-foreground">Busy</span>
         </div>
     </Example>
@@ -102,36 +102,36 @@
              Description="AvatarGroup overlaps avatars with logical start margins and applies a 2px background border to each child avatar."
              Source="@GroupSource"
              data-testid="avatar-group-example">
-        <AvatarGroup data-testid="avatar-group">
-            <Avatar>
-                <AvatarImage Source="@PortraitA" Alt="Ada Lovelace" />
-                <AvatarFallback>AL</AvatarFallback>
-            </Avatar>
-            <Avatar>
-                <AvatarImage Source="@PortraitB" Alt="Grace Hopper" />
-                <AvatarFallback>GH</AvatarFallback>
-            </Avatar>
-            <Avatar>
-                <AvatarImage Source="@PortraitC" Alt="Margaret Hamilton" />
-                <AvatarFallback>MH</AvatarFallback>
-            </Avatar>
-            <Avatar>
-                <AvatarFallback>+3</AvatarFallback>
-            </Avatar>
-        </AvatarGroup>
+        <BpAvatarGroup data-testid="avatar-group">
+            <BpAvatar>
+                <BpAvatarImage Source="@PortraitA" Alt="Ada Lovelace" />
+                <BpAvatarFallback>AL</BpAvatarFallback>
+            </BpAvatar>
+            <BpAvatar>
+                <BpAvatarImage Source="@PortraitB" Alt="Grace Hopper" />
+                <BpAvatarFallback>GH</BpAvatarFallback>
+            </BpAvatar>
+            <BpAvatar>
+                <BpAvatarImage Source="@PortraitC" Alt="Margaret Hamilton" />
+                <BpAvatarFallback>MH</BpAvatarFallback>
+            </BpAvatar>
+            <BpAvatar>
+                <BpAvatarFallback>+3</BpAvatarFallback>
+            </BpAvatar>
+        </BpAvatarGroup>
     </Example>
 
     <Example Title="Interactive state"
              Description="Switch image sources, toggle the status dot, and change sizes reactively without remounting the avatar."
              data-testid="avatar-interactive-example">
         <div class="flex flex-col items-center gap-6">
-            <Avatar Size="@(new Prop<string>(() => interactiveSize.Value ?? "default"))"
+            <BpAvatar Size="@(new Prop<string>(() => interactiveSize.Value ?? "default"))"
                     ShowDot="@interactiveDot"
                     DotClass="bg-chart-2"
                     data-testid="avatar-interactive">
-                <AvatarImage Source="@interactiveSource" Alt="Interactive profile" />
-                <AvatarFallback>NW</AvatarFallback>
-            </Avatar>
+                <BpAvatarImage Source="@interactiveSource" Alt="Interactive profile" />
+                <BpAvatarFallback>NW</BpAvatarFallback>
+            </BpAvatar>
             <div class="flex flex-wrap items-center justify-center gap-2">
                 <Button Variant="outline" Size="sm" data-testid="src-valid" @onclick="() => interactiveSource.Value = PortraitA">Valid image</Button>
                 <Button Variant="outline" Size="sm" data-testid="src-broken" @onclick="() => interactiveSource.Value = BrokenUrl">Broken image</Button>
@@ -158,7 +158,7 @@
 
     <section class="flex flex-col gap-6">
         <h2 class="text-xl font-semibold tracking-tight">API reference</h2>
-        <ApiTable Title="Avatar" Rows="@AvatarRows" />
+        <ApiTable Title="BpAvatar" Rows="@AvatarRows" />
         <ApiTable Title="AvatarImage" Rows="@ImageRows" />
         <ApiTable Title="AvatarFallback" Rows="@FallbackRows" />
         <ApiTable Title="AvatarGroup" Rows="@GroupRows" />
@@ -183,32 +183,32 @@
     private readonly Signal<string?> interactiveSize = new("lg");
 
     private const string BasicSource = """
-        <Avatar>
-            <AvatarImage Source="https://example.com/ada.jpg" Alt="Ada Lovelace" />
-            <AvatarFallback>AL</AvatarFallback>
-        </Avatar>
+        <BpAvatar>
+            <BpAvatarImage Source="https://example.com/ada.jpg" Alt="Ada Lovelace" />
+            <BpAvatarFallback>AL</BpAvatarFallback>
+        </BpAvatar>
         """;
 
     private const string SizesSource = """
-        <Avatar Size="sm"><AvatarFallback>SM</AvatarFallback></Avatar>
-        <Avatar Size="default"><AvatarFallback>MD</AvatarFallback></Avatar>
-        <Avatar Size="lg"><AvatarFallback>LG</AvatarFallback></Avatar>
-        <Avatar Size="xl"><AvatarFallback>XL</AvatarFallback></Avatar>
+        <BpAvatar Size="sm"><BpAvatarFallback>SM</BpAvatarFallback></BpAvatar>
+        <BpAvatar Size="default"><BpAvatarFallback>MD</BpAvatarFallback></BpAvatar>
+        <BpAvatar Size="lg"><BpAvatarFallback>LG</BpAvatarFallback></BpAvatar>
+        <BpAvatar Size="xl"><BpAvatarFallback>XL</BpAvatarFallback></BpAvatar>
         """;
 
     private const string DotSource = """
-        <Avatar ShowDot="@(true)" DotClass="bg-chart-2">
-            <AvatarImage Source="https://example.com/user.jpg" Alt="Online user" />
-            <AvatarFallback>ON</AvatarFallback>
-        </Avatar>
+        <BpAvatar ShowDot="@(true)" DotClass="bg-chart-2">
+            <BpAvatarImage Source="https://example.com/user.jpg" Alt="Online user" />
+            <BpAvatarFallback>ON</BpAvatarFallback>
+        </BpAvatar>
         """;
 
     private const string GroupSource = """
-        <AvatarGroup>
-            <Avatar><AvatarFallback>AL</AvatarFallback></Avatar>
-            <Avatar><AvatarFallback>GH</AvatarFallback></Avatar>
-            <Avatar><AvatarFallback>+3</AvatarFallback></Avatar>
-        </AvatarGroup>
+        <BpAvatarGroup>
+            <BpAvatar><BpAvatarFallback>AL</BpAvatarFallback></BpAvatar>
+            <BpAvatar><BpAvatarFallback>GH</BpAvatarFallback></BpAvatar>
+            <BpAvatar><BpAvatarFallback>+3</BpAvatarFallback></BpAvatar>
+        </BpAvatarGroup>
         """;
 
     private static readonly ApiTable.ApiRow[] AvatarRows =

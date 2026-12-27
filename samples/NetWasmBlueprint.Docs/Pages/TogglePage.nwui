@@ -4,35 +4,35 @@
 @using NetWasmBlueprint.Docs.Components.UI
 @using NetWasmBlueprint.Docs.Shared
 @using NwUi.Icons
-<DocPage RegistryName="toggle"
-         Title="Toggle"
+<DocPage RegistryName="bptoggle"
+         Title="BpToggle"
          Description="A two-state toggle button and single- or multiple-selection toggle group with default and outline variants, size presets, and full ARIA pressed semantics.">
     <Example Title="Default & outline toggle"
              Description="Standalone native toggle buttons supporting controlled Signal binding, uncontrolled default state, variants, icons, and disabled state."
              Source="@ToggleBasicSource"
              data-testid="toggle-basic-example">
         <div class="flex flex-wrap items-center gap-3">
-            <Toggle Pressed="@bookmarkPressed"
+            <BpToggle Pressed="@bookmarkPressed"
                     aria-label="Toggle bookmark"
                     data-testid="toggle-default">
                 <Icon Of="@Lucide.Bookmark" />
                 <span>Bookmark</span>
-            </Toggle>
-            <Toggle Variant="outline"
+            </BpToggle>
+            <BpToggle Variant="outline"
                     DefaultPressed="@(true)"
                     OnPressedChange="@(pressed => alertStatus.Value = pressed)"
                     aria-label="Toggle alerts"
                     data-testid="toggle-outline">
                 <Icon Of="@Lucide.Bell" />
                 <span>Alerts</span>
-            </Toggle>
-            <Toggle Variant="outline"
+            </BpToggle>
+            <BpToggle Variant="outline"
                     Disabled="@(true)"
                     aria-label="Locked toggle"
                     data-testid="toggle-disabled">
                 <Icon Of="@Lucide.Lock" />
                 <span>Locked</span>
-            </Toggle>
+            </BpToggle>
             <span class="text-xs text-muted-foreground" data-testid="toggle-basic-status">
                 Bookmark: @(bookmarkPressed.Value ? "on" : "off") · Alerts: @(alertStatus.Value ? "on" : "off")
             </span>
@@ -44,9 +44,9 @@
              Source="@SizesSource"
              data-testid="toggle-sizes-example">
         <div class="flex flex-wrap items-center gap-3">
-            <Toggle Variant="outline" Size="sm" DefaultPressed="@(true)" data-testid="toggle-size-sm">Small</Toggle>
-            <Toggle Variant="outline" Size="default" DefaultPressed="@(true)" data-testid="toggle-size-default">Default</Toggle>
-            <Toggle Variant="outline" Size="lg" DefaultPressed="@(true)" data-testid="toggle-size-lg">Large</Toggle>
+            <BpToggle Variant="outline" Size="sm" DefaultPressed="@(true)" data-testid="toggle-size-sm">Small</BpToggle>
+            <BpToggle Variant="outline" Size="default" DefaultPressed="@(true)" data-testid="toggle-size-default">Default</BpToggle>
+            <BpToggle Variant="outline" Size="lg" DefaultPressed="@(true)" data-testid="toggle-size-lg">Large</BpToggle>
         </div>
     </Example>
 
@@ -55,15 +55,15 @@
              Source="@SingleGroupSource"
              data-testid="toggle-group-single-example">
         <div class="flex flex-col items-center gap-3">
-            <ToggleGroup FullWidth="@(true)" Type="single"
+            <BpToggleGroup FullWidth="@(true)" Type="single"
                          Variant="outline"
                          Value="@alignment"
                          aria-label="Text alignment"
                          data-testid="toggle-group-single">
-                <ToggleGroupItem Value="start" data-testid="toggle-group-single-start">Start</ToggleGroupItem>
-                <ToggleGroupItem Value="center" data-testid="toggle-group-single-center">Center</ToggleGroupItem>
-                <ToggleGroupItem Value="end" data-testid="toggle-group-single-end">End</ToggleGroupItem>
-            </ToggleGroup>
+                <BpToggleGroupItem Value="start" data-testid="toggle-group-single-start">Start</BpToggleGroupItem>
+                <BpToggleGroupItem Value="center" data-testid="toggle-group-single-center">Center</BpToggleGroupItem>
+                <BpToggleGroupItem Value="end" data-testid="toggle-group-single-end">End</BpToggleGroupItem>
+            </BpToggleGroup>
             <span class="text-xs text-muted-foreground" data-testid="toggle-group-single-status">
                 Alignment: @(alignment.Value ?? "none")
             </span>
@@ -75,15 +75,15 @@
              Source="@MultipleGroupSource"
              data-testid="toggle-group-multiple-example">
         <div class="flex flex-col items-center gap-3">
-            <ToggleGroup Type="multiple"
+            <BpToggleGroup Type="multiple"
                          Variant="outline"
                          Values="@formats"
                          aria-label="Text formatting"
                          data-testid="toggle-group-multiple">
-                <ToggleGroupItem Value="bold" data-testid="toggle-group-multiple-bold">Bold</ToggleGroupItem>
-                <ToggleGroupItem Value="italic" data-testid="toggle-group-multiple-italic">Italic</ToggleGroupItem>
-                <ToggleGroupItem Value="underline" data-testid="toggle-group-multiple-underline">Underline</ToggleGroupItem>
-            </ToggleGroup>
+                <BpToggleGroupItem Value="bold" data-testid="toggle-group-multiple-bold">Bold</BpToggleGroupItem>
+                <BpToggleGroupItem Value="italic" data-testid="toggle-group-multiple-italic">Italic</BpToggleGroupItem>
+                <BpToggleGroupItem Value="underline" data-testid="toggle-group-multiple-underline">Underline</BpToggleGroupItem>
+            </BpToggleGroup>
             <span class="text-xs text-muted-foreground" data-testid="toggle-group-multiple-status">
                 Formats: @(FormatList(formats.Value))
             </span>
@@ -94,7 +94,7 @@
              Description="Switch variant, size, orientation, and disabled state reactively; ToggleGroupItem children update from scoped context without remounting."
              data-testid="toggle-interactive-example">
         <div class="flex w-full flex-col items-center gap-6">
-            <ToggleGroup FullWidth="@(true)" Type="single"
+            <BpToggleGroup FullWidth="@(true)" Type="single"
                          Variant="@(new Prop<string>(() => interactiveVariant.Value ?? "outline"))"
                          Size="@(new Prop<string>(() => interactiveSize.Value ?? "default"))"
                          Orientation="@(new Prop<string>(() => interactiveOrientation.Value ?? "horizontal"))"
@@ -102,10 +102,10 @@
                          Value="@interactiveSelection"
                          aria-label="Workspace view"
                          data-testid="toggle-group-interactive">
-                <ToggleGroupItem Value="list" data-testid="toggle-interactive-list">List</ToggleGroupItem>
-                <ToggleGroupItem Value="grid" data-testid="toggle-interactive-grid">Grid</ToggleGroupItem>
-                <ToggleGroupItem Value="board" data-testid="toggle-interactive-board">Board</ToggleGroupItem>
-            </ToggleGroup>
+                <BpToggleGroupItem Value="list" data-testid="toggle-interactive-list">List</BpToggleGroupItem>
+                <BpToggleGroupItem Value="grid" data-testid="toggle-interactive-grid">Grid</BpToggleGroupItem>
+                <BpToggleGroupItem Value="board" data-testid="toggle-interactive-board">Board</BpToggleGroupItem>
+            </BpToggleGroup>
 
             <div class="flex flex-wrap items-center justify-center gap-2">
                 <Select Value="@interactiveVariant">
@@ -153,7 +153,7 @@
 
     <section class="flex flex-col gap-6">
         <h2 class="text-xl font-semibold tracking-tight">API reference</h2>
-        <ApiTable Title="Toggle" Rows="@ToggleRows" />
+        <ApiTable Title="BpToggle" Rows="@ToggleRows" />
         <ApiTable Title="ToggleGroup" Rows="@ToggleGroupRows" />
         <ApiTable Title="ToggleGroupItem" Rows="@ToggleGroupItemRows" />
     </section>
@@ -174,36 +174,36 @@
         values is null || values.Count == 0 ? "none" : string.Join(", ", values);
 
     private const string ToggleBasicSource = """
-        <Toggle Pressed="@bookmarkPressed" aria-label="Toggle bookmark">
+        <BpToggle Pressed="@bookmarkPressed" aria-label="Toggle bookmark">
             <Icon Of="@Lucide.Bookmark" />
             <span>Bookmark</span>
-        </Toggle>
-        <Toggle Variant="outline" DefaultPressed="@(true)" aria-label="Toggle alerts">
+        </BpToggle>
+        <BpToggle Variant="outline" DefaultPressed="@(true)" aria-label="Toggle alerts">
             <Icon Of="@Lucide.Bell" />
             <span>Alerts</span>
-        </Toggle>
+        </BpToggle>
         """;
 
     private const string SizesSource = """
-        <Toggle Variant="outline" Size="sm" DefaultPressed="@(true)">Small</Toggle>
-        <Toggle Variant="outline" Size="default" DefaultPressed="@(true)">Default</Toggle>
-        <Toggle Variant="outline" Size="lg" DefaultPressed="@(true)">Large</Toggle>
+        <BpToggle Variant="outline" Size="sm" DefaultPressed="@(true)">Small</BpToggle>
+        <BpToggle Variant="outline" Size="default" DefaultPressed="@(true)">Default</BpToggle>
+        <BpToggle Variant="outline" Size="lg" DefaultPressed="@(true)">Large</BpToggle>
         """;
 
     private const string SingleGroupSource = """
-        <ToggleGroup FullWidth="@(true)" Type="single" Variant="outline" Value="@alignment" aria-label="Text alignment">
-            <ToggleGroupItem Value="start">Start</ToggleGroupItem>
-            <ToggleGroupItem Value="center">Center</ToggleGroupItem>
-            <ToggleGroupItem Value="end">End</ToggleGroupItem>
-        </ToggleGroup>
+        <BpToggleGroup FullWidth="@(true)" Type="single" Variant="outline" Value="@alignment" aria-label="Text alignment">
+            <BpToggleGroupItem Value="start">Start</BpToggleGroupItem>
+            <BpToggleGroupItem Value="center">Center</BpToggleGroupItem>
+            <BpToggleGroupItem Value="end">End</BpToggleGroupItem>
+        </BpToggleGroup>
         """;
 
     private const string MultipleGroupSource = """
-        <ToggleGroup Type="multiple" Variant="outline" Values="@formats" aria-label="Text formatting">
-            <ToggleGroupItem Value="bold">Bold</ToggleGroupItem>
-            <ToggleGroupItem Value="italic">Italic</ToggleGroupItem>
-            <ToggleGroupItem Value="underline">Underline</ToggleGroupItem>
-        </ToggleGroup>
+        <BpToggleGroup Type="multiple" Variant="outline" Values="@formats" aria-label="Text formatting">
+            <BpToggleGroupItem Value="bold">Bold</BpToggleGroupItem>
+            <BpToggleGroupItem Value="italic">Italic</BpToggleGroupItem>
+            <BpToggleGroupItem Value="underline">Underline</BpToggleGroupItem>
+        </BpToggleGroup>
         """;
 
     private static readonly ApiTable.ApiRow[] ToggleRows =

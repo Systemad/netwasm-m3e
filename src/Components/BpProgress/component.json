@@ -1,0 +1,22 @@
+{
+  "name": "bpprogress",
+  "title": "BpProgress",
+  "description": "A progress bar displaying determinate completion or an indeterminate loading state with optional label and full ARIA semantics.",
+  "keywords": [
+    "progress",
+    "loading",
+    "bar",
+    "indicator",
+    "percentage",
+    "status"
+  ],
+  "files": [
+    "BpProgress.nwui"
+  ],
+  "dependencies": {
+    "nuget": [
+      "NwUi"
+    ]
+  },
+  "registryDependencies": []
+}

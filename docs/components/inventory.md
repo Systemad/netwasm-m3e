@@ -2,9 +2,9 @@
 
 [Blueprint 8e6d647c9b3a3d0edf10a453e9b81a503ef70253](https://github.com/blazorblueprintui/ui/tree/8e6d647c9b3a3d0edf10a453e9b81a503ef70253/src)
 
-**33 local registry entries (27 styled Blueprint families, one Table primitive and five native additions). All remain candidates.** Of 144 styled Blueprint families, 26 have an exact case-insensitive Kit v0.2.0 catalog match. A match does not establish feature parity. Direction, DropZone and Form are additional Kit entries. Primitive and extension rows track Blueprint source separately.
+**28 local registry entries (all candidates verified locally, manual a11y/hardware checks pending; zero name conflicts with NetWasm.UI.Kit v0.3.0 or NwUi).** `Breadcrumb`, `Empty`, `Kbd`, `Pagination`, and `Table` are delegated directly to Kit v0.3.0; `Avatar`, `Progress`, `Spinner`, `Toggle`, and `Link` are prefixed/renamed (`BpAvatar`, `BpProgress`, `BpSpinner`, `BpToggle`, `TextLink`) so they coexist cleanly alongside Kit v0.3.0 and `NwUi` routing.
 
-[Kit catalog](https://github.com/matengo/NetWasm.UI.Kit/tree/v0.2.0/src/NwUi.Kit/Components) | [Family review](../porting-guidelines/README.md)
+[Kit catalog](https://github.com/matengo/NetWasm.UI.Kit/tree/v0.3.0/src/NwUi.Kit/Components) | [Family review](../porting-guidelines/README.md)
 
 ## Components
 
@@ -16,15 +16,15 @@
 | AppBar | - | [`@blueprint/appbar`](app-bar.md) (candidate) | BbAppBar |
 | AspectRatio | - | [`@blueprint/aspectratio`](aspect-ratio.md) (candidate) | BbAspectRatio |
 | Attachment | - | - | BbAttachment, BbAttachmentAction, BbAttachmentActions, BbAttachmentContent, BbAttachmentDescription, BbAttachmentGroup, BbAttachmentMedia, BbAttachmentTitle, BbAttachmentTrigger |
-| Avatar | - | [`@blueprint/avatar`](avatar.md) (candidate) | BbAvatar, BbAvatarFallback, BbAvatarGroup, BbAvatarImage |
+| Avatar | avatar | [`@blueprint/bpavatar`](avatar.md) (candidate) | BbAvatar, BbAvatarFallback, BbAvatarGroup, BbAvatarImage |
 | Badge | badge | - | BbBadge, BbBadgeIcon |
 | Barcode | - | - | BbBarcode |
 | BottomNav | - | [`@blueprint/bottomnav`](bottom-nav.md) (candidate) | BbBottomNav, BbBottomNavItem |
-| Breadcrumb | - | [`@blueprint/breadcrumb`](breadcrumb.md) (candidate) | BbBreadcrumb, BbBreadcrumbEllipsis, BbBreadcrumbItem, BbBreadcrumbLink, BbBreadcrumbList, BbBreadcrumbPage, BbBreadcrumbSeparator |
+| Breadcrumb | breadcrumb | - | BbBreadcrumb, BbBreadcrumbEllipsis, BbBreadcrumbItem, BbBreadcrumbLink, BbBreadcrumbList, BbBreadcrumbPage, BbBreadcrumbSeparator |
 | Bubble | - | - | BbBubble, BbBubbleContent, BbBubbleGroup, BbBubbleReactions |
 | Button | button | - | BbButton |
 | ButtonGroup | - | [`@blueprint/buttongroup`](button-group.md) (candidate) | BbButtonGroup, BbButtonGroupSeparator, BbButtonGroupText |
-| Calendar | - | - | BbCalendar |
+| Calendar | calendar | - | BbCalendar |
 | Card | card | - | BbCard, BbCardAction, BbCardContent, BbCardDescription, BbCardFooter, BbCardHeader, BbCardTitle |
 | Carousel | - | - | BbCarousel, BbCarouselContent, BbCarouselItem, BbCarouselNext, BbCarouselPrevious |
 | Cascader | - | - | BbCascader |
@@ -42,10 +42,10 @@
 | DashboardGrid | - | - | BbDashboardGrid, BbDashboardWidget, BbDashboardWidgetContent, BbDashboardWidgetHeader |
 | DataGrid | - | - | BbDataGrid, BbDataGridColumnFilter, BbDataGridColumnVisibility, BbDataGridDetailHeader, BbDataGridDetailRow, BbDataGridEditColumn, BbDataGridExpandColumn, BbDataGridHierarchyColumn, BbDataGridPropertyColumn, BbDataGridSelectColumn, BbDataGridTemplateColumn |
 | DataMatrix | - | - | BbDataMatrix |
-| DataTable | - | - | BbDataTable, BbDataTableColumn, BbDataTableToolbar |
+| DataTable | datatable | - | BbDataTable, BbDataTableColumn, BbDataTableToolbar |
 | DataView | - | - | BbDataView, BbDataViewColumn, BbDataViewGridTemplate, BbDataViewListTemplate |
 | DateInput | - | - | BbDateInput |
-| DatePicker | - | - | BbDatePicker, BbDatePickerInput |
+| DatePicker | datepicker | - | BbDatePicker, BbDatePickerInput |
 | DateRangePicker | - | - | BbDateRangePicker |
 | DateTimePicker | - | - | BbDateTimePicker |
 | Dialog | dialog | - | AlertDialog, BbDialog, BbDialogClose, BbDialogContent, BbDialogDescription, BbDialogFooter, BbDialogHeader, BbDialogProvider, BbDialogTitle, BbDialogTrigger, ComponentDialog, ConfirmDialog, DialogHeader, PromptDialog |
@@ -53,7 +53,7 @@
 | Drawer | - | - | BbDrawer, BbDrawerClose, BbDrawerContent, BbDrawerDescription, BbDrawerFooter, BbDrawerHeader, BbDrawerItem, BbDrawerTitle, BbDrawerTrigger |
 | DropdownMenu | dropdownmenu | - | BbDropdownMenu, BbDropdownMenuCheckboxItem, BbDropdownMenuContent, BbDropdownMenuGroup, BbDropdownMenuItem, BbDropdownMenuLabel, BbDropdownMenuRadioGroup, BbDropdownMenuRadioItem, BbDropdownMenuSeparator, BbDropdownMenuShortcut, BbDropdownMenuSub, BbDropdownMenuSubContent, BbDropdownMenuSubTrigger, BbDropdownMenuTrigger |
 | DynamicForm | - | - | BbDynamicForm, BbFormSection |
-| Empty | - | [`@blueprint/empty`](empty.md) (candidate) | BbEmpty |
+| Empty | empty | - | BbEmpty |
 | EventCalendar | - | - | BbEventCalendar |
 | ExitPrompt | - | - | BbExitPrompt |
 | Fab | - | - | BbFab |
@@ -96,9 +96,9 @@
 | InputGroup | - | - | BbInputGroup, BbInputGroupAddon, BbInputGroupButton, BbInputGroupInput, BbInputGroupText, BbInputGroupTextarea |
 | InputOTP | - | - | BbInputOTP |
 | Item | - | [`@blueprint/item`](item.md) (candidate) | BbItem, BbItemActions, BbItemContent, BbItemDescription, BbItemFooter, BbItemGroup, BbItemHeader, BbItemMedia, BbItemSeparator, BbItemTitle |
-| Kbd | - | [`@blueprint/kbd`](kbd.md) (candidate) | BbKbd |
+| Kbd | kbd | - | BbKbd |
 | Label | label | - | BbLabel |
-| Link | - | [`@blueprint/link`](link.md) (candidate) | BbLink |
+| Link | - | [`@blueprint/textlink`](link.md) (candidate) | BbLink |
 | ListBox | - | - | BbListBox |
 | MarkdownEditor | - | - | BbMarkdownEditor |
 | Marker | - | [`@blueprint/marker`](marker.md) (candidate) | BbMarker, BbMarkerContent, BbMarkerIcon |
@@ -112,11 +112,11 @@
 | NavigationMenu | - | - | BbNavigationMenu, BbNavigationMenuContent, BbNavigationMenuIndicator, BbNavigationMenuItem, BbNavigationMenuLink, BbNavigationMenuList, BbNavigationMenuTrigger, BbNavigationMenuViewport |
 | NotificationBadge | - | [`@blueprint/notificationbadge`](notification-badge.md) (candidate) | BbNotificationBadge |
 | NumericInput | - | - | BbNumericInput |
-| Pagination | - | [`@blueprint/pagination`](pagination.md) (candidate) | BbPagination, BbPaginationContent, BbPaginationEllipsis, BbPaginationFirst, BbPaginationInfo, BbPaginationItem, BbPaginationLast, BbPaginationLink, BbPaginationNext, BbPaginationPageDisplay, BbPaginationPageSizeSelector, BbPaginationPrevious |
+| Pagination | pagination | - | BbPagination, BbPaginationContent, BbPaginationEllipsis, BbPaginationFirst, BbPaginationInfo, BbPaginationItem, BbPaginationLast, BbPaginationLink, BbPaginationNext, BbPaginationPageDisplay, BbPaginationPageSizeSelector, BbPaginationPrevious |
 | PickList | - | - | BbPickList |
 | PivotDataGrid | - | - | BbPivotDataGrid, BbPivotField, BbPivotValue |
 | Popover | popover | - | BbPopover, BbPopoverContent, BbPopoverTrigger |
-| Progress | - | [`@blueprint/progress`](progress.md) (candidate) | BbProgress |
+| Progress | progress | [`@blueprint/bpprogress`](progress.md) (candidate) | BbProgress |
 | QrCode | - | - | BbQrCode |
 | QuantityStepper | - | - | BbQuantityStepper |
 | RadioGroup | radiogroup | - | BbRadioGroup, BbRadioGroupItem |
@@ -132,12 +132,12 @@
 | Select | select | - | BbSelect, BbSelectContent, BbSelectGroup, BbSelectItem, BbSelectLabel, BbSelectTrigger, BbSelectValue |
 | Separator | separator | - | BbSeparator |
 | Sheet | sheet | - | BbSheet, BbSheetClose, BbSheetContent, BbSheetDescription, BbSheetFooter, BbSheetHeader, BbSheetTitle, BbSheetTrigger |
-| Sidebar | - | - | BbSidebar, BbSidebarContent, BbSidebarFooter, BbSidebarGroup, BbSidebarGroupAction, BbSidebarGroupContent, BbSidebarGroupLabel, BbSidebarHeader, BbSidebarHeaderContent, BbSidebarHeaderInfo, BbSidebarInset, BbSidebarMenu, BbSidebarMenuAction, BbSidebarMenuBadge, BbSidebarMenuButton, BbSidebarMenuChevron, BbSidebarMenuItem, BbSidebarMenuSkeleton, BbSidebarMenuSub, BbSidebarMenuSubButton, BbSidebarMenuSubItem, BbSidebarPillInset, BbSidebarPillNav, BbSidebarPillNavItem, BbSidebarProvider, BbSidebarRail, BbSidebarSelectionIndicator, BbSidebarSeparator, BbSidebarTrigger |
+| Sidebar | sidebar | - | BbSidebar, BbSidebarContent, BbSidebarFooter, BbSidebarGroup, BbSidebarGroupAction, BbSidebarGroupContent, BbSidebarGroupLabel, BbSidebarHeader, BbSidebarHeaderContent, BbSidebarHeaderInfo, BbSidebarInset, BbSidebarMenu, BbSidebarMenuAction, BbSidebarMenuBadge, BbSidebarMenuButton, BbSidebarMenuChevron, BbSidebarMenuItem, BbSidebarMenuSkeleton, BbSidebarMenuSub, BbSidebarMenuSubButton, BbSidebarMenuSubItem, BbSidebarPillInset, BbSidebarPillNav, BbSidebarPillNavItem, BbSidebarProvider, BbSidebarRail, BbSidebarSelectionIndicator, BbSidebarSeparator, BbSidebarTrigger |
 | Signature | - | - | BbSignature |
 | Skeleton | skeleton | - | BbSkeleton |
 | Slider | - | [`@blueprint/slider`](slider.md) (candidate) | BbSlider |
 | Sortable | - | - | BbSortable, BbSortableHandle |
-| Spinner | - | [`@blueprint/spinner`](spinner.md) (candidate) | BbSpinner |
+| Spinner | spinner | [`@blueprint/bpspinner`](spinner.md) (candidate) | BbSpinner |
 | SplitButton | - | - | BbSplitButton, BbSplitButtonItem, BbSplitButtonSeparator |
 | Stepper | - | [`@blueprint/stepper`](stepper.md) (candidate) | BbStep, BbStepper |
 | Switch | switch | - | BbSwitch |
@@ -149,7 +149,7 @@
 | TimePicker | - | - | BbTimePicker |
 | Timeline | - | [`@blueprint/timeline`](timeline.md) (candidate) | BbTimeline, BbTimelineConnector, BbTimelineContent, BbTimelineDescription, BbTimelineEmpty, BbTimelineHeader, BbTimelineIcon, BbTimelineItem, BbTimelineTime, BbTimelineTitle |
 | Toast | toast | - | BbToast, BbToastProvider |
-| Toggle | - | [`@blueprint/toggle`](toggle.md) (candidate) | BbToggle, BbToggleGroup, BbToggleGroupItem |
+| Toggle | toggle / togglegroup | [`@blueprint/bptoggle`](toggle.md) (candidate) | BbToggle, BbToggleGroup, BbToggleGroupItem |
 | Tooltip | tooltip | - | BbTooltip, BbTooltipContent, BbTooltipProvider, BbTooltipTrigger |
 | TreeSelect | - | - | BbTreeSelect |
 | TreeView | - | - | BbTreeItem, BbTreeView, TreeItemNode |
@@ -188,9 +188,9 @@
 | Sortable | - | - | BbSortable |
 | SwipeArea | - | - | BbSwipeArea |
 | Switch | - | - | BbSwitch, BbSwitchThumb |
-| Table | - | [`@blueprint/table`](table.md) (candidate) | BbTable, BbTableBody, BbTableCell, BbTableHeader, BbTableHeaderCell, BbTablePagination, BbTableRow |
+| Table | table | - | BbTable, BbTableBody, BbTableCell, BbTableHeader, BbTableHeaderCell, BbTablePagination, BbTableRow |
 | Tabs | - | - | BbTabs, BbTabsContent, BbTabsList, BbTabsTrigger |
-| Toggle | - | [`@blueprint/toggle`](toggle.md) (candidate) | BbToggle, BbToggleGroup, BbToggleGroupItem |
+| Toggle | toggle / togglegroup | [`@blueprint/bptoggle`](toggle.md) (candidate) | BbToggle, BbToggleGroup, BbToggleGroupItem |
 | Tooltip | - | - | BbTooltip, BbTooltipContent, BbTooltipTrigger |
 | TreeView | - | - | BbTreeItem, BbTreeView |
 

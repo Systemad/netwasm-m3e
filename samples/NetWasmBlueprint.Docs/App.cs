@@ -22,36 +22,31 @@ public sealed class App : Component
     [
         ("/appbar", "App Bar", () => new AppBarPage().Render()),
         ("/aspectratio", "Aspect Ratio", () => new AspectRatioPage().Render()),
-        ("/avatar", "Avatar", () => new AvatarPage().Render()),
-        ("/bottomnav", "Bottom Nav", () => new BottomNavPage().Render()),
-        ("/breadcrumb", "Breadcrumb", () => new BreadcrumbDocsPage().Render()),
-        ("/buttongroup", "Button Group", () => new ButtonGroupPage().Render()),
         ("/banner", "Banner", () => new BannerPage().Render()),
-        ("/highlighter", "Highlighter", () => new HighlighterPage().Render()),
-        ("/link", "Link", () => new LinkPage().Render()),
-        ("/marker", "Marker", () => new MarkerPage().Render()),
-        ("/segmentedcontrol", "SegmentedControl", () => new SegmentedControlPage().Render()),
-        ("/stat", "Stat", () => new StatPage().Render()),
+        ("/bottomnav", "Bottom Nav", () => new BottomNavPage().Render()),
+        ("/bpavatar", "BpAvatar", () => new AvatarPage().Render()),
+        ("/bpprogress", "BpProgress", () => new ProgressPage().Render()),
+        ("/bpspinner", "BpSpinner", () => new SpinnerPage().Render()),
+        ("/bptoggle", "BpToggle", () => new TogglePage().Render()),
+        ("/buttongroup", "Button Group", () => new ButtonGroupPage().Render()),
         ("/chip", "Chip", () => new ChipPage().Render()),
         ("/descriptionlist", "Description List", () => new DescriptionListPage().Render()),
-        ("/empty", "Empty", () => new EmptyPage().Render()),
+        ("/highlighter", "Highlighter", () => new HighlighterPage().Render()),
         ("/image", "Image", () => new ImagePage().Render()),
         ("/item", "Item", () => new ItemPage().Render()),
-        ("/kbd", "Kbd", () => new KbdPage().Render()),
+        ("/marker", "Marker", () => new MarkerPage().Render()),
         ("/navtabs", "Nav Tabs", () => new NavTabsPage().Render()),
         ("/notificationbadge", "Notification Badge", () => new NotificationBadgePage().Render()),
-        ("/pagination", "Pagination", () => new PaginationPage().Render()),
-        ("/progress", "Progress", () => new ProgressPage().Render()),
         ("/rating", "Rating", () => new RatingPage().Render()),
         ("/scrollarea", "Scroll Area", () => new ScrollAreaPage().Render()),
         ("/sectionheader", "Section Header", () => new SectionHeaderPage().Render()),
+        ("/segmentedcontrol", "SegmentedControl", () => new SegmentedControlPage().Render()),
         ("/slider", "Slider", () => new SliderPage().Render()),
-        ("/spinner", "Spinner", () => new SpinnerPage().Render()),
+        ("/stat", "Stat", () => new StatPage().Render()),
         ("/stepper", "Stepper", () => new StepperPage().Render()),
-        ("/table", "Table", () => new TablePage().Render()),
+        ("/textlink", "TextLink", () => new LinkPage().Render()),
         ("/timeinput", "Time Input", () => new TimeInputPage().Render()),
         ("/timeline", "Timeline", () => new TimelinePage().Render()),
-        ("/toggle", "Toggle", () => new TogglePage().Render()),
         ("/typography", "Typography", () => new TypographyPage().Render()),
     ];
 
@@ -71,13 +66,17 @@ public sealed class App : Component
                 Class("min-h-screen bg-background text-foreground"),
                 Header(
                     Class("sticky top-0 z-40 flex h-14 items-center gap-1 border-b bg-background/95 px-4 backdrop-blur sm:gap-2 md:px-6"),
+                    new MobileNav
+                    {
+                        ChildContent = new Slot(() => Spread(MobileLinks())),
+                    },
                     Link("/", Class("font-semibold whitespace-nowrap"), "NetWasmBlueprint"),
                     Span(Class("hidden text-xs text-muted-foreground sm:inline"), "v0.1.0"),
                     Nav(
                         Attr("aria-label", "Main"),
-                        Class("ms-4 flex items-center gap-1"),
+                        Class("ms-4 hidden items-center gap-1 md:flex"),
                         TopLink("/", "Overview"),
-                        TopLink("/avatar", "Extra"),
+                        TopLink("/appbar", "Extra"),
                         TopLink("/themes", "Themes")),
                     Div(Class("flex-1")),
                     new ThemePicker(),
@@ -166,10 +165,28 @@ public sealed class App : Component
         return [.. links];
     }
 
+    private static Content[] MobileLinks()
+    {
+        var links = new List<Content>
+        {
+            SideLink("/", "Overview"),
+            SideLink("/themes", "Themes"),
+            new Separator { Attributes = [Class("my-2")] },
+            SideHeading("Extra"),
+        };
+
+        foreach (var (path, title, _) in ExtraPages)
+        {
+            links.Add(SideLink(path, title));
+        }
+
+        return [.. links];
+    }
+
     private static Element TopLink(string path, string title)
     {
         Func<bool> active = () => Router.Current is { } r
-            && (path == "/avatar" ? IsExtraPage(r.PathName) : r.IsActive(path, exact: true));
+            && (path == "/appbar" ? IsExtraPage(r.PathName) : r.IsActive(path, exact: true));
         return Link(
             path,
             Attr("class", () => LinkClasses + (active() ? "font-medium text-foreground" : "text-muted-foreground")),

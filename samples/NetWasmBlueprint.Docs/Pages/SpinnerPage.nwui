@@ -2,8 +2,8 @@
 @using NetWasmBlueprint
 @using NetWasmBlueprint.Docs.Components.UI
 @using NetWasmBlueprint.Docs.Shared
-<DocPage RegistryName="spinner"
-         Title="Spinner"
+<DocPage RegistryName="bpspinner"
+         Title="BpSpinner"
          Description="An accessible circular loading indicator with five size presets, reduced-motion support, and screen-reader status text.">
     <Example Title="Sizes"
              Description="Supports xs, sm, default, lg, and xl size presets for inline badges, buttons, and section loaders."
@@ -11,23 +11,23 @@
              data-testid="spinner-sizes-example">
         <div class="flex flex-wrap items-center gap-6">
             <div class="flex flex-col items-center gap-2">
-                <Spinner Size="xs" Label="Extra small spinner" data-testid="spinner-size-xs" />
+                <BpSpinner Size="xs" Label="Extra small spinner" data-testid="spinner-size-xs" />
                 <span class="text-xs text-muted-foreground">xs</span>
             </div>
             <div class="flex flex-col items-center gap-2">
-                <Spinner Size="sm" Label="Small spinner" data-testid="spinner-size-sm" />
+                <BpSpinner Size="sm" Label="Small spinner" data-testid="spinner-size-sm" />
                 <span class="text-xs text-muted-foreground">sm</span>
             </div>
             <div class="flex flex-col items-center gap-2">
-                <Spinner Size="default" Label="Default spinner" data-testid="spinner-size-default" />
+                <BpSpinner Size="default" Label="Default spinner" data-testid="spinner-size-default" />
                 <span class="text-xs text-muted-foreground">default</span>
             </div>
             <div class="flex flex-col items-center gap-2">
-                <Spinner Size="lg" Label="Large spinner" data-testid="spinner-size-lg" />
+                <BpSpinner Size="lg" Label="Large spinner" data-testid="spinner-size-lg" />
                 <span class="text-xs text-muted-foreground">lg</span>
             </div>
             <div class="flex flex-col items-center gap-2">
-                <Spinner Size="xl" Label="Extra large spinner" data-testid="spinner-size-xl" />
+                <BpSpinner Size="xl" Label="Extra large spinner" data-testid="spinner-size-xl" />
                 <span class="text-xs text-muted-foreground">xl</span>
             </div>
         </div>
@@ -39,19 +39,19 @@
              data-testid="spinner-composition-example">
         <div class="flex flex-wrap items-center gap-4">
             <Button disabled="@(true)" data-testid="spinner-in-button">
-                <Spinner Size="sm" Label="Saving changes" />
+                <BpSpinner Size="sm" Label="Saving changes" />
                 <span>Saving...</span>
             </Button>
             <Button Variant="outline" disabled="@(true)" data-testid="spinner-in-outline-button">
-                <Spinner Size="sm" Label="Syncing workspace" />
+                <BpSpinner Size="sm" Label="Syncing workspace" />
                 <span>Syncing</span>
             </Button>
             <Badge Variant="secondary" class="gap-1.5" data-testid="spinner-in-badge">
-                <Spinner Size="xs" Label="Building" />
+                <BpSpinner Size="xs" Label="Building" />
                 <span>Building</span>
             </Badge>
-            <Spinner Size="lg" class="text-primary" Label="Loading primary section" data-testid="spinner-custom-color" />
-            <Spinner Size="lg" class="text-muted-foreground" Label="Loading muted section" data-testid="spinner-muted-color" />
+            <BpSpinner Size="lg" class="text-primary" Label="Loading primary section" data-testid="spinner-custom-color" />
+            <BpSpinner Size="lg" class="text-muted-foreground" Label="Loading muted section" data-testid="spinner-muted-color" />
         </div>
     </Example>
 
@@ -62,7 +62,7 @@
             <div class="flex min-h-12 items-center gap-3">
                 @if (isLoading.Value) {
                     <span class="inline-flex items-center gap-3">
-                        <Spinner Size="@(new Prop<string>(() => selectedSize.Value ?? "default"))"
+                        <BpSpinner Size="@(new Prop<string>(() => selectedSize.Value ?? "default"))"
                                  Label="@(customLabel.Value)"
                                  class="text-primary"
                                  data-testid="spinner-interactive" />
@@ -99,7 +99,7 @@
 
     <section class="flex flex-col gap-6">
         <h2 class="text-xl font-semibold tracking-tight">API reference</h2>
-        <ApiTable Title="Spinner" Rows="@SpinnerRows" />
+        <ApiTable Title="BpSpinner" Rows="@SpinnerRows" />
     </section>
 </DocPage>
 
@@ -109,19 +109,19 @@
     private readonly Signal<string> customLabel = new("Fetching workspace data...");
 
     private const string SizesSource = """
-        <Spinner Size="xs" />
-        <Spinner Size="sm" />
-        <Spinner Size="default" />
-        <Spinner Size="lg" />
-        <Spinner Size="xl" />
+        <BpSpinner Size="xs" />
+        <BpSpinner Size="sm" />
+        <BpSpinner Size="default" />
+        <BpSpinner Size="lg" />
+        <BpSpinner Size="xl" />
         """;
 
     private const string CompositionSource = """
         <Button disabled="@(true)">
-            <Spinner Size="sm" Label="Saving changes" />
+            <BpSpinner Size="sm" Label="Saving changes" />
             <span>Saving...</span>
         </Button>
-        <Spinner Size="lg" class="text-primary" Label="Loading primary section" />
+        <BpSpinner Size="lg" class="text-primary" Label="Loading primary section" />
         """;
 
     private static readonly ApiTable.ApiRow[] SpinnerRows =

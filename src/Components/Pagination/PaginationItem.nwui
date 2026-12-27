@@ -1,8 +1,0 @@
-@namespace NetWasmBlueprint
-@* A single list item wrapper for a PaginationLink, PaginationPrevious, PaginationNext, or PaginationEllipsis. *@
-<li data-slot="pagination-item" @attributes="Attributes">@render(ChildContent)</li>
-
-@code {
-    /// <summary>The pagination control or indicator rendered inside the list item.</summary>
-    public Slot? ChildContent { get; set; }
-}

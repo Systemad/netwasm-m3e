@@ -1,0 +1,22 @@
+{
+  "name": "bpspinner",
+  "title": "BpSpinner",
+  "description": "An accessible circular loading indicator with five size presets, reduced-motion support, and screen-reader status text.",
+  "keywords": [
+    "spinner",
+    "loading",
+    "loader",
+    "status",
+    "activity",
+    "indicator"
+  ],
+  "files": [
+    "BpSpinner.nwui"
+  ],
+  "dependencies": {
+    "nuget": [
+      "NwUi"
+    ]
+  },
+  "registryDependencies": []
+}

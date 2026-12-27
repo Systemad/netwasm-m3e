@@ -1,0 +1,18 @@
+{
+  "name": "textlink",
+  "title": "TextLink",
+  "description": "Style internal, external and unavailable links.",
+  "keywords": [
+    "link",
+    "anchor"
+  ],
+  "files": [
+    "TextLink.nwui"
+  ],
+  "dependencies": {
+    "nuget": [
+      "NwUi"
+    ]
+  },
+  "registryDependencies": []
+}

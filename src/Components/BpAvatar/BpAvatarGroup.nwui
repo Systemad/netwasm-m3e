@@ -1,0 +1,16 @@
+@namespace NetWasmBlueprint
+@* Groups multiple BpAvatar components in an overlapping horizontal stack with automatic background borders. *@
+<div data-slot="avatar-group" class="@(Classes)" @attributes="Attributes">@render(ChildContent)</div>
+
+@code {
+    /// <summary>Context signalling child <see cref="BpAvatar"/> components that they are rendered inside an <see cref="BpAvatarGroup"/>.</summary>
+    internal static readonly Context<bool> InGroup = new("NetWasmBlueprint.BpAvatarGroup.InGroup", false);
+
+    /// <summary>The base Tailwind classes for the avatar group container.</summary>
+    public const string Classes = "flex items-center [&>[data-slot=avatar]:not(:first-child)]:-ms-2";
+
+    /// <summary>The <see cref="BpAvatar"/> components to render in the group.</summary>
+    public Slot? ChildContent { get; set; }
+
+    partial void OnInit() => Provide(InGroup, true);
+}

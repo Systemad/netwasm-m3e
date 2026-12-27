@@ -23,30 +23,31 @@ public sealed class RegistryInstallTests
             [
                 "appbar",
                 "aspectratio",
-                "avatar",
+                "banner",
                 "bottomnav",
-                "breadcrumb",
+                "bpavatar",
+                "bpprogress",
+                "bpspinner",
+                "bptoggle",
                 "buttongroup",
                 "chip",
                 "descriptionlist",
-                "empty",
+                "highlighter",
                 "image",
                 "item",
-                "kbd",
+                "marker",
                 "navtabs",
                 "notificationbadge",
-                "pagination",
-                "progress",
                 "rating",
                 "scrollarea",
                 "sectionheader",
+                "segmentedcontrol",
                 "slider",
-                "spinner",
+                "stat",
                 "stepper",
-                "table",
+                "textlink",
                 "timeinput",
                 "timeline",
-                "toggle",
                 "typography",
             ];
 
@@ -92,7 +93,7 @@ public sealed class RegistryInstallTests
                 await Assert.That(list.Output).Contains(entry);
             }
 
-            var addKit = await RunDotnetAsync(repoRoot, "nwui", "add", "button", "--project", csprojPath);
+            var addKit = await RunDotnetAsync(repoRoot, "nwui", "add", "button", "avatar", "progress", "table", "--project", csprojPath);
             await Assert.That(addKit.ExitCode).IsEqualTo(0);
 
             var addArgs = new List<string> { "nwui", "add" };
@@ -103,20 +104,20 @@ public sealed class RegistryInstallTests
 
             // 5. Verify installed files and namespace rewrite from NetWasmBlueprint -> ConsumerApp.Components.UI.Blueprint.
             var installedRoot = Path.Combine(consumerDir, "Components", "UI", "@blueprint");
-            var avatarNwui = Path.Combine(installedRoot, "Avatar", "Avatar.nwui");
-            var avatarImageCs = Path.Combine(installedRoot, "Avatar", "AvatarImage.cs");
-            var progressNwui = Path.Combine(installedRoot, "Progress", "Progress.nwui");
-            var tableNwui = Path.Combine(installedRoot, "Table", "Table.nwui");
+            var avatarNwui = Path.Combine(installedRoot, "BpAvatar", "BpAvatar.nwui");
+            var avatarImageCs = Path.Combine(installedRoot, "BpAvatar", "BpAvatarImage.cs");
+            var progressNwui = Path.Combine(installedRoot, "BpProgress", "BpProgress.nwui");
+            var textLinkNwui = Path.Combine(installedRoot, "TextLink", "TextLink.nwui");
             await Assert.That(File.Exists(avatarNwui)).IsTrue();
             await Assert.That(File.Exists(avatarImageCs)).IsTrue();
             await Assert.That(File.Exists(progressNwui)).IsTrue();
-            await Assert.That(File.Exists(tableNwui)).IsTrue();
+            await Assert.That(File.Exists(textLinkNwui)).IsTrue();
             await Assert.That(await File.ReadAllTextAsync(avatarNwui)).Contains("@namespace ConsumerApp.Components.UI.Blueprint");
             await Assert.That(await File.ReadAllTextAsync(avatarImageCs)).Contains("namespace ConsumerApp.Components.UI.Blueprint;");
             await Assert.That(await File.ReadAllTextAsync(progressNwui)).Contains("@namespace ConsumerApp.Components.UI.Blueprint");
-            await Assert.That(await File.ReadAllTextAsync(tableNwui)).Contains("@namespace ConsumerApp.Components.UI.Blueprint");
+            await Assert.That(await File.ReadAllTextAsync(textLinkNwui)).Contains("@namespace ConsumerApp.Components.UI.Blueprint");
 
-            // 6. Verify the fresh consumer compiles cleanly with official Kit button and all 7 @blueprint components.
+            // 6. Verify the fresh consumer compiles cleanly with official Kit 0.3.0 components and all @blueprint components without name conflicts.
             var compile = await RunDotnetAsync(repoRoot, "build", csprojPath, "-c", "Release");
             await Assert.That(compile.ExitCode).IsEqualTo(0);
 
@@ -128,13 +129,13 @@ public sealed class RegistryInstallTests
             await File.AppendAllTextAsync(avatarImageCs, Environment.NewLine + customMarker + Environment.NewLine);
 
             var diffEdited = await RunDotnetAsync(repoRoot, "nwui", "diff", "--project", csprojPath);
-            await Assert.That(diffEdited.Output).Contains("AvatarImage.cs");
+            await Assert.That(diffEdited.Output).Contains("BpAvatarImage.cs");
 
-            var reAdd = await RunDotnetAsync(repoRoot, "nwui", "add", "@blueprint/avatar", "--project", csprojPath);
+            var reAdd = await RunDotnetAsync(repoRoot, "nwui", "add", "@blueprint/bpavatar", "--project", csprojPath);
             await Assert.That(reAdd.Output).Contains("kept");
             await Assert.That(await File.ReadAllTextAsync(avatarImageCs)).Contains(customMarker);
 
-            var remove = await RunDotnetAsync(repoRoot, "nwui", "remove", "@blueprint/avatar", "--force", "--project", csprojPath);
+            var remove = await RunDotnetAsync(repoRoot, "nwui", "remove", "@blueprint/bpavatar", "--force", "--project", csprojPath);
             await Assert.That(remove.ExitCode).IsEqualTo(0);
             await Assert.That(File.Exists(avatarImageCs)).IsFalse();
         }

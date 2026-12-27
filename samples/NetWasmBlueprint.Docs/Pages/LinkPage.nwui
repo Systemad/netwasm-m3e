@@ -1,24 +1,22 @@
 @namespace NetWasmBlueprint.Docs.Pages
 @using NetWasmBlueprint
 @using NetWasmBlueprint.Docs.Shared
-@using StyledLink = NetWasmBlueprint.Link
-<DocPage RegistryName="link" Title="Link" Description="Style internal, external and unavailable links.">
+<DocPage RegistryName="textlink" Title="TextLink" Description="Style internal, external and unavailable links.">
     <Example Title="Navigation options" Source="@Source">
         <div class="flex w-full flex-col items-start gap-4">
-            <StyledLink Href="/marker" Underline="always">Explore markers</StyledLink>
-            <StyledLink Href="https://dotnet.microsoft.com/" External="@(true)" Variant="muted">.NET documentation</StyledLink>
-            <StyledLink Href="/banner" Variant="destructive">Review failed exports</StyledLink>
-            <StyledLink Disabled="@(true)">Archived reports</StyledLink>
+            <TextLink Href="/marker" Underline="always">Explore markers</TextLink>
+            <TextLink Href="https://dotnet.microsoft.com/" External="@(true)" Variant="muted">.NET documentation</TextLink>
+            <TextLink Href="/banner" Variant="destructive">Review failed exports</TextLink>
+            <TextLink Disabled="@(true)">Archived reports</TextLink>
         </div>
     </Example>
 </DocPage>
 
 @code {
     private const string Source = """
-        @using StyledLink = NetWasmBlueprint.Link
-        <StyledLink Href="/marker" Underline="always">Explore markers</StyledLink>
-        <StyledLink Href="https://dotnet.microsoft.com/" External="@(true)" Variant="muted">.NET documentation</StyledLink>
-        <StyledLink Href="/banner" Variant="destructive">Review failed exports</StyledLink>
-        <StyledLink Disabled="@(true)">Archived reports</StyledLink>
+                <TextLink Href="/marker" Underline="always">Explore markers</TextLink>
+        <TextLink Href="https://dotnet.microsoft.com/" External="@(true)" Variant="muted">.NET documentation</TextLink>
+        <TextLink Href="/banner" Variant="destructive">Review failed exports</TextLink>
+        <TextLink Disabled="@(true)">Archived reports</TextLink>
         """;
 }

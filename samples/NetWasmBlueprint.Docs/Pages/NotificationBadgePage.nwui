@@ -23,9 +23,9 @@
             </NotificationBadge>
 
             <NotificationBadge Dot="@(true)" data-testid="badge-dot">
-                <Avatar>
-                    <AvatarFallback>AL</AvatarFallback>
-                </Avatar>
+                <BpAvatar>
+                    <BpAvatarFallback>AL</BpAvatarFallback>
+                </BpAvatar>
             </NotificationBadge>
 
             <NotificationBadge Label="NEW" Variant="default" data-testid="badge-label">
@@ -114,7 +114,7 @@
         </NotificationBadge>
 
         <NotificationBadge Dot="@(true)">
-            <Avatar><AvatarFallback>AL</AvatarFallback></Avatar>
+            <BpAvatar><BpAvatarFallback>AL</BpAvatarFallback></BpAvatar>
         </NotificationBadge>
 
         <NotificationBadge Label="NEW" Variant="default">

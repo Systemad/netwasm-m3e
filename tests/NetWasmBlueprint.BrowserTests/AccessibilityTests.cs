@@ -20,36 +20,31 @@ public sealed class AccessibilityTests
         "/themes",
         "/appbar",
         "/aspectratio",
-        "/avatar",
-        "/bottomnav",
-        "/breadcrumb",
-        "/buttongroup",
         "/banner",
-        "/highlighter",
-        "/link",
-        "/marker",
-        "/segmentedcontrol",
-        "/stat",
+        "/bottomnav",
+        "/bpavatar",
+        "/bpprogress",
+        "/bpspinner",
+        "/bptoggle",
+        "/buttongroup",
         "/chip",
         "/descriptionlist",
-        "/empty",
+        "/highlighter",
         "/image",
         "/item",
-        "/kbd",
+        "/marker",
         "/navtabs",
         "/notificationbadge",
-        "/pagination",
-        "/progress",
         "/rating",
         "/scrollarea",
         "/sectionheader",
+        "/segmentedcontrol",
         "/slider",
-        "/spinner",
+        "/stat",
         "/stepper",
-        "/table",
+        "/textlink",
         "/timeinput",
         "/timeline",
-        "/toggle",
         "/typography",
     ];
 
@@ -106,10 +101,9 @@ public sealed class AccessibilityTests
         await using var browser = await LaunchChromiumAsync(playwright);
         var page = await browser.NewPageAsync();
         page.SetDefaultTimeout(6000);
-        foreach (var slot in new[] { "marker", "stat", "highlighter-match", "link", "banner", "segmented-control" })
+        foreach (var (path, slot) in new[] { ("/marker", "marker"), ("/stat", "stat"), ("/highlighter", "highlighter-match"), ("/textlink", "link"), ("/banner", "banner"), ("/segmentedcontrol", "segmented-control") })
         {
-            var path = slot == "highlighter-match" ? "highlighter" : slot.Replace("-", "");
-            await page.GotoAsync($"{url}/{path}");
+            await page.GotoAsync(url + path);
             await page.Locator($"[data-slot={slot}]").First.WaitForAsync();
         }
 
@@ -118,19 +112,23 @@ public sealed class AccessibilityTests
         await week.PressAsync("ArrowRight");
         await Assertions.Expect(page.GetByRole(AriaRole.Radio, new() { Name = "Month" })).ToHaveAttributeAsync("aria-checked", "true");
 
-        await page.GotoAsync(url + "/pagination");
-        var pager = page.GetByTestId("pagination-basic");
-        await pager.GetByText("3", new() { Exact = true }).ClickAsync();
-        await Assertions.Expect(pager.Locator("[aria-current=page]")).ToHaveTextAsync("3");
-        await Assertions.Expect(page).ToHaveURLAsync(url + "/pagination");
-
-        await page.GotoAsync(url + "/progress");
+        await page.GotoAsync(url + "/bpprogress");
         var sweep = page.GetByTestId("progress-indeterminate").Locator("[data-slot=progress-indicator]");
         await Assertions.Expect(sweep).ToHaveCSSAsync("animation-iteration-count", "infinite");
         await Assert.That(await sweep.EvaluateAsync<int>("el => el.getAnimations().length")).IsEqualTo(1);
         await page.EmulateMediaAsync(new() { ReducedMotion = ReducedMotion.Reduce });
         await Assertions.Expect(sweep).ToHaveCSSAsync("animation-name", "none");
         await page.EmulateMediaAsync(new() { ReducedMotion = ReducedMotion.NoPreference });
+
+        // Verify mobile sidebar sheet opens and navigates on narrow viewports.
+        await page.SetViewportSizeAsync(390, 844);
+        await page.GotoAsync(url + "/");
+        await page.GetByTestId("mobile-nav").ClickAsync();
+        var mobileNav = page.Locator("nav[aria-label='Mobile navigation']");
+        await Assertions.Expect(mobileNav).ToBeVisibleAsync();
+        await mobileNav.GetByRole(AriaRole.Link, new() { Name = "SegmentedControl" }).ClickAsync();
+        await Assertions.Expect(page).ToHaveURLAsync(url + "/segmentedcontrol");
+        await page.SetViewportSizeAsync(1280, 900);
 
         await page.GotoAsync(url + "/scrollarea");
         var vertical = page.GetByTestId("scroll-area-orientation-vertical");
