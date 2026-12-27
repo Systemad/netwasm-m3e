@@ -2,7 +2,16 @@
 
 A **Material Design 3 Expressive** component library and source registry for [NetWasm.UI](https://github.com/matengo/NetWasm.UI).
 
+**Live Docs & Theme Studio**: https://systemad.github.io/netwasmblueprint/
+
 Built on **[NetWasm](https://github.com/matengo/NetWasm)** (`0.18.1`), **[NetWasm.UI](https://github.com/matengo/NetWasm.UI)** (`0.24.0`), and **[NetWasm.UI.Kit](https://github.com/matengo/NetWasm.UI.Kit)** (`0.4.0`) — all credit for the WebAssembly runtime, reactive UI framework, headless primitives, CLI, Tailwind pipeline, and registry tooling belongs to those projects. Material Design 3 Expressive spec and web references: [google-m3-expressive-design-skill](https://github.com/abhixv/google-m3-expressive-design-skill) and [matraic/m3e](https://github.com/matraic/m3e).
+
+## Install
+
+```sh
+dotnet nwui registry add blueprint https://systemad.github.io/netwasmblueprint/r
+dotnet nwui add @blueprint/mdtheme @blueprint/mdbutton
+```
 
 ## Highlights
 
