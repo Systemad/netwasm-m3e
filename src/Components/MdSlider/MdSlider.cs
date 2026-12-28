@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using NetWasm.UI;
 using NetWasm.UI.Reactive;
 using static NetWasm.UI.Html;
@@ -7,8 +8,9 @@ using static NetWasm.UI.Html;
 namespace NetWasm.M3E;
 
 /// <summary>
-/// Material Design 3 Expressive range slider featuring 5 track sizes (xs–xl), discrete tick marks,
-/// centered midpoint fill, horizontal &amp; vertical orientations, end stop dot, and zero-lag native
+/// Material Design 3 Expressive slider featuring 5 track sizes (xs–xl), single &amp; two-thumb range selection,
+/// discrete tick marks, centered midpoint fill, inset leading/trailing icons, floating value popup labels,
+/// optional drag thickness expansion, horizontal &amp; vertical orientations, and zero-lag native
 /// <c>&lt;input type="range"&gt;</c>.
 /// </summary>
 public sealed class MdSlider : Component
@@ -30,12 +32,26 @@ public sealed class MdSlider : Component
         public const string Vertical = "vertical";
     }
 
-    /// <summary>Controlled value signal.</summary>
+    /// <summary>Controlled value signal for single-thumb sliders.</summary>
     public Signal<double>? Value { get; set; }
     /// <summary>Initial value when uncontrolled.</summary>
     public double DefaultValue { get; set; } = 50;
-    /// <summary>Callback invoked on input/change.</summary>
+    /// <summary>Callback invoked on single-thumb input/change.</summary>
     public Action<double>? OnValueChange { get; set; }
+
+    /// <summary>Enables two-thumb non-crossing range selection when <c>true</c>.</summary>
+    public Prop<bool> Range { get; set; } = false;
+    /// <summary>Controlled start value signal when <see cref="Range"/> is <c>true</c>.</summary>
+    public Signal<double>? StartValue { get; set; }
+    /// <summary>Controlled end value signal when <see cref="Range"/> is <c>true</c>.</summary>
+    public Signal<double>? EndValue { get; set; }
+    /// <summary>Initial start value when uncontrolled in range mode.</summary>
+    public double DefaultStartValue { get; set; } = 25;
+    /// <summary>Initial end value when uncontrolled in range mode.</summary>
+    public double DefaultEndValue { get; set; } = 75;
+    /// <summary>Callback invoked when either range thumb changes: <c>(start, end)</c>.</summary>
+    public Action<double, double>? OnRangeChange { get; set; }
+
     /// <summary>Minimum bound.</summary>
     public Prop<double> Min { get; set; } = 0;
     /// <summary>Maximum bound.</summary>
@@ -54,8 +70,28 @@ public sealed class MdSlider : Component
     public Prop<bool> Disabled { get; set; } = false;
     /// <summary>Shows the numeric readout beside the track.</summary>
     public Prop<bool> ShowValue { get; set; } = false;
+    /// <summary>Shows a floating M3 value popup pill above each thumb on hover, drag, or focus (including when disabled).</summary>
+    public Prop<bool> Labelled { get; set; } = false;
+    /// <summary>Optional custom formatter for floating popup labels.</summary>
+    public Func<double, string>? FormatLabel { get; set; }
+    /// <summary>Smoothly expands track thickness while pressing/dragging when <c>true</c>.</summary>
+    public Prop<bool> ExpandOnDrag { get; set; } = false;
+
+    /// <summary>Optional inset icon at the leading end of the track (on active fill).</summary>
+    public Slot? LeadingIcon { get; set; }
+    /// <summary>Optional alternate inset icon at the leading end when on the inactive track.</summary>
+    public Slot? LeadingInactiveIcon { get; set; }
+    /// <summary>Optional inset icon at the trailing end of the track (on active fill).</summary>
+    public Slot? TrailingIcon { get; set; }
+    /// <summary>Optional alternate inset icon at the trailing end when on the inactive track.</summary>
+    public Slot? TrailingInactiveIcon { get; set; }
+
     /// <summary>Accessible label for the native range input.</summary>
     public Prop<string?> AriaLabel { get; set; }
+    /// <summary>Accessible label for the start thumb in range mode.</summary>
+    public Prop<string?> StartAriaLabel { get; set; }
+    /// <summary>Accessible label for the end thumb in range mode.</summary>
+    public Prop<string?> EndAriaLabel { get; set; }
 
     /// <summary>Normalizes size to <c>xs</c>, <c>sm</c>, <c>md</c>, <c>lg</c>, or <c>xl</c>.</summary>
     public static string NormalizeSize(string? s) => s switch
@@ -94,17 +130,41 @@ public sealed class MdSlider : Component
     protected override Node Build()
     {
         var active = Value ?? new Signal<double>(DefaultValue);
-        int Pct() => ComputePercent(active.Value, Min.Value, Max.Value);
-        double PctD()
+        var startSig = StartValue ?? new Signal<double>(Math.Min(DefaultStartValue, DefaultEndValue));
+        var endSig = EndValue ?? new Signal<double>(Math.Max(DefaultStartValue, DefaultEndValue));
+
+        var pointerDown = new Signal<bool>(false);
+        var dragging = new Signal<bool>(false);
+        var hovered = new Signal<bool>(false);
+        var focused = new Signal<bool>(false);
+        var activeThumb = new Signal<string>("");
+
+        double ToPctD(double v)
         {
             var min = Min.Value;
             var max = Max.Value;
             if (max <= min) return 0;
-            return ((Math.Clamp(active.Value, min, max) - min) / (max - min)) * 100.0;
+            return ((Math.Clamp(v, min, max) - min) / (max - min)) * 100.0;
         }
-        bool IsVertical() => NormalizeOrientation(Orientation.Value) == "vertical";
 
-        void Apply(DomEvent e)
+        int Pct() => ComputePercent(active.Value, Min.Value, Max.Value);
+        double PctD() => ToPctD(active.Value);
+        double StartPctD() => ToPctD(Math.Min(startSig.Value, endSig.Value));
+        double EndPctD() => ToPctD(Math.Max(startSig.Value, endSig.Value));
+        bool IsVertical() => NormalizeOrientation(Orientation.Value) == "vertical" && !Range.Value;
+        bool HasInsetIcons() => (LeadingIcon is not null || LeadingInactiveIcon is not null || TrailingIcon is not null || TrailingInactiveIcon is not null)
+            && !Centered.Value && !Range.Value;
+
+        string FormatVal(double v)
+        {
+            var clamped = Math.Clamp(v, Min.Value, Max.Value);
+            if (FormatLabel is not null) return FormatLabel(clamped);
+            return Step.Value >= 1.0
+                ? ((int)Math.Round(clamped)).ToString(CultureInfo.InvariantCulture)
+                : FmtNum(clamped);
+        }
+
+        void ApplySingle(DomEvent e)
         {
             if (Disabled.Value || !TryParseDouble(e.Value, out var parsed)) return;
             var next = Math.Clamp(parsed, Min.Value, Max.Value);
@@ -113,21 +173,53 @@ public sealed class MdSlider : Component
             OnValueChange?.Invoke(next);
         }
 
-        string TrackThicknessH() => NormalizeSize(Size.Value) switch
+        void ApplyStart(DomEvent e)
         {
-            "xs" => "h-2",
-            "md" => "h-6",
-            "lg" => "h-10",
-            "xl" => "h-14",
+            if (Disabled.Value || !TryParseDouble(e.Value, out var parsed)) return;
+            var upper = Math.Clamp(endSig.Peek(), Min.Value, Max.Value);
+            var next = Math.Clamp(parsed, Min.Value, upper);
+            if (next == startSig.Peek()) return;
+            startSig.Value = next;
+            OnRangeChange?.Invoke(next, upper);
+        }
+
+        void ApplyEnd(DomEvent e)
+        {
+            if (Disabled.Value || !TryParseDouble(e.Value, out var parsed)) return;
+            var lower = Math.Clamp(startSig.Peek(), Min.Value, Max.Value);
+            var next = Math.Clamp(parsed, lower, Max.Value);
+            if (next == endSig.Peek()) return;
+            endSig.Value = next;
+            OnRangeChange?.Invoke(lower, next);
+        }
+
+        bool IsExpanded() => ExpandOnDrag.Value && !Disabled.Value && pointerDown.Value;
+
+        string TrackThicknessH() => (NormalizeSize(Size.Value), IsExpanded()) switch
+        {
+            ("xs", false) => "h-2",
+            ("xs", true) => "h-4",
+            ("md", false) => "h-6",
+            ("md", true) => "h-9",
+            ("lg", false) => "h-10",
+            ("lg", true) => "h-12",
+            ("xl", false) => "h-14",
+            ("xl", true) => "h-16",
+            (_, true) => "h-7",
             _ => "h-4",
         };
 
-        string TrackThicknessV() => NormalizeSize(Size.Value) switch
+        string TrackThicknessV() => (NormalizeSize(Size.Value), IsExpanded()) switch
         {
-            "xs" => "w-2",
-            "md" => "w-6",
-            "lg" => "w-10",
-            "xl" => "w-14",
+            ("xs", false) => "w-2",
+            ("xs", true) => "w-4",
+            ("md", false) => "w-6",
+            ("md", true) => "w-9",
+            ("lg", false) => "w-10",
+            ("lg", true) => "w-12",
+            ("xl", false) => "w-14",
+            ("xl", true) => "w-16",
+            (_, true) => "w-7",
             _ => "w-4",
         };
 
@@ -147,6 +239,22 @@ public sealed class MdSlider : Component
             _ => "w-11",
         };
 
+        string MotionTrackH() => dragging.Value
+            ? "transition-[height] duration-150 ease-m3-fast-spatial motion-reduce:transition-none"
+            : "transition-[height,inset-inline-start,inset-inline-end,width] duration-200 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none";
+
+        string MotionHandleH() => dragging.Value
+            ? "transition-[width,box-shadow] duration-150 ease-m3-fast-effects motion-reduce:transition-none"
+            : "transition-[width,box-shadow,inset-inline-start] duration-200 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none";
+
+        string MotionTrackV() => dragging.Value
+            ? "transition-[width] duration-150 ease-m3-fast-spatial motion-reduce:transition-none"
+            : "transition-[width,top,bottom,height] duration-200 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none";
+
+        string MotionHandleV() => dragging.Value
+            ? "transition-[height,box-shadow] duration-150 ease-m3-fast-effects motion-reduce:transition-none"
+            : "transition-[height,box-shadow,bottom] duration-200 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none";
+
         string ActiveStyleH()
         {
             var pct = PctD();
@@ -165,16 +273,35 @@ public sealed class MdSlider : Component
             ? "rounded-m3-xs"
             : "rounded-s-m3-full rounded-e-m3-xs";
 
-        string InactiveStyleH() => Centered.Value
-            ? "inset-inline-start:0;inset-inline-end:0"
-            : "inset-inline-start:min(100%,calc(" + FmtNum(PctD()) + "% + 8px));inset-inline-end:0";
+        // For Centered sliders, split the inactive track into left and right segments with an 8px cutout around the handle
+        // so the inactive track never bleeds behind the handle gap.
+        string CenteredLeftInactiveStyleH()
+        {
+            var pct = PctD();
+            return pct >= 50
+                ? "inset-inline-start:0;width:50%"
+                : "inset-inline-start:0;width:max(0px,calc(" + FmtNum(pct) + "% - 8px))";
+        }
 
-        string InactiveRadiusH() => Centered.Value
-            ? "rounded-m3-full"
-            : "rounded-s-m3-xs rounded-e-m3-full";
+        string CenteredRightInactiveStyleH()
+        {
+            var pct = PctD();
+            return pct >= 50
+                ? "inset-inline-start:min(100%,calc(" + FmtNum(pct) + "% + 8px));inset-inline-end:0"
+                : "inset-inline-start:50%;inset-inline-end:0";
+        }
+
+        string InactiveStyleH() =>
+            "inset-inline-start:min(100%,calc(" + FmtNum(PctD()) + "% + 8px));inset-inline-end:0";
 
         bool IsTickActive(int tickPct)
         {
+            if (Range.Value)
+            {
+                var lo = ComputePercent(Math.Min(startSig.Value, endSig.Value), Min.Value, Max.Value);
+                var hi = ComputePercent(Math.Max(startSig.Value, endSig.Value), Min.Value, Max.Value);
+                return tickPct >= lo && tickPct <= hi;
+            }
             var pct = Pct();
             if (Centered.Value)
             {
@@ -185,25 +312,207 @@ public sealed class MdSlider : Component
             return tickPct <= pct;
         }
 
-        Node BuildHorizontal() => Div(
+        bool ShowPopup(string thumb = "") => Labelled.Value &&
+            (hovered.Value || focused.Value || (pointerDown.Value && !Disabled.Value)) &&
+            (string.IsNullOrEmpty(thumb) || string.IsNullOrEmpty(activeThumb.Value) || activeThumb.Value == thumb || hovered.Value);
+
+        Node BuildPopupH(Func<double> pctFn, Func<string> labelFn, string thumb = "") => Span(
+            Attr("data-slot", "md-slider-label"),
+            Attr("aria-hidden", "true"),
+            Attr("class", () => "pointer-events-none absolute -top-9 z-30 inline-flex min-w-8 -translate-x-1/2 items-center justify-center rounded-m3-full bg-m3-inverse-surface px-2.5 py-1 text-xs font-medium text-m3-inverse-on-surface shadow-m3-1 rtl:translate-x-1/2 origin-bottom "
+                + (dragging.Value
+                    ? "transition-[opacity,transform] duration-150 ease-m3-fast-spatial motion-reduce:transition-none "
+                    : "transition-[opacity,transform,inset-inline-start] duration-200 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none ")
+                + (ShowPopup(thumb) ? "opacity-100 scale-100" : "opacity-0 scale-75")),
+            Style(() => "inset-inline-start:" + FmtNum(pctFn()) + "%"),
+            Text(labelFn));
+
+        Node BuildPopupV() => Span(
+            Attr("data-slot", "md-slider-label"),
+            Attr("aria-hidden", "true"),
+            Attr("class", () => "pointer-events-none absolute start-full ms-2 z-30 inline-flex min-w-8 translate-y-1/2 items-center justify-center rounded-m3-full bg-m3-inverse-surface px-2.5 py-1 text-xs font-medium text-m3-inverse-on-surface shadow-m3-1 origin-left rtl:origin-right "
+                + (dragging.Value
+                    ? "transition-[opacity,transform] duration-150 ease-m3-fast-spatial motion-reduce:transition-none "
+                    : "transition-[opacity,transform,bottom] duration-200 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none ")
+                + (ShowPopup() ? "opacity-100 scale-100" : "opacity-0 scale-75")),
+            Style(() => "bottom:" + FmtNum(PctD()) + "%"),
+            Text(() => FormatVal(active.Value)));
+
+        Node BuildRangeHorizontal() => Div(
             Attr("data-slot", "md-slider-control"),
-            Attr("class", () => "relative flex w-full grow items-center group-data-[disabled=true]/md-sl:pointer-events-none group-data-[disabled=true]/md-sl:opacity-38 " + ControlHeightH()),
+            Attr("class", () => "relative flex w-full grow items-center " + ControlHeightH()),
             Div(
                 Attr("aria-hidden", "true"),
-                Attr("class", () => "pointer-events-none relative w-full " + ControlHeightH()),
+                Attr("class", () => "pointer-events-none relative w-full group-data-[disabled=true]/md-sl:opacity-38 " + ControlHeightH()),
+                // Left inactive track
+                Div(
+                    Attr("data-slot", "md-slider-inactive-start"),
+                    Attr("class", () => "absolute inset-y-0 my-auto rounded-s-m3-full rounded-e-m3-xs bg-m3-secondary-container " + TrackThicknessH() + " " + MotionTrackH()),
+                    Style(() => "inset-inline-start:0;width:max(0px,calc(" + FmtNum(StartPctD()) + "% - 8px))"),
+                    When(
+                        () => !Discrete.Value && StartPctD() > 5,
+                        () => Span(Class("absolute start-1.5 top-1/2 size-1 -translate-y-1/2 rounded-m3-full bg-m3-primary")))),
+                // Right inactive track
                 Div(
                     Attr("data-slot", "md-slider-inactive"),
-                    Attr("class", () => "absolute inset-y-0 my-auto bg-m3-secondary-container " + TrackThicknessH() + " " + InactiveRadiusH()),
-                    Style(InactiveStyleH),
+                    Attr("class", () => "absolute inset-y-0 my-auto rounded-s-m3-xs rounded-e-m3-full bg-m3-secondary-container " + TrackThicknessH() + " " + MotionTrackH()),
+                    Style(() => "inset-inline-start:min(100%,calc(" + FmtNum(EndPctD()) + "% + 8px));inset-inline-end:0"),
                     When(
-                        () => !Centered.Value && !Discrete.Value,
+                        () => !Discrete.Value && EndPctD() < 95,
                         () => Span(Class("absolute end-1.5 top-1/2 size-1 -translate-y-1/2 rounded-m3-full bg-m3-primary")))),
+                // Active track between start and end
                 Div(
                     Attr("data-slot", "md-slider-active"),
-                    Attr("class", () => "absolute inset-y-0 my-auto bg-m3-primary " + TrackThicknessH() + " " + ActiveRadiusH()),
-                    Style(ActiveStyleH)),
+                    Attr("class", () => "absolute inset-y-0 my-auto rounded-m3-xs bg-m3-primary " + TrackThicknessH() + " " + MotionTrackH()),
+                    Style(() => "inset-inline-start:calc(" + FmtNum(StartPctD()) + "% + 8px);width:max(0px,calc(" + FmtNum(Math.Max(0, EndPctD() - StartPctD())) + "% - 16px))")),
                 When(
                     () => Discrete.Value,
+                    () => Div(
+                        Attr("data-slot", "md-slider-ticks"),
+                        Class("pointer-events-none absolute inset-0"),
+                        new For<int, int>(
+                            () => ComputeTicks(Min.Value, Max.Value, Step.Value),
+                            t => t,
+                            t => Span(
+                                Attr("data-slot", "md-slider-tick"),
+                                Attr("class", () =>
+                                {
+                                    var nearStart = Math.Abs(t - StartPctD()) < 3;
+                                    var nearEnd = Math.Abs(t - EndPctD()) < 3;
+                                    if (nearStart || nearEnd) return "hidden";
+                                    return "absolute top-1/2 size-1 -translate-x-1/2 -translate-y-1/2 rounded-m3-full rtl:translate-x-1/2 "
+                                        + (IsTickActive(t) ? "bg-m3-on-primary/75" : "bg-m3-primary/75");
+                                }),
+                                Style(() => "inset-inline-start:" + (t == 0 ? "6px" : (t == 100 ? "calc(100% - 6px)" : t.ToString() + "%"))))))),
+                // Start handle
+                Div(
+                    Attr("data-slot", "md-slider-handle-start"),
+                    Attr("class", () => "absolute top-1/2 w-1 -translate-y-1/2 rounded-m3-full bg-m3-primary " + MotionHandleH()
+                        + (activeThumb.Value == "start" && pointerDown.Value && !Disabled.Value ? " !w-0.5" : "")
+                        + " " + ControlHeightH()),
+                    Style(() => "inset-inline-start:calc(" + FmtNum(StartPctD()) + "% - 2px)")),
+                // End handle
+                Div(
+                    Attr("data-slot", "md-slider-handle-end"),
+                    Attr("class", () => "absolute top-1/2 w-1 -translate-y-1/2 rounded-m3-full bg-m3-primary " + MotionHandleH()
+                        + (activeThumb.Value == "end" && pointerDown.Value && !Disabled.Value ? " !w-0.5" : "")
+                        + " " + ControlHeightH()),
+                    Style(() => "inset-inline-start:calc(" + FmtNum(EndPctD()) + "% - 2px)"))),
+            When(() => Labelled.Value, () => BuildPopupH(StartPctD, () => FormatVal(Math.Min(startSig.Value, endSig.Value)), "start")),
+            When(() => Labelled.Value, () => BuildPopupH(EndPctD, () => FormatVal(Math.Max(startSig.Value, endSig.Value)), "end")),
+            // Start thumb input
+            Input(
+                Type("range"),
+                Attr("data-slot", "md-slider-input-start"),
+                Attr("min", () => FmtNum(Min.Value)),
+                Attr("max", () => FmtNum(Max.Value)),
+                Attr("step", () => Step.Value <= 0 ? "any" : FmtNum(Step.Value)),
+                Attr("aria-label", () => string.IsNullOrWhiteSpace(StartAriaLabel.Value) ? "Range start" : StartAriaLabel.Value),
+                Attr("disabled", () => Disabled.Value ? "" : null),
+                Html.Value(() => FmtNum(Math.Clamp(startSig.Value, Min.Value, Max.Value))),
+                OnInput(ApplyStart),
+                OnChange(ApplyStart),
+                On("pointerdown", _ => { if (!Disabled.Value) { activeThumb.Value = "start"; pointerDown.Value = true; dragging.Value = false; } }),
+                On("pointermove", _ => { if (pointerDown.Value) dragging.Value = true; }),
+                On("pointerup", _ => { pointerDown.Value = false; dragging.Value = false; activeThumb.Value = ""; }),
+                On("pointercancel", _ => { pointerDown.Value = false; dragging.Value = false; activeThumb.Value = ""; }),
+                On("focus", _ => { focused.Value = true; activeThumb.Value = "start"; }),
+                On("blur", _ => { focused.Value = false; activeThumb.Value = ""; }),
+                Attr("class", () => "pointer-events-none absolute inset-0 m-0 h-full w-full appearance-none bg-transparent opacity-0 disabled:pointer-events-none [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:h-11 [&::-webkit-slider-thumb]:w-6 [&::-webkit-slider-thumb]:cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-moz-range-thumb]:pointer-events-auto [&::-moz-range-thumb]:h-11 [&::-moz-range-thumb]:w-6 [&::-moz-range-thumb]:cursor-pointer "
+                    + (StartPctD() > 90 ? "z-20" : "z-10"))),
+            // End thumb input
+            Input(
+                Type("range"),
+                Attr("data-slot", "md-slider-input-end"),
+                Attr("min", () => FmtNum(Min.Value)),
+                Attr("max", () => FmtNum(Max.Value)),
+                Attr("step", () => Step.Value <= 0 ? "any" : FmtNum(Step.Value)),
+                Attr("aria-label", () => string.IsNullOrWhiteSpace(EndAriaLabel.Value) ? "Range end" : EndAriaLabel.Value),
+                Attr("disabled", () => Disabled.Value ? "" : null),
+                Html.Value(() => FmtNum(Math.Clamp(endSig.Value, Min.Value, Max.Value))),
+                OnInput(ApplyEnd),
+                OnChange(ApplyEnd),
+                On("pointerdown", _ => { if (!Disabled.Value) { activeThumb.Value = "end"; pointerDown.Value = true; dragging.Value = false; } }),
+                On("pointermove", _ => { if (pointerDown.Value) dragging.Value = true; }),
+                On("pointerup", _ => { pointerDown.Value = false; dragging.Value = false; activeThumb.Value = ""; }),
+                On("pointercancel", _ => { pointerDown.Value = false; dragging.Value = false; activeThumb.Value = ""; }),
+                On("focus", _ => { focused.Value = true; activeThumb.Value = "end"; }),
+                On("blur", _ => { focused.Value = false; activeThumb.Value = ""; }),
+                Attr("class", () => "pointer-events-none absolute inset-0 m-0 h-full w-full appearance-none bg-transparent opacity-0 disabled:pointer-events-none [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:h-11 [&::-webkit-slider-thumb]:w-6 [&::-webkit-slider-thumb]:cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-moz-range-thumb]:pointer-events-auto [&::-moz-range-thumb]:h-11 [&::-moz-range-thumb]:w-6 [&::-moz-range-thumb]:cursor-pointer "
+                    + (StartPctD() > 90 ? "z-10" : "z-20"))));
+
+        Node BuildHorizontal() => Div(
+            Attr("data-slot", "md-slider-control"),
+            Attr("class", () => "relative flex w-full grow items-center " + ControlHeightH()),
+            Div(
+                Attr("aria-hidden", "true"),
+                Attr("class", () => "pointer-events-none relative w-full group-data-[disabled=true]/md-sl:opacity-38 " + ControlHeightH()),
+                // Inactive track(s)
+                When(
+                    () => Centered.Value,
+                    () => Div(
+                        Class("contents"),
+                        Div(
+                            Attr("data-slot", "md-slider-inactive-start"),
+                            Attr("class", () => "absolute inset-y-0 my-auto rounded-s-m3-full rounded-e-m3-xs bg-m3-secondary-container " + TrackThicknessH() + " " + MotionTrackH()),
+                            Style(CenteredLeftInactiveStyleH)),
+                        Div(
+                            Attr("data-slot", "md-slider-inactive"),
+                            Attr("class", () => "absolute inset-y-0 my-auto rounded-s-m3-xs rounded-e-m3-full bg-m3-secondary-container " + TrackThicknessH() + " " + MotionTrackH()),
+                            Style(CenteredRightInactiveStyleH)))),
+                When(
+                    () => !Centered.Value,
+                    () => Div(
+                        Attr("data-slot", "md-slider-inactive"),
+                        Attr("class", () => "absolute inset-y-0 my-auto rounded-s-m3-xs rounded-e-m3-full bg-m3-secondary-container " + TrackThicknessH() + " " + MotionTrackH()),
+                        Style(InactiveStyleH),
+                        When(
+                            () => !Discrete.Value && !HasInsetIcons(),
+                            () => Span(Class("absolute end-1.5 top-1/2 size-1 -translate-y-1/2 rounded-m3-full bg-m3-primary"))))),
+                // Active track
+                Div(
+                    Attr("data-slot", "md-slider-active"),
+                    Attr("class", () => "absolute inset-y-0 my-auto bg-m3-primary " + TrackThicknessH() + " " + ActiveRadiusH() + " " + MotionTrackH()),
+                    Style(ActiveStyleH)),
+                // Inset leading icon (smoothly hides when thumb approaches)
+                When(
+                    () => HasInsetIcons() && (LeadingIcon is not null || LeadingInactiveIcon is not null),
+                    () => Span(
+                        Attr("data-slot", "md-slider-leading-icon"),
+                        Attr("class", () =>
+                        {
+                            var pct = PctD();
+                            var near = pct < 12;
+                            var onActive = pct >= 12;
+                            return "pointer-events-none absolute start-2.5 top-1/2 z-10 inline-flex -translate-y-1/2 items-center justify-center [&>svg]:size-4 transition-[opacity,transform,color] duration-150 ease-m3-fast-effects motion-reduce:transition-none "
+                                + (near ? "opacity-0 scale-75 " : "opacity-100 scale-100 ")
+                                + (onActive ? "text-m3-on-primary" : "text-m3-on-secondary-container");
+                        }),
+                        new Show(
+                            () => PctD() >= 12 || LeadingInactiveIcon is null,
+                            () => LeadingIcon is not null ? Span(Class("contents"), LeadingIcon) : Span(),
+                            () => LeadingInactiveIcon is not null ? Span(Class("contents"), LeadingInactiveIcon) : Span()))),
+                // Inset trailing icon (smoothly hides when thumb approaches)
+                When(
+                    () => HasInsetIcons() && (TrailingIcon is not null || TrailingInactiveIcon is not null),
+                    () => Span(
+                        Attr("data-slot", "md-slider-trailing-icon"),
+                        Attr("class", () =>
+                        {
+                            var pct = PctD();
+                            var near = pct > 88;
+                            var onActive = pct > 94;
+                            return "pointer-events-none absolute end-2.5 top-1/2 z-10 inline-flex -translate-y-1/2 items-center justify-center [&>svg]:size-4 transition-[opacity,transform,color] duration-150 ease-m3-fast-effects motion-reduce:transition-none "
+                                + (near ? "opacity-0 scale-75 " : "opacity-100 scale-100 ")
+                                + (onActive ? "text-m3-on-primary" : "text-m3-on-secondary-container");
+                        }),
+                        new Show(
+                            () => PctD() > 94 || TrailingInactiveIcon is null,
+                            () => TrailingIcon is not null ? Span(Class("contents"), TrailingIcon) : Span(),
+                            () => TrailingInactiveIcon is not null ? Span(Class("contents"), TrailingInactiveIcon) : Span()))),
+                // Discrete ticks
+                When(
+                    () => Discrete.Value && !HasInsetIcons(),
                     () => Div(
                         Attr("data-slot", "md-slider-ticks"),
                         Class("pointer-events-none absolute inset-0"),
@@ -219,11 +528,15 @@ public sealed class MdSlider : Component
                                     return "absolute top-1/2 size-1 -translate-x-1/2 -translate-y-1/2 rounded-m3-full rtl:translate-x-1/2 "
                                         + (IsTickActive(t) ? "bg-m3-on-primary/75" : "bg-m3-primary/75");
                                 }),
-                                Style(() => "inset-inline-start:" + (t == 0 ? "6px" : (t == 100 ? "calc(100% - 6px)" : t.ToString() + "%"))))) )),
+                                Style(() => "inset-inline-start:" + (t == 0 ? "6px" : (t == 100 ? "calc(100% - 6px)" : t.ToString() + "%"))))))),
+                // Handle (never shrinks when disabled)
                 Div(
                     Attr("data-slot", "md-slider-handle"),
-                    Attr("class", () => "absolute top-1/2 w-1 -translate-y-1/2 rounded-m3-full bg-m3-primary transition-[width,box-shadow] duration-150 ease-m3-fast-effects motion-reduce:transition-none group-active/md-sl:w-0.5 group-has-[:focus-visible]/md-sl:ring-4 group-has-[:focus-visible]/md-sl:ring-m3-primary/35 " + ControlHeightH()),
+                    Attr("class", () => "absolute top-1/2 w-1 -translate-y-1/2 rounded-m3-full bg-m3-primary " + MotionHandleH()
+                        + " group-active/md-sl:w-0.5 group-data-[disabled=true]/md-sl:!w-1 group-has-[:focus-visible]/md-sl:ring-4 group-has-[:focus-visible]/md-sl:ring-m3-primary/35 "
+                        + ControlHeightH()),
                     Style(() => "inset-inline-start:calc(" + FmtNum(PctD()) + "% - 2px)"))),
+            When(() => Labelled.Value, () => BuildPopupH(PctD, () => FormatVal(active.Value))),
             Input(
                 Type("range"),
                 Attr("data-slot", "md-slider-input"),
@@ -233,29 +546,38 @@ public sealed class MdSlider : Component
                 Attr("aria-label", () => string.IsNullOrWhiteSpace(AriaLabel.Value) ? "Slider" : AriaLabel.Value),
                 Attr("disabled", () => Disabled.Value ? "" : null),
                 Html.Value(() => FmtNum(Math.Clamp(active.Value, Min.Value, Max.Value))),
-                OnInput(Apply),
-                OnChange(Apply),
-                Class("absolute inset-0 m-0 h-full w-full cursor-pointer appearance-none opacity-0 disabled:pointer-events-none disabled:cursor-not-allowed [&::-webkit-slider-thumb]:h-11 [&::-webkit-slider-thumb]:w-1 [&::-webkit-slider-thumb]:appearance-none [&::-moz-range-thumb]:h-11 [&::-moz-range-thumb]:w-1")));
+                OnInput(ApplySingle),
+                OnChange(ApplySingle),
+                On("pointerdown", _ => { if (!Disabled.Value) { pointerDown.Value = true; dragging.Value = false; } }),
+                On("pointermove", _ => { if (pointerDown.Value) dragging.Value = true; }),
+                On("pointerup", _ => { pointerDown.Value = false; dragging.Value = false; }),
+                On("pointercancel", _ => { pointerDown.Value = false; dragging.Value = false; }),
+                On("focus", _ => focused.Value = true),
+                On("blur", _ => focused.Value = false),
+                Class("absolute inset-0 m-0 h-full w-full cursor-pointer appearance-none opacity-0 disabled:cursor-not-allowed [&::-webkit-slider-thumb]:h-11 [&::-webkit-slider-thumb]:w-1 [&::-webkit-slider-thumb]:appearance-none [&::-moz-range-thumb]:h-11 [&::-moz-range-thumb]:w-1")));
 
         Node BuildVertical() => Div(
             Attr("data-slot", "md-slider-control"),
-            Attr("class", () => "relative flex h-52 items-center justify-center group-data-[disabled=true]/md-sl:pointer-events-none group-data-[disabled=true]/md-sl:opacity-38 " + ControlWidthV()),
+            Attr("class", () => "relative flex h-52 items-center justify-center " + ControlWidthV()),
             Div(
                 Attr("aria-hidden", "true"),
-                Attr("class", () => "pointer-events-none relative h-full " + ControlWidthV()),
+                Attr("class", () => "pointer-events-none relative h-full group-data-[disabled=true]/md-sl:opacity-38 " + ControlWidthV()),
                 Div(
                     Attr("data-slot", "md-slider-inactive"),
-                    Attr("class", () => "absolute inset-x-0 mx-auto rounded-t-m3-full rounded-b-m3-xs bg-m3-secondary-container " + TrackThicknessV()),
+                    Attr("class", () => "absolute inset-x-0 mx-auto rounded-t-m3-full rounded-b-m3-xs bg-m3-secondary-container " + TrackThicknessV() + " " + MotionTrackV()),
                     Style(() => "top:0;bottom:min(100%,calc(" + FmtNum(PctD()) + "% + 8px))"),
                     Span(Class("absolute inset-x-0 top-1.5 mx-auto size-1 rounded-m3-full bg-m3-primary"))),
                 Div(
                     Attr("data-slot", "md-slider-active"),
-                    Attr("class", () => "absolute inset-x-0 bottom-0 mx-auto rounded-b-m3-full rounded-t-m3-xs bg-m3-primary " + TrackThicknessV()),
+                    Attr("class", () => "absolute inset-x-0 bottom-0 mx-auto rounded-b-m3-full rounded-t-m3-xs bg-m3-primary " + TrackThicknessV() + " " + MotionTrackV()),
                     Style(() => "height:max(0px,calc(" + FmtNum(PctD()) + "% - 8px))")),
                 Div(
                     Attr("data-slot", "md-slider-handle"),
-                    Attr("class", () => "absolute inset-x-0 mx-auto h-1 rounded-m3-full bg-m3-primary transition-[height,box-shadow] duration-150 ease-m3-fast-effects motion-reduce:transition-none group-active/md-sl:h-0.5 group-has-[:focus-visible]/md-sl:ring-4 group-has-[:focus-visible]/md-sl:ring-m3-primary/35 " + ControlWidthV()),
+                    Attr("class", () => "absolute inset-x-0 mx-auto h-1 rounded-m3-full bg-m3-primary " + MotionHandleV()
+                        + " group-active/md-sl:h-0.5 group-data-[disabled=true]/md-sl:!h-1 group-has-[:focus-visible]/md-sl:ring-4 group-has-[:focus-visible]/md-sl:ring-m3-primary/35 "
+                        + ControlWidthV()),
                     Style(() => "bottom:calc(" + FmtNum(PctD()) + "% - 2px)"))),
+            When(() => Labelled.Value, BuildPopupV),
             Input(
                 Type("range"),
                 Attr("data-slot", "md-slider-input"),
@@ -266,10 +588,16 @@ public sealed class MdSlider : Component
                 Attr("aria-label", () => string.IsNullOrWhiteSpace(AriaLabel.Value) ? "Slider" : AriaLabel.Value),
                 Attr("disabled", () => Disabled.Value ? "" : null),
                 Html.Value(() => FmtNum(Math.Clamp(active.Value, Min.Value, Max.Value))),
-                OnInput(Apply),
-                OnChange(Apply),
+                OnInput(ApplySingle),
+                OnChange(ApplySingle),
+                On("pointerdown", _ => { if (!Disabled.Value) { pointerDown.Value = true; dragging.Value = false; } }),
+                On("pointermove", _ => { if (pointerDown.Value) dragging.Value = true; }),
+                On("pointerup", _ => { pointerDown.Value = false; dragging.Value = false; }),
+                On("pointercancel", _ => { pointerDown.Value = false; dragging.Value = false; }),
+                On("focus", _ => focused.Value = true),
+                On("blur", _ => focused.Value = false),
                 Style("writing-mode:vertical-lr;direction:rtl"),
-                Class("absolute inset-0 m-0 h-full w-full cursor-pointer appearance-none opacity-0 disabled:pointer-events-none disabled:cursor-not-allowed")));
+                Class("absolute inset-0 m-0 h-full w-full cursor-pointer appearance-none opacity-0 disabled:cursor-not-allowed")));
 
         return Div(
             Attr("data-slot", "md-slider"),
@@ -277,30 +605,34 @@ public sealed class MdSlider : Component
             Attr("data-orientation", () => NormalizeOrientation(Orientation.Value)),
             Attr("data-discrete", () => Discrete.Value ? "true" : "false"),
             Attr("data-centered", () => Centered.Value ? "true" : "false"),
+            Attr("data-range", () => Range.Value ? "true" : null),
             Attr("data-disabled", () => Disabled.Value ? "true" : null),
+            On("mouseenter", _ => hovered.Value = true),
+            On("mouseleave", _ => { hovered.Value = false; pointerDown.Value = false; dragging.Value = false; }),
             Splat([
                 Attr("class", () => IsVertical()
                     ? "group/md-sl relative inline-flex flex-col items-center gap-2 select-none"
                     : "group/md-sl relative flex w-full items-center gap-3 select-none"),
                 .. Attributes
             ]),
-            new Show(IsVertical, BuildVertical, BuildHorizontal),
+            new Show(
+                () => Range.Value,
+                BuildRangeHorizontal,
+                () => Div(Class("contents"), new Show(IsVertical, BuildVertical, BuildHorizontal))),
             When(
                 () => ShowValue.Value,
                 () => Span(
                     Attr("data-slot", "md-slider-value"),
-                    Class("w-11 shrink-0 text-center text-sm font-medium text-m3-on-surface-variant tabular-nums"),
-                    Text(() =>
-                    {
-                        var v = Math.Clamp(active.Value, Min.Value, Max.Value);
-                        return Step.Value >= 1.0
-                            ? ((int)Math.Round(v)).ToString(System.Globalization.CultureInfo.InvariantCulture)
-                            : FmtNum(v);
-                    }))));
+                    Attr("class", () => Range.Value
+                        ? "w-16 shrink-0 text-center text-sm font-medium text-m3-on-surface-variant tabular-nums"
+                        : "w-11 shrink-0 text-center text-sm font-medium text-m3-on-surface-variant tabular-nums"),
+                    Text(() => Range.Value
+                        ? FormatVal(Math.Min(startSig.Value, endSig.Value)) + "–" + FormatVal(Math.Max(startSig.Value, endSig.Value))
+                        : FormatVal(active.Value)))));
     }
 
     private static string FmtNum(double v) =>
-        v.ToString("0.####", System.Globalization.CultureInfo.InvariantCulture);
+        v.ToString("0.####", CultureInfo.InvariantCulture);
 
     private static bool TryParseDouble(string? text, out double result)
     {

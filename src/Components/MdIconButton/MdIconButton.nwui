@@ -27,7 +27,7 @@
                 }
             </span>
         } else {
-            <span class="inline-flex items-center justify-center [&>svg]:shrink-0">@render(ChildContent)</span>
+            <span class="@("inline-flex items-center justify-center [&>svg]:shrink-0 [&>svg]:transition-[fill] [&>svg]:duration-150" + (Toggle.Value && IsSelected() ? " [&>svg]:fill-current" : ""))">@render(ChildContent)</span>
         }
     </span>
 </button>

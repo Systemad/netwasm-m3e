@@ -23,6 +23,11 @@ dotnet nwui add @m3e/mdbuttongroup
     <MdButtonGroupItem Value="week">Week</MdButtonGroupItem>
     <MdButtonGroupItem Value="month">Month</MdButtonGroupItem>
 </MdButtonGroup>
+<span>Selected: @(viewMode.Value ?? "")</span>
+
+@code {
+    private readonly Signal<string?> viewMode = new("week");
+}
 ```
 
 ### Standard expressive group
