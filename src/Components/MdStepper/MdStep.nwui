@@ -34,7 +34,7 @@
     {
         <div data-slot="md-step-panel"
              data-state="@(IsActive() ? "open" : "closed")"
-             aria-hidden="@(IsActive() ? null : "true")"
+             inert="@(!IsActive())"
              class="@("ms-10 grid transition-[grid-template-rows,opacity] duration-250 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none " + (IsActive() ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0 pointer-events-none"))">
             <div class="overflow-hidden">
                 <div data-slot="md-step-content" class="mt-2 rounded-m3-md border border-m3-outline-variant bg-m3-surface-container-low p-4 text-sm text-m3-on-surface">

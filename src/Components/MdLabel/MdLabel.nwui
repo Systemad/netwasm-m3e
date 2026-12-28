@@ -31,8 +31,8 @@
             "lg" => "text-base leading-6",
             _ => "text-sm leading-5",
         };
-        var colorCls = error ? "text-m3-error" : "text-m3-on-surface";
-        var cursorCls = disabled ? " cursor-not-allowed opacity-38" : (interactive ? " cursor-pointer" : " cursor-default");
+        var colorCls = error ? "text-m3-error" : (disabled ? "text-m3-on-surface-variant" : "text-m3-on-surface");
+        var cursorCls = disabled ? " cursor-not-allowed" : (interactive ? " cursor-pointer" : " cursor-default");
         return $"inline-flex items-center font-medium select-none transition-colors duration-150 ease-m3-fast-effects {sizeCls} {colorCls}{cursorCls}";
     }
 }

@@ -426,7 +426,7 @@
 
     private string ContentClasses() =>
         IsCenterLoading()
-            ? "relative inline-flex items-center justify-center gap-[inherit] invisible [&>svg]:shrink-0"
+            ? "relative inline-flex items-center justify-center gap-[inherit] opacity-0 [&>svg]:shrink-0"
             : "relative inline-flex items-center justify-center gap-[inherit] [&>svg]:shrink-0";
 
     private string LoaderSizeStyle()

@@ -5,24 +5,24 @@
 <div data-slot="md-snackbar-stack"
      data-layout="@(NormalizeLayout(Layout.Value))"
      data-position="@(Inline.Value ? "inline" : NormalizePosition(Position.Value))"
-     data-expanded="@(expanded.Value ? "true" : "false")"
+     data-expanded="@(IsExpanded() ? "true" : "false")"
      class="@(Classes(Inline.Value, Position.Value, Layout.Value))"
-     @onmouseenter="() => expanded.Value = true"
-     @onmouseleave="() => expanded.Value = false"
-     @onfocusin="() => expanded.Value = true"
-     @onfocusout="() => expanded.Value = false"
+     @onmouseenter="() => hovered.Value = true"
+     @onmouseleave="() => hovered.Value = false"
+     @onfocusin="() => focused.Value = true"
+     @onfocusout="() => focused.Value = false"
      @attributes="Attributes">
-    @foreach (var entry in IndexedItems())
+    @foreach (var item in ActiveItems())
     {
-        <div @key="entry.Item.Id"
+        <div @key="item.Id"
              data-slot="md-snackbar-stack-item"
              class="pointer-events-auto relative w-full max-w-md transition-[margin-top,transform,opacity] duration-250 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none"
-             style="@(ItemStyle(entry.Index, entry.Count))">
-            <MdSnackbar Message="@(entry.Item.Message)"
-                        ActionLabel="@(entry.Item.ActionLabel)"
-                        ShowClose="@(entry.Item.ShowClose)"
-                        OnAction="@(() => { entry.Item.OnAction?.Invoke(); Queue?.Dismiss(entry.Item.Id); })"
-                        OnDismiss="@(() => Queue?.Dismiss(entry.Item.Id))" />
+             style="@(ItemStyle(item.Id))">
+            <MdSnackbar Message="@(item.Message)"
+                        ActionLabel="@(item.ActionLabel)"
+                        ShowClose="@(item.ShowClose)"
+                        OnAction="@(() => { item.OnAction?.Invoke(); Queue?.Dismiss(item.Id); })"
+                        OnDismiss="@(() => Queue?.Dismiss(item.Id))" />
         </div>
     }
 </div>
@@ -54,35 +54,13 @@
     /// <summary>Reactive snackbar queue supplying stacked items.</summary>
     public MdSnackbarQueue? Queue { get; set; }
 
-    private readonly Signal<bool> expanded = new(false);
+    private readonly Signal<bool> hovered = new(false);
+    private readonly Signal<bool> focused = new(false);
 
-    private readonly struct IndexedSnackbar
-    {
-        public MdSnackbarItem Item { get; }
-        public int Index { get; }
-        public int Count { get; }
+    private bool IsExpanded() => hovered.Value || focused.Value;
 
-        public IndexedSnackbar(MdSnackbarItem item, int index, int count)
-        {
-            Item = item;
-            Index = index;
-            Count = count;
-        }
-    }
-
-    private IndexedSnackbar[] IndexedItems()
-    {
-        if (Queue is null) return Array.Empty<IndexedSnackbar>();
-        var items = Queue.Items.Value;
-        var count = items.Count;
-        if (count == 0) return Array.Empty<IndexedSnackbar>();
-        var result = new IndexedSnackbar[count];
-        for (var i = 0; i < count; i++)
-        {
-            result[i] = new IndexedSnackbar(items[i], i, count);
-        }
-        return result;
-    }
+    private IReadOnlyList<MdSnackbarItem> ActiveItems() =>
+        Queue is null ? Array.Empty<MdSnackbarItem>() : Queue.Items.Value;
 
     /// <summary>Normalizes stacking layout mode.</summary>
     public static string NormalizeLayout(string? layout) => layout switch
@@ -101,18 +79,32 @@
         _ => Positions.BottomEnd,
     };
 
-    private string ItemStyle(int index, int count)
+    private string ItemStyle(int id)
     {
+        if (Queue is null) return "";
+        var items = Queue.Items.Value;
+        var count = items.Count;
+        var index = -1;
+        for (var i = 0; i < count; i++)
+        {
+            if (items[i].Id == id)
+            {
+                index = i;
+                break;
+            }
+        }
+        if (index < 0) return "";
+
         var isOverlap = NormalizeLayout(Layout.Value) == Layouts.Overlap;
         if (!isOverlap)
         {
-            return index > 0 ? "margin-top:8px;" : "";
+            return index > 0 ? "margin-top:8px;" : "margin-top:0px;";
         }
 
         // Newest item (index == count - 1) sits in front with depth = 0.
         var depth = (count - 1) - index;
         var zIndex = index + 1;
-        if (expanded.Value)
+        if (IsExpanded())
         {
             var mt = index > 0 ? "8px" : "0px";
             return $"z-index:{zIndex};margin-top:{mt};transform:scale(1);opacity:1;";

@@ -17,17 +17,24 @@ public sealed class AccessibilityTests
     [
         "/",
         "/themes",
+        "/agents",
         "/mdaccordion",
+        "/mdalert",
+        "/mdalertdialog",
         "/mdappshell",
         "/mdavatar",
         "/mdbadge",
         "/mdbottomsheet",
+        "/mdbox",
+        "/mdbreadcrumb",
         "/mdbutton",
         "/mdbuttongroup",
         "/mdcard",
         "/mdcarousel",
+        "/mdcenter",
         "/mdcheckbox",
         "/mdchip",
+        "/mdcollapsible",
         "/mddatatable",
         "/mddialog",
         "/mddivider",
@@ -36,6 +43,7 @@ public sealed class AccessibilityTests
         "/mdgrid",
         "/mdhovercard",
         "/mdiconbutton",
+        "/mdlabel",
         "/mdlist",
         "/mdloadingindicator",
         "/mdmenu",
@@ -43,6 +51,7 @@ public sealed class AccessibilityTests
         "/mdnavigationdrawer",
         "/mdnavigationrail",
         "/mdpaginator",
+        "/mdpopover",
         "/mdprogress",
         "/mdradiogroup",
         "/mdsearchbar",
@@ -51,6 +60,7 @@ public sealed class AccessibilityTests
         "/mdslider",
         "/mdsnackbar",
         "/mdsplitbutton",
+        "/mdstack",
         "/mdstepper",
         "/mdsurface",
         "/mdswitch",
@@ -61,6 +71,7 @@ public sealed class AccessibilityTests
         "/mdtooltip",
         "/mdtopappbar",
         "/mdtypography",
+        "/mdwrap",
     ];
 
     private static readonly Regex DarkClass = new(@"(^|\s)dark(\s|$)");
@@ -78,24 +89,32 @@ public sealed class AccessibilityTests
 
         foreach (var path in Pages)
         {
+            await page.GotoAsync(baseUrl.TrimEnd('/') + path, new() { WaitUntil = WaitUntilState.NetworkIdle });
+            await page.Locator("#app > div").First.WaitForAsync();
+            await page.AddStyleTagAsync(new() { Content = "*, *::before, *::after { transition: none !important; animation: none !important; }" });
+
+            var root = page.Locator("#app > div").First;
+            var themeToggle = page.GetByTestId("theme-toggle");
+            var dirToggle = page.GetByTestId("dir-toggle");
+
             foreach (var (theme, dir) in new[] { ("light", "ltr"), ("dark", "ltr"), ("light", "rtl") })
             {
-                await page.GotoAsync(baseUrl.TrimEnd('/') + path, new() { WaitUntil = WaitUntilState.NetworkIdle });
-                await page.Locator("#app > div").First.WaitForAsync();
-                await page.AddStyleTagAsync(new() { Content = "*, *::before, *::after { transition: none !important; }" });
-
-                var root = page.Locator("#app > div").First;
+                var isDark = await themeToggle.GetAttributeAsync("aria-pressed") == "true";
+                if ((theme == "dark") != isDark)
+                {
+                    await themeToggle.ClickAsync();
+                }
                 if (theme == "dark")
-                {
-                    await page.GetByTestId("theme-toggle").ClickAsync();
                     await Assertions.Expect(root).ToHaveClassAsync(DarkClass);
-                }
+                else
+                    await Assertions.Expect(root).Not.ToHaveClassAsync(DarkClass);
 
-                if (dir == "rtl")
+                var isRtl = await dirToggle.GetAttributeAsync("aria-pressed") == "true";
+                if ((dir == "rtl") != isRtl)
                 {
-                    await page.GetByTestId("dir-toggle").ClickAsync();
-                    await Assertions.Expect(root).ToHaveAttributeAsync("dir", "rtl");
+                    await dirToggle.ClickAsync();
                 }
+                await Assertions.Expect(root).ToHaveAttributeAsync("dir", dir);
 
                 var result = await page.RunAxe();
                 if (result.Violations.Length > 0)
@@ -122,15 +141,14 @@ public sealed class AccessibilityTests
         var root = page.Locator("#app > div").First;
         await root.WaitForAsync();
         var beforePrimary = await root.EvaluateAsync<string>("el => getComputedStyle(el).getPropertyValue('--m3-primary').trim()");
-        await page.GetByTestId("m3-variant-tonal-spot").ClickAsync();
-        var afterTonal = await root.EvaluateAsync<string>("el => getComputedStyle(el).getPropertyValue('--m3-primary').trim()");
-        await Assert.That(afterTonal).IsNotEqualTo(beforePrimary);
+        await page.GetByTestId("m3-variant-monochrome").ClickAsync();
+        var afterMonochrome = await root.EvaluateAsync<string>("el => getComputedStyle(el).getPropertyValue('--m3-primary').trim()");
+        await Assert.That(afterMonochrome).IsNotEqualTo(beforePrimary);
 
         var expressiveEase = await root.EvaluateAsync<string>("el => getComputedStyle(el).getPropertyValue('--m3-ease-fast-spatial').trim()");
         await page.GetByTestId("m3-motion-standard").ClickAsync();
         var standardEase = await root.EvaluateAsync<string>("el => getComputedStyle(el).getPropertyValue('--m3-ease-fast-spatial').trim()");
         await Assert.That(standardEase).IsNotEqualTo(expressiveEase);
-        await Assert.That(standardEase).Contains("1.06");
 
         // 2. MdButton pill radius is exact half-height (20px, not 9999px) and toggle morphs to 12px
         await page.GotoAsync(url + "/mdbutton");

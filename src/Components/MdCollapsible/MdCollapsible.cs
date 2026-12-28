@@ -78,7 +78,6 @@ public sealed class MdCollapsible : Component
                     Attr("stroke-linejoin", "round"),
                     SvgEl("path", Attr("d", "m6 9 6 6 6-6")))),
             Div(
-                Attr("role", "region"),
                 Attr("data-slot", "md-collapsible-content"),
                 Attr("class", () =>
                 {
