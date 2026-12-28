@@ -114,13 +114,20 @@ public sealed class MdDataTable<TItem> : Component
                                 Attr("type", "button"),
                                 Attr("data-slot", "md-data-table-sort"),
                                 Attr("data-column", col.Key),
-                                Class("inline-flex cursor-pointer items-center gap-1.5 font-medium text-m3-on-surface-variant transition-colors hover:text-m3-on-surface outline-none focus-visible:underline"),
+                                Class("inline-flex cursor-pointer items-center gap-1.5 font-medium text-m3-on-surface-variant transition-colors duration-150 ease-m3-fast-effects hover:text-m3-on-surface outline-none focus-visible:underline"),
                                 On("click", () => ToggleSort(col.Key)),
                                 Span(col.Header),
-                                Span(
+                                SvgEl("svg",
                                     Attr("aria-hidden", "true"),
-                                    Class("text-[10px] opacity-75"),
-                                    Text(() => sortKey.Value == col.Key ? (sortDesc.Value ? "▼" : "▲") : "↕"))))).ToArray()))),
+                                    Attr("viewBox", "0 0 24 24"),
+                                    Attr("class", () => "size-3.5 shrink-0 fill-none stroke-current transition-transform duration-350 ease-m3-fast-spatial motion-reduce:transition-none " +
+                                        (sortKey.Value == col.Key
+                                            ? (sortDesc.Value ? "rotate-180 text-m3-primary opacity-100" : "rotate-0 text-m3-primary opacity-100")
+                                            : "opacity-35")),
+                                    Attr("stroke-width", "2.2"),
+                                    Attr("stroke-linecap", "round"),
+                                    Attr("stroke-linejoin", "round"),
+                                    SvgEl("path", Attr("d", "m18 15-6-6-6 6")))))).ToArray()))),
                 El("tbody",
                     Class("divide-y divide-m3-outline-variant/60"),
                     new Show(
@@ -135,7 +142,7 @@ public sealed class MdDataTable<TItem> : Component
                         item => System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(item),
                         item => El("tr",
                             Attr("data-slot", "md-data-table-row"),
-                            Class("transition-colors duration-150 hover:bg-m3-on-surface/5"),
+                            Class("transition-colors duration-150 ease-m3-fast-effects hover:bg-m3-on-surface/5"),
                             Spread(Columns.Select(col => (Content)El("td",
                                 Class("px-4 py-3 align-middle " + (col.CellClass ?? "text-m3-on-surface")),
                                 col.Value(item) ?? "")).ToArray())))))),

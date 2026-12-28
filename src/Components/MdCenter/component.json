@@ -1,0 +1,14 @@
+{
+  "name": "mdcenter",
+  "title": "MdCenter",
+  "description": "Layout primitive that centers its children along both axes with optional inline, full-width, and full-height modes.",
+  "files": [
+    "MdCenter.nwui"
+  ],
+  "dependencies": {
+    "nuget": [
+      "NwUi"
+    ]
+  },
+  "registryDependencies": []
+}

@@ -1,0 +1,64 @@
+@namespace NetWasmBlueprint
+@* Wrapping horizontal flex layout for chips, badges, tags, and action clusters with consistent gaps. *@
+<div data-slot="md-wrap"
+     class="@(Classes(Gap.Value, Align.Value, Justify.Value, FullWidth.Value, Padding.Value))"
+     @attributes="Attributes">@render(ChildContent)</div>
+
+@prop string Gap = "sm";
+@prop string Align = "center";
+@prop string Justify = "start";
+@prop bool FullWidth = false;
+@prop string? Padding;
+
+@code {
+    /// <summary>Wrapped items.</summary>
+    public Slot? ChildContent { get; set; }
+
+    /// <summary>Computes wrapping flex classes for <see cref="MdWrap"/>.</summary>
+    public static string Classes(
+        string? gap = "sm",
+        string? align = "center",
+        string? justify = "start",
+        bool fullWidth = false,
+        string? padding = null)
+    {
+        var gapCls = gap switch
+        {
+            "none" => "gap-0",
+            "xs" => "gap-1",
+            "md" => "gap-4",
+            "lg" => "gap-6",
+            "xl" => "gap-8",
+            _ => "gap-2",
+        };
+        var alignCls = align switch
+        {
+            "start" => "items-start",
+            "end" => "items-end",
+            "stretch" => "items-stretch",
+            "baseline" => "items-baseline",
+            _ => "items-center",
+        };
+        var justifyCls = justify switch
+        {
+            "center" => "justify-center",
+            "end" => "justify-end",
+            "between" => "justify-between",
+            "around" => "justify-around",
+            "evenly" => "justify-evenly",
+            _ => "justify-start",
+        };
+        var widthCls = fullWidth ? " w-full" : "";
+        var padCls = padding switch
+        {
+            "none" => " p-0",
+            "xs" => " p-1",
+            "sm" => " p-2",
+            "md" => " p-4",
+            "lg" => " p-6",
+            "xl" => " p-8",
+            _ => "",
+        };
+        return $"flex flex-wrap {gapCls} {alignCls} {justifyCls}{widthCls}{padCls}";
+    }
+}

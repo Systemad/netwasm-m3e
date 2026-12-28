@@ -14,7 +14,7 @@
             class="inline-flex h-full cursor-pointer items-center gap-1.5 rounded-[inherit] bg-transparent px-3 text-inherit outline-none focus-visible:ring-2 focus-visible:ring-m3-primary disabled:pointer-events-none"
             @onclick="() => HandleClick()">
         @if (IsFilter() && IsSelected()) {
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="size-4 shrink-0"><path d="M20 6 9 17l-5-5"></path></svg>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="size-4 shrink-0 animate-[m3-check-pop_350ms_var(--m3-ease-fast-spatial)] motion-reduce:animate-none"><path d="M20 6 9 17l-5-5"></path></svg>
         }
         <span class="inline-flex items-center gap-1.5 [&>svg]:size-4 [&>svg]:shrink-0">@render(ChildContent)</span>
     </button>
@@ -23,7 +23,7 @@
                 data-slot="md-chip-dismiss"
                 aria-label="@(DismissAriaLabel.Value)"
                 disabled="@(Disabled.Value)"
-                class="me-1 inline-flex size-5 cursor-pointer items-center justify-center rounded-m3-full hover:bg-current/12 focus-visible:ring-2 focus-visible:ring-m3-primary disabled:pointer-events-none"
+                class="me-1 inline-flex size-5 cursor-pointer items-center justify-center rounded-m3-full transition-colors duration-150 ease-m3-fast-effects hover:bg-current/12 focus-visible:ring-2 focus-visible:ring-m3-primary disabled:pointer-events-none"
                 @onclick="() => HandleDismiss()">
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="size-3.5"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
         </button>
@@ -88,7 +88,7 @@
     {
         var baseCls =
             "inline-flex h-8 shrink-0 items-center rounded-m3-sm text-sm font-medium select-none " +
-            "transition-[background-color,border-color,color,box-shadow] duration-150 ease-m3-fast-effects ";
+            "transition-[background-color,border-color,color,box-shadow,border-radius] duration-350 ease-m3-fast-spatial active:rounded-m3-md motion-reduce:transition-none ";
 
         string colorCls;
         if (selected)

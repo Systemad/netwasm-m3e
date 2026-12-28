@@ -1,0 +1,36 @@
+@namespace NetWasmBlueprint
+@* Optional item wrapper inside MdStack / MdHStack / MdVStack for controlling grow, shrink, and individual cross-axis alignment. *@
+<div data-slot="md-stack-item"
+     class="@(Classes(Grow.Value, Shrink.Value, AlignSelf.Value))"
+     @attributes="Attributes">@render(ChildContent)</div>
+
+@prop bool Grow = false;
+@prop bool Shrink = true;
+@prop string AlignSelf = "auto";
+
+@code {
+    /// <summary>Item content.</summary>
+    public Slot? ChildContent { get; set; }
+
+    /// <summary>Computes flex item classes for <see cref="MdStackItem"/>.</summary>
+    public static string Classes(bool grow = false, bool shrink = true, string? alignSelf = "auto")
+    {
+        var growCls = grow ? "min-w-0 flex-1" : "";
+        var shrinkCls = !shrink ? "shrink-0" : "";
+        var selfCls = alignSelf switch
+        {
+            "start" => "self-start",
+            "center" => "self-center",
+            "end" => "self-end",
+            "stretch" => "self-stretch",
+            "baseline" => "self-baseline",
+            _ => "",
+        };
+
+        var result = "";
+        if (!string.IsNullOrEmpty(growCls)) result = growCls;
+        if (!string.IsNullOrEmpty(shrinkCls)) result = result.Length > 0 ? result + " " + shrinkCls : shrinkCls;
+        if (!string.IsNullOrEmpty(selfCls)) result = result.Length > 0 ? result + " " + selfCls : selfCls;
+        return result;
+    }
+}

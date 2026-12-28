@@ -1,6 +1,6 @@
 @namespace NetWasmBlueprint
 @using System
-@* Semantic Material Design 3 clickable card rendering a keyboard-accessible button or anchor with per-variant M3 state layers, focus ring, selected state, and disabled support. *@
+@* Semantic Material Design 3 clickable card rendering a keyboard-accessible button or anchor with per-variant M3 state layers, optional Image/Media header, focus ring, selected state, and disabled support. *@
 <div class="contents">
     @if (!string.IsNullOrEmpty(Href.Value)) {
         <a href="@(Disabled.Value ? null : Href.Value)"
@@ -8,24 +8,60 @@
            data-variant="@(MdCard.NormalizeVariant(Variant.Value))"
            data-shape="@(MdCard.NormalizeShape(Shape.Value))"
            data-orientation="@(MdCard.NormalizeOrientation(Orientation.Value))"
+           data-media-position="@(HasMedia() ? MdCard.NormalizeMediaPosition(MediaPosition.Value) : null)"
            data-selected="@(Selected.Value ? "true" : "false")"
            data-disabled="@(Disabled.Value ? "true" : "false")"
            aria-disabled="@(Disabled.Value ? "true" : null)"
            tabindex="@(Disabled.Value ? "-1" : null)"
            class="@(BuildClasses())"
-           @attributes="Attributes">@render(ChildContent)</a>
+           @attributes="Attributes">
+            @if (HasMedia()) {
+                <span class="contents">
+                    <span data-slot="md-card-media" class="@(MdCard.MediaClasses(MediaPosition.Value, MediaSize.Value))">
+                        @if (!string.IsNullOrEmpty(Image.Value)) {
+                            <img src="@(Image.Value!)" alt="@(ImageAlt.Value ?? "")" class="h-full w-full object-cover" />
+                        } else {
+                            <span class="contents">@render(Media)</span>
+                        }
+                    </span>
+                    <span data-slot="md-card-body" class="flex min-w-0 flex-1 flex-col gap-3 p-5">
+                        @render(ChildContent)
+                    </span>
+                </span>
+            } else {
+                <span class="contents">@render(ChildContent)</span>
+            }
+        </a>
     } else {
         <button type="button"
                 data-slot="md-clickable-card"
                 data-variant="@(MdCard.NormalizeVariant(Variant.Value))"
                 data-shape="@(MdCard.NormalizeShape(Shape.Value))"
                 data-orientation="@(MdCard.NormalizeOrientation(Orientation.Value))"
+                data-media-position="@(HasMedia() ? MdCard.NormalizeMediaPosition(MediaPosition.Value) : null)"
                 data-selected="@(Selected.Value ? "true" : "false")"
                 data-disabled="@(Disabled.Value ? "true" : "false")"
                 disabled="@(Disabled.Value)"
                 class="@(BuildClasses())"
                 @onclick="() => HandleClick()"
-                @attributes="Attributes">@render(ChildContent)</button>
+                @attributes="Attributes">
+            @if (HasMedia()) {
+                <span class="contents">
+                    <span data-slot="md-card-media" class="@(MdCard.MediaClasses(MediaPosition.Value, MediaSize.Value))">
+                        @if (!string.IsNullOrEmpty(Image.Value)) {
+                            <img src="@(Image.Value!)" alt="@(ImageAlt.Value ?? "")" class="h-full w-full object-cover" />
+                        } else {
+                            <span class="contents">@render(Media)</span>
+                        }
+                    </span>
+                    <span data-slot="md-card-body" class="flex min-w-0 flex-1 flex-col gap-3 p-5">
+                        @render(ChildContent)
+                    </span>
+                </span>
+            } else {
+                <span class="contents">@render(ChildContent)</span>
+            }
+        </button>
     }
 </div>
 
@@ -36,13 +72,22 @@
 @prop bool Flush = false;
 @prop bool Disabled = false;
 @prop string? Href;
+@prop string? Image;
+@prop string? ImageAlt;
+@prop string MediaPosition = "top";
+@prop string MediaSize = "md";
 
 @code {
     /// <summary>Click callback invoked when rendered as a button.</summary>
     public Action? OnClick { get; set; }
 
+    /// <summary>Optional custom media slot when not using <see cref="Image"/>.</summary>
+    public Slot? Media { get; set; }
+
     /// <summary>Card body content.</summary>
     public Slot? ChildContent { get; set; }
+
+    private bool HasMedia() => !string.IsNullOrEmpty(Image.Value) || Media is not null;
 
     private string BuildClasses()
     {
@@ -52,7 +97,8 @@
             interactive: !Disabled.Value,
             selected: Selected.Value,
             flush: Flush.Value,
-            orientation: Orientation.Value);
+            orientation: Orientation.Value,
+            mediaPosition: HasMedia() ? MediaPosition.Value : null);
         var disabledClasses = Disabled.Value ? " pointer-events-none opacity-38" : "";
         return baseClasses
             + " w-full text-start no-underline outline-none focus-visible:ring-2 focus-visible:ring-m3-primary focus-visible:ring-offset-2 focus-visible:ring-offset-m3-surface"

@@ -1,0 +1,120 @@
+@namespace NetWasmBlueprint
+@* Unified 1D flex layout stack supporting vertical or horizontal flow, typed gap scale, alignment, justification, and wrapping. *@
+<div data-slot="md-stack"
+     data-direction="@(NormalizeDirection(Direction.Value))"
+     class="@(Classes(Direction.Value, Gap.Value, Align.Value, Justify.Value, Wrap.Value, FullWidth.Value, Inline.Value, Padding.Value))"
+     @attributes="Attributes">@render(ChildContent)</div>
+
+@prop string Direction = "vertical";
+@prop string Gap = "md";
+@prop string Align = "stretch";
+@prop string Justify = "start";
+@prop bool Wrap = false;
+@prop bool FullWidth = false;
+@prop bool Inline = false;
+@prop string? Padding;
+
+@code {
+    /// <summary>Supported <see cref="Direction"/> presets.</summary>
+    public static class Directions
+    {
+        public const string Vertical = "vertical";
+        public const string Horizontal = "horizontal";
+    }
+
+    /// <summary>Supported <see cref="Gap"/> presets.</summary>
+    public static class Gaps
+    {
+        public const string None = "none";
+        public const string Xs = "xs";
+        public const string Sm = "sm";
+        public const string Md = "md";
+        public const string Lg = "lg";
+        public const string Xl = "xl";
+    }
+
+    /// <summary>Supported <see cref="Align"/> presets.</summary>
+    public static class Alignments
+    {
+        public const string Start = "start";
+        public const string Center = "center";
+        public const string End = "end";
+        public const string Stretch = "stretch";
+        public const string Baseline = "baseline";
+    }
+
+    /// <summary>Supported <see cref="Justify"/> presets.</summary>
+    public static class Justifications
+    {
+        public const string Start = "start";
+        public const string Center = "center";
+        public const string End = "end";
+        public const string Between = "between";
+        public const string Around = "around";
+        public const string Evenly = "evenly";
+    }
+
+    /// <summary>Stack children.</summary>
+    public Slot? ChildContent { get; set; }
+
+    /// <summary>Normalizes direction to <c>vertical</c> or <c>horizontal</c>.</summary>
+    public static string NormalizeDirection(string? direction) => direction switch
+    {
+        "horizontal" => Directions.Horizontal,
+        _ => Directions.Vertical,
+    };
+
+    /// <summary>Computes Tailwind flex classes for <see cref="MdStack"/>.</summary>
+    public static string Classes(
+        string? direction = "vertical",
+        string? gap = "md",
+        string? align = "stretch",
+        string? justify = "start",
+        bool wrap = false,
+        bool fullWidth = false,
+        bool inline = false,
+        string? padding = null)
+    {
+        var display = inline ? "inline-flex" : "flex";
+        var dir = NormalizeDirection(direction) == Directions.Horizontal ? "flex-row" : "flex-col";
+        var gapCls = gap switch
+        {
+            Gaps.None => "gap-0",
+            Gaps.Xs => "gap-1",
+            Gaps.Sm => "gap-2",
+            Gaps.Lg => "gap-6",
+            Gaps.Xl => "gap-8",
+            _ => "gap-4",
+        };
+        var alignCls = align switch
+        {
+            Alignments.Start => "items-start",
+            Alignments.Center => "items-center",
+            Alignments.End => "items-end",
+            Alignments.Baseline => "items-baseline",
+            _ => "items-stretch",
+        };
+        var justifyCls = justify switch
+        {
+            Justifications.Center => "justify-center",
+            Justifications.End => "justify-end",
+            Justifications.Between => "justify-between",
+            Justifications.Around => "justify-around",
+            Justifications.Evenly => "justify-evenly",
+            _ => "justify-start",
+        };
+        var wrapCls = wrap ? " flex-wrap" : "";
+        var widthCls = fullWidth ? " w-full" : "";
+        var padCls = padding switch
+        {
+            Gaps.None => " p-0",
+            Gaps.Xs => " p-1",
+            Gaps.Sm => " p-2",
+            Gaps.Md => " p-4",
+            Gaps.Lg => " p-6",
+            Gaps.Xl => " p-8",
+            _ => "",
+        };
+        return $"{display} {dir} {gapCls} {alignCls} {justifyCls}{wrapCls}{widthCls}{padCls}";
+    }
+}

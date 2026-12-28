@@ -124,11 +124,11 @@
         var tier = EffectiveTier();
         if (tier == "hidden")
         {
-            return "relative shrink-0 overflow-hidden rounded-m3-xl opacity-0 pointer-events-none transition-[flex-grow,width,opacity,margin] duration-500 ease-m3-slow-spatial motion-reduce:transition-none";
+            return "relative shrink-0 overflow-hidden rounded-m3-xl opacity-0 pointer-events-none transition-[flex-grow,width,opacity,margin] duration-450 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none";
         }
 
         var interactive = !IsFocal() ? " cursor-pointer" : "";
-        return "relative min-w-0 overflow-hidden rounded-m3-xl bg-m3-surface-container-low text-m3-on-surface me-2 last:me-0 transition-[flex-grow,width,opacity,margin] duration-500 ease-m3-slow-spatial motion-reduce:transition-none" + interactive;
+        return "relative min-w-0 overflow-hidden rounded-m3-xl bg-m3-surface-container-low text-m3-on-surface me-2 last:me-0 transition-[flex-grow,width,opacity,margin] duration-450 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none" + interactive;
     }
 
     private string ItemStyle()

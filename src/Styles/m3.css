@@ -45,13 +45,53 @@
   --m3-elevation-2: 0 1px 2px 0 rgb(0 0 0 / 0.20), 0 2px 6px 2px rgb(0 0 0 / 0.12);
   --m3-elevation-3: 0 4px 8px 3px rgb(0 0 0 / 0.14), 0 1px 3px 0 rgb(0 0 0 / 0.22);
 
-  /* M3 Expressive motion scheme (default) — sanctioned web cubic-bezier spring fallbacks */
-  --m3-ease-fast-spatial: cubic-bezier(0.42, 1.67, 0.21, 0.90);
-  --m3-ease-default-spatial: cubic-bezier(0.38, 1.21, 0.22, 1.00);
-  --m3-ease-slow-spatial: cubic-bezier(0.39, 1.29, 0.35, 0.98);
+  /* M3 Expressive motion scheme (default) — crisp web-tuned durations + spring curves */
+  --m3-duration-fast-spatial: 250ms;
+  --m3-duration-default-spatial: 350ms;
+  --m3-duration-slow-spatial: 500ms;
+  --m3-duration-fast-effects: 150ms;
+  --m3-duration-default-effects: 200ms;
+  --m3-duration-slow-effects: 250ms;
+
+  --m3-ease-fast-spatial: cubic-bezier(0.32, 1.18, 0.22, 1.00);
+  --m3-ease-default-spatial: cubic-bezier(0.28, 1.10, 0.22, 1.00);
+  --m3-ease-slow-spatial: cubic-bezier(0.28, 1.08, 0.24, 1.00);
   --m3-ease-fast-effects: cubic-bezier(0.31, 0.94, 0.34, 1.00);
   --m3-ease-default-effects: cubic-bezier(0.34, 0.80, 0.34, 1.00);
   --m3-ease-slow-effects: cubic-bezier(0.34, 0.88, 0.34, 1.00);
+}
+
+/* Crisp M3 Expressive linear() spring curves with subtle, controlled overshoot (~2-3%) */
+@supports (animation-timing-function: linear(0, 1)) {
+  :root {
+    --m3-ease-fast-spatial: linear(
+      0, 0.015 1.2%, 0.062 2.6%, 0.245 5.8%, 0.635 12.6%, 0.822 17.2%, 0.942 22.4%,
+      1.006 28.4%, 1.028 35.2%, 1.024 43.8%, 1.009 56.5%, 1.001 72%, 1 100%
+    );
+    --m3-ease-default-spatial: linear(
+      0, 0.012 1.1%, 0.048 2.4%, 0.198 5.2%, 0.562 11.6%, 0.768 16.4%, 0.902 21.8%,
+      0.982 28%, 1.018 35.4%, 1.02 44.6%, 1.008 58%, 1.001 74%, 1 100%
+    );
+    --m3-ease-slow-spatial: linear(
+      0, 0.01 1.1%, 0.04 2.3%, 0.168 5%, 0.502 11%, 0.72 15.9%, 0.868 21.4%,
+      0.956 27.8%, 1.002 35.6%, 1.014 45.6%, 1.006 60.5%, 1 100%
+    );
+  }
+
+  [data-m3-motion="standard"] {
+    --m3-ease-fast-spatial: linear(
+      0, 0.014 1.2%, 0.056 2.6%, 0.22 5.8%, 0.605 12.9%, 0.788 17.5%, 0.91 22.7%,
+      0.974 28.5%, 1.003 35.1%, 1.01 43.2%, 1.004 58.1%, 1 100%
+    );
+    --m3-ease-default-spatial: linear(
+      0, 0.011 1.1%, 0.044 2.4%, 0.184 5.3%, 0.542 11.8%, 0.748 16.6%, 0.885 22%,
+      0.962 28.2%, 0.998 35.4%, 1.008 44.5%, 1.003 60.5%, 1 100%
+    );
+    --m3-ease-slow-spatial: linear(
+      0, 0.009 1.1%, 0.036 2.3%, 0.155 5%, 0.485 11%, 0.705 15.9%, 0.858 21.4%,
+      0.948 27.8%, 0.992 35.6%, 1.006 45.6%, 1.002 62.5%, 1 100%
+    );
+  }
 }
 
 .dark {
@@ -232,6 +272,16 @@
 
 @keyframes m3-nav-fade-in {
   from { opacity: 0; transform: scale(0.92); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes m3-snackbar-in {
+  from { opacity: 0; transform: translateY(12px) scale(0.95); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes m3-check-pop {
+  from { opacity: 0; transform: scale(0.45); }
   to { opacity: 1; transform: scale(1); }
 }
 

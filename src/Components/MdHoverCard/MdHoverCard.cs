@@ -74,8 +74,8 @@ public sealed class MdHoverCardContent : Component
             Attr("data-slot", "md-hover-card-content"),
             Class(
                 "w-80 rounded-m3-lg border border-m3-outline-variant bg-m3-surface-container p-4 text-start text-sm text-m3-on-surface shadow-m3-3 outline-hidden " +
-                "not-open:hidden opacity-0 transition-[opacity,translate] duration-150 ease-m3-fast-effects " +
-                "open:opacity-100 starting:open:opacity-0 data-[side=bottom]:starting:open:-translate-y-1 data-[side=top]:starting:open:translate-y-1 motion-reduce:transition-none"),
+                "not-open:hidden opacity-0 transition-[opacity,translate,scale] duration-200 ease-m3-fast-spatial " +
+                "open:opacity-100 open:scale-100 starting:open:opacity-0 starting:open:scale-95 data-[side=bottom]:starting:open:-translate-y-1.5 data-[side=top]:starting:open:translate-y-1.5 motion-reduce:transition-none"),
             .. Attributes,
         ],
     }.Render();

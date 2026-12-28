@@ -7,7 +7,7 @@
         <div role="status"
              aria-live="polite"
              data-slot="md-snackbar"
-             class="inline-flex min-h-12 w-full max-w-md items-center gap-3 rounded-m3-xs bg-m3-on-surface px-4 py-2.5 text-sm text-m3-surface shadow-m3-3"
+             class="inline-flex min-h-12 w-full max-w-md items-center gap-3 rounded-m3-xs bg-m3-on-surface px-4 py-2.5 text-sm text-m3-surface shadow-m3-3 animate-[m3-snackbar-in_250ms_var(--m3-ease-fast-spatial)] motion-reduce:animate-none"
              @attributes="Attributes">
             <div class="min-w-0 flex-1 leading-5">
                 @if (ChildContent is not null)

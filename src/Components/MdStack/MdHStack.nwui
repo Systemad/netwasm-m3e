@@ -1,0 +1,18 @@
+@namespace NetWasmBlueprint
+@* Horizontal flex stack shorthand (MdStack with Direction="horizontal" and Align="center" by default). *@
+<div data-slot="md-hstack"
+     class="@(MdStack.Classes(MdStack.Directions.Horizontal, Gap.Value, Align.Value, Justify.Value, Wrap.Value, FullWidth.Value, Inline.Value, Padding.Value))"
+     @attributes="Attributes">@render(ChildContent)</div>
+
+@prop string Gap = "md";
+@prop string Align = "center";
+@prop string Justify = "start";
+@prop bool Wrap = false;
+@prop bool FullWidth = false;
+@prop bool Inline = false;
+@prop string? Padding;
+
+@code {
+    /// <summary>Horizontal stack children.</summary>
+    public Slot? ChildContent { get; set; }
+}

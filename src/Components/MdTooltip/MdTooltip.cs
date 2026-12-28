@@ -90,8 +90,8 @@ public sealed class MdTooltipContent : Component
                 Attr("data-slot", "md-tooltip-content"),
                 Attr("data-variant", Variant == Variants.Rich ? Variants.Rich : Variants.Plain),
                 Class(
-                    "not-open:hidden opacity-0 transition-[opacity,translate] duration-150 ease-m3-fast-effects " +
-                    "open:opacity-100 starting:open:opacity-0 data-[side=top]:starting:open:translate-y-1 data-[side=bottom]:starting:open:-translate-y-1 motion-reduce:transition-none " + style),
+                    "not-open:hidden opacity-0 transition-[opacity,translate,scale] duration-200 ease-m3-fast-spatial " +
+                    "open:opacity-100 open:scale-100 starting:open:opacity-0 starting:open:scale-92 data-[side=top]:starting:open:translate-y-1.5 data-[side=bottom]:starting:open:-translate-y-1.5 motion-reduce:transition-none " + style),
                 .. Attributes,
             ],
         }.Render();

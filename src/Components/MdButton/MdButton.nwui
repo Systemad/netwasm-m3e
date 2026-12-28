@@ -1,46 +1,194 @@
 @namespace NetWasmBlueprint
 @using System
-@* Material Design 3 Expressive button supporting 5 color variants (filled, tonal, elevated, outlined, text), 5 sizes (xs, sm, md, lg, xl), round/square shapes, press shape morphing, and optional toggle selection. *@
-<button type="@(Type.Value)"
-        data-slot="md-button"
-        data-variant="@(NormalizeVariant(Variant.Value))"
-        data-size="@(NormalizeSize(Size.Value))"
-        data-shape="@(NormalizeShape(Shape.Value))"
-        data-selected="@(Toggle.Value ? (IsSelected() ? "true" : "false") : null)"
-        data-loading="@(Loading.Value ? "true" : null)"
-        aria-pressed="@(Toggle.Value ? (IsSelected() ? "true" : "false") : null)"
-        aria-busy="@(Loading.Value ? "true" : null)"
-        disabled="@(Disabled.Value || Loading.Value)"
-        class="@(Classes(Variant.Value, Size.Value, Shape.Value, Toggle.Value, IsSelected()))"
-        @onclick="() => HandleClick()"
-        @attributes="Attributes">
-    <span aria-hidden="true" class="pointer-events-none absolute inset-0 rounded-[inherit] bg-current opacity-0 transition-opacity duration-150 ease-m3-fast-effects group-hover/md-btn:opacity-[0.08] group-focus-visible/md-btn:opacity-[0.10] group-active/md-btn:opacity-[0.12] group-disabled/md-btn:opacity-0"></span>
-    <span class="relative inline-flex items-center justify-center gap-[inherit] [&>svg]:shrink-0">
-        @if (Loading.Value) {
-            <span data-slot="md-button-loader" aria-hidden="true" class="inline-flex shrink-0 items-center justify-center text-m3-primary" style="@(LoaderSizeStyle())">
-                @if (NormalizeLoadingIndicator(LoadingIndicator.Value) == "circular") {
-                    <svg viewBox="0 0 24 24" class="h-full w-full motion-safe:animate-[spin_1.5s_linear_infinite]">
-                        <circle cx="12" cy="12" r="9" pathLength="100" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
-                                class="motion-safe:animate-[m3-circular-indeterminate-dash_1.4s_cubic-bezier(0.4,0,0.2,1)_infinite]"></circle>
-                    </svg>
-                } else if (NormalizeLoadingIndicator(LoadingIndicator.Value) == "wavy") {
-                    <svg viewBox="0 0 48 48" class="h-full w-full origin-center motion-safe:animate-[m3-circular-wavy-rotate_6s_linear_infinite]">
-                        <circle cx="24" cy="24" r="18" pathLength="100" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"
-                                transform="rotate(-90 24 24)"
-                                style="animation-delay:-1.5s"
-                                class="opacity-30 motion-safe:animate-[m3-circular-wavy-track_6s_ease-in-out_infinite]"></circle>
-                        <path d="@(WavyLoaderPath)" pathLength="100" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"
-                              style="animation-delay:-1.5s"
-                              class="motion-safe:animate-[m3-circular-wavy-sweep_6s_ease-in-out_infinite]"></path>
-                    </svg>
+@* Material Design 3 Expressive button supporting 5 color variants (filled, tonal, elevated, outlined, text), 5 sizes (xs, sm, md, lg, xl), round/square shapes, press shape morphing, optional toggle selection, link rendering, full-width layout, and customizable loading states. *@
+<div class="contents">
+    @if (IsLink()) {
+        <a href="@(IsDisabledOrLoading() ? null : Href.Value)"
+           data-slot="md-button"
+           data-variant="@(NormalizeVariant(Variant.Value))"
+           data-size="@(NormalizeSize(Size.Value))"
+           data-shape="@(NormalizeShape(Shape.Value))"
+           data-selected="@(Toggle.Value ? (IsSelected() ? "true" : "false") : null)"
+           data-loading="@(Loading.Value ? "true" : null)"
+           data-full-width="@(FullWidth.Value ? "true" : null)"
+           aria-pressed="@(Toggle.Value ? (IsSelected() ? "true" : "false") : null)"
+           aria-busy="@(Loading.Value ? "true" : null)"
+           aria-disabled="@(IsDisabledOrLoading() ? "true" : null)"
+           tabindex="@(IsDisabledOrLoading() ? "-1" : null)"
+           class="@(Classes(Variant.Value, Size.Value, Shape.Value, Toggle.Value, IsSelected(), FullWidth.Value))"
+           @onclick="() => HandleClick()"
+           @attributes="Attributes">
+            <span aria-hidden="true" class="pointer-events-none absolute inset-0 rounded-[inherit] bg-current opacity-0 transition-opacity duration-150 ease-m3-fast-effects group-hover/md-btn:opacity-[0.08] group-focus-visible/md-btn:opacity-[0.10] group-active/md-btn:opacity-[0.12] group-disabled/md-btn:opacity-0 group-aria-disabled/md-btn:opacity-0"></span>
+            <span class="@(ContentClasses())">
+                @if (IsStartLoading()) {
+                    <span data-slot="md-button-loader" aria-hidden="true" class="inline-flex shrink-0 items-center justify-center text-m3-primary" style="@(LoaderSizeStyle())">
+                        @if (NormalizeLoadingIndicator(LoadingIndicator.Value) == "circular") {
+                            <svg viewBox="0 0 24 24" class="h-full w-full motion-safe:animate-[spin_1.5s_linear_infinite]">
+                                <circle cx="12" cy="12" r="9" pathLength="100" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                                        class="motion-safe:animate-[m3-circular-indeterminate-dash_1.4s_cubic-bezier(0.4,0,0.2,1)_infinite]"></circle>
+                            </svg>
+                        } else if (NormalizeLoadingIndicator(LoadingIndicator.Value) == "wavy") {
+                            <svg viewBox="0 0 48 48" class="h-full w-full origin-center motion-safe:animate-[m3-circular-wavy-rotate_6s_linear_infinite]">
+                                <circle cx="24" cy="24" r="18" pathLength="100" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"
+                                        transform="rotate(-90 24 24)"
+                                        style="animation-delay:-1.5s"
+                                        class="opacity-30 motion-safe:animate-[m3-circular-wavy-track_6s_ease-in-out_infinite]"></circle>
+                                <path d="@(WavyLoaderPath)" pathLength="100" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"
+                                      style="animation-delay:-1.5s"
+                                      class="motion-safe:animate-[m3-circular-wavy-sweep_6s_ease-in-out_infinite]"></path>
+                            </svg>
+                        } else {
+                            <span class="block h-full w-full bg-current motion-safe:animate-[m3-morph-spin_2.4s_ease-in-out_infinite]"></span>
+                        }
+                    </span>
+                }
+                @if (HasLoadingLabel() && !IsCenterLoading()) {
+                    <span>@(LoadingLabel.Value ?? "")</span>
                 } else {
-                    <span class="block h-full w-full bg-current motion-safe:animate-[m3-morph-spin_2.4s_ease-in-out_infinite]"></span>
+                    <span class="contents [&>svg]:shrink-0">@render(ChildContent)</span>
+                }
+                @if (IsEndLoading()) {
+                    <span data-slot="md-button-loader" aria-hidden="true" class="inline-flex shrink-0 items-center justify-center text-m3-primary" style="@(LoaderSizeStyle())">
+                        @if (NormalizeLoadingIndicator(LoadingIndicator.Value) == "circular") {
+                            <svg viewBox="0 0 24 24" class="h-full w-full motion-safe:animate-[spin_1.5s_linear_infinite]">
+                                <circle cx="12" cy="12" r="9" pathLength="100" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                                        class="motion-safe:animate-[m3-circular-indeterminate-dash_1.4s_cubic-bezier(0.4,0,0.2,1)_infinite]"></circle>
+                            </svg>
+                        } else if (NormalizeLoadingIndicator(LoadingIndicator.Value) == "wavy") {
+                            <svg viewBox="0 0 48 48" class="h-full w-full origin-center motion-safe:animate-[m3-circular-wavy-rotate_6s_linear_infinite]">
+                                <circle cx="24" cy="24" r="18" pathLength="100" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"
+                                        transform="rotate(-90 24 24)"
+                                        style="animation-delay:-1.5s"
+                                        class="opacity-30 motion-safe:animate-[m3-circular-wavy-track_6s_ease-in-out_infinite]"></circle>
+                                <path d="@(WavyLoaderPath)" pathLength="100" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"
+                                      style="animation-delay:-1.5s"
+                                      class="motion-safe:animate-[m3-circular-wavy-sweep_6s_ease-in-out_infinite]"></path>
+                            </svg>
+                        } else {
+                            <span class="block h-full w-full bg-current motion-safe:animate-[m3-morph-spin_2.4s_ease-in-out_infinite]"></span>
+                        }
+                    </span>
                 }
             </span>
-        }
-        @render(ChildContent)
-    </span>
-</button>
+            @if (IsCenterLoading()) {
+                <span aria-hidden="true" class="pointer-events-none absolute inset-0 flex items-center justify-center">
+                    <span data-slot="md-button-loader" class="inline-flex shrink-0 items-center justify-center text-m3-primary" style="@(LoaderSizeStyle())">
+                        @if (NormalizeLoadingIndicator(LoadingIndicator.Value) == "circular") {
+                            <svg viewBox="0 0 24 24" class="h-full w-full motion-safe:animate-[spin_1.5s_linear_infinite]">
+                                <circle cx="12" cy="12" r="9" pathLength="100" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                                        class="motion-safe:animate-[m3-circular-indeterminate-dash_1.4s_cubic-bezier(0.4,0,0.2,1)_infinite]"></circle>
+                            </svg>
+                        } else if (NormalizeLoadingIndicator(LoadingIndicator.Value) == "wavy") {
+                            <svg viewBox="0 0 48 48" class="h-full w-full origin-center motion-safe:animate-[m3-circular-wavy-rotate_6s_linear_infinite]">
+                                <circle cx="24" cy="24" r="18" pathLength="100" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"
+                                        transform="rotate(-90 24 24)"
+                                        style="animation-delay:-1.5s"
+                                        class="opacity-30 motion-safe:animate-[m3-circular-wavy-track_6s_ease-in-out_infinite]"></circle>
+                                <path d="@(WavyLoaderPath)" pathLength="100" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"
+                                      style="animation-delay:-1.5s"
+                                      class="motion-safe:animate-[m3-circular-wavy-sweep_6s_ease-in-out_infinite]"></path>
+                            </svg>
+                        } else {
+                            <span class="block h-full w-full bg-current motion-safe:animate-[m3-morph-spin_2.4s_ease-in-out_infinite]"></span>
+                        }
+                    </span>
+                </span>
+            }
+        </a>
+    } else {
+        <button type="@(Type.Value)"
+                data-slot="md-button"
+                data-variant="@(NormalizeVariant(Variant.Value))"
+                data-size="@(NormalizeSize(Size.Value))"
+                data-shape="@(NormalizeShape(Shape.Value))"
+                data-selected="@(Toggle.Value ? (IsSelected() ? "true" : "false") : null)"
+                data-loading="@(Loading.Value ? "true" : null)"
+                data-full-width="@(FullWidth.Value ? "true" : null)"
+                aria-pressed="@(Toggle.Value ? (IsSelected() ? "true" : "false") : null)"
+                aria-busy="@(Loading.Value ? "true" : null)"
+                disabled="@(IsDisabledOrLoading())"
+                class="@(Classes(Variant.Value, Size.Value, Shape.Value, Toggle.Value, IsSelected(), FullWidth.Value))"
+                @onclick="() => HandleClick()"
+                @attributes="Attributes">
+            <span aria-hidden="true" class="pointer-events-none absolute inset-0 rounded-[inherit] bg-current opacity-0 transition-opacity duration-150 ease-m3-fast-effects group-hover/md-btn:opacity-[0.08] group-focus-visible/md-btn:opacity-[0.10] group-active/md-btn:opacity-[0.12] group-disabled/md-btn:opacity-0 group-aria-disabled/md-btn:opacity-0"></span>
+            <span class="@(ContentClasses())">
+                @if (IsStartLoading()) {
+                    <span data-slot="md-button-loader" aria-hidden="true" class="inline-flex shrink-0 items-center justify-center text-m3-primary" style="@(LoaderSizeStyle())">
+                        @if (NormalizeLoadingIndicator(LoadingIndicator.Value) == "circular") {
+                            <svg viewBox="0 0 24 24" class="h-full w-full motion-safe:animate-[spin_1.5s_linear_infinite]">
+                                <circle cx="12" cy="12" r="9" pathLength="100" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                                        class="motion-safe:animate-[m3-circular-indeterminate-dash_1.4s_cubic-bezier(0.4,0,0.2,1)_infinite]"></circle>
+                            </svg>
+                        } else if (NormalizeLoadingIndicator(LoadingIndicator.Value) == "wavy") {
+                            <svg viewBox="0 0 48 48" class="h-full w-full origin-center motion-safe:animate-[m3-circular-wavy-rotate_6s_linear_infinite]">
+                                <circle cx="24" cy="24" r="18" pathLength="100" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"
+                                        transform="rotate(-90 24 24)"
+                                        style="animation-delay:-1.5s"
+                                        class="opacity-30 motion-safe:animate-[m3-circular-wavy-track_6s_ease-in-out_infinite]"></circle>
+                                <path d="@(WavyLoaderPath)" pathLength="100" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"
+                                      style="animation-delay:-1.5s"
+                                      class="motion-safe:animate-[m3-circular-wavy-sweep_6s_ease-in-out_infinite]"></path>
+                            </svg>
+                        } else {
+                            <span class="block h-full w-full bg-current motion-safe:animate-[m3-morph-spin_2.4s_ease-in-out_infinite]"></span>
+                        }
+                    </span>
+                }
+                @if (HasLoadingLabel() && !IsCenterLoading()) {
+                    <span>@(LoadingLabel.Value ?? "")</span>
+                } else {
+                    <span class="contents [&>svg]:shrink-0">@render(ChildContent)</span>
+                }
+                @if (IsEndLoading()) {
+                    <span data-slot="md-button-loader" aria-hidden="true" class="inline-flex shrink-0 items-center justify-center text-m3-primary" style="@(LoaderSizeStyle())">
+                        @if (NormalizeLoadingIndicator(LoadingIndicator.Value) == "circular") {
+                            <svg viewBox="0 0 24 24" class="h-full w-full motion-safe:animate-[spin_1.5s_linear_infinite]">
+                                <circle cx="12" cy="12" r="9" pathLength="100" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                                        class="motion-safe:animate-[m3-circular-indeterminate-dash_1.4s_cubic-bezier(0.4,0,0.2,1)_infinite]"></circle>
+                            </svg>
+                        } else if (NormalizeLoadingIndicator(LoadingIndicator.Value) == "wavy") {
+                            <svg viewBox="0 0 48 48" class="h-full w-full origin-center motion-safe:animate-[m3-circular-wavy-rotate_6s_linear_infinite]">
+                                <circle cx="24" cy="24" r="18" pathLength="100" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"
+                                        transform="rotate(-90 24 24)"
+                                        style="animation-delay:-1.5s"
+                                        class="opacity-30 motion-safe:animate-[m3-circular-wavy-track_6s_ease-in-out_infinite]"></circle>
+                                <path d="@(WavyLoaderPath)" pathLength="100" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"
+                                      style="animation-delay:-1.5s"
+                                      class="motion-safe:animate-[m3-circular-wavy-sweep_6s_ease-in-out_infinite]"></path>
+                            </svg>
+                        } else {
+                            <span class="block h-full w-full bg-current motion-safe:animate-[m3-morph-spin_2.4s_ease-in-out_infinite]"></span>
+                        }
+                    </span>
+                }
+            </span>
+            @if (IsCenterLoading()) {
+                <span aria-hidden="true" class="pointer-events-none absolute inset-0 flex items-center justify-center">
+                    <span data-slot="md-button-loader" class="inline-flex shrink-0 items-center justify-center text-m3-primary" style="@(LoaderSizeStyle())">
+                        @if (NormalizeLoadingIndicator(LoadingIndicator.Value) == "circular") {
+                            <svg viewBox="0 0 24 24" class="h-full w-full motion-safe:animate-[spin_1.5s_linear_infinite]">
+                                <circle cx="12" cy="12" r="9" pathLength="100" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                                        class="motion-safe:animate-[m3-circular-indeterminate-dash_1.4s_cubic-bezier(0.4,0,0.2,1)_infinite]"></circle>
+                            </svg>
+                        } else if (NormalizeLoadingIndicator(LoadingIndicator.Value) == "wavy") {
+                            <svg viewBox="0 0 48 48" class="h-full w-full origin-center motion-safe:animate-[m3-circular-wavy-rotate_6s_linear_infinite]">
+                                <circle cx="24" cy="24" r="18" pathLength="100" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"
+                                        transform="rotate(-90 24 24)"
+                                        style="animation-delay:-1.5s"
+                                        class="opacity-30 motion-safe:animate-[m3-circular-wavy-track_6s_ease-in-out_infinite]"></circle>
+                                <path d="@(WavyLoaderPath)" pathLength="100" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"
+                                      style="animation-delay:-1.5s"
+                                      class="motion-safe:animate-[m3-circular-wavy-sweep_6s_ease-in-out_infinite]"></path>
+                            </svg>
+                        } else {
+                            <span class="block h-full w-full bg-current motion-safe:animate-[m3-morph-spin_2.4s_ease-in-out_infinite]"></span>
+                        }
+                    </span>
+                </span>
+            }
+        </button>
+    }
+</div>
 
 @prop string Variant = "filled";
 @prop string Size = "sm";
@@ -51,6 +199,10 @@
 @prop bool Disabled = false;
 @prop bool Loading = false;
 @prop string LoadingIndicator = "morph";
+@prop bool FullWidth = false;
+@prop string? Href;
+@prop string? LoadingLabel;
+@prop string LoadingPosition = "start";
 
 @code {
     /// <summary>Supported <see cref="Variant"/> values for <see cref="MdButton"/>.</summary>
@@ -116,25 +268,26 @@
     };
 
     /// <summary>Computes the M3 Expressive button Tailwind classes.</summary>
-    public static string Classes(string? variant = "filled", string? size = "sm", string? shape = "round", bool toggle = false, bool selected = false)
+    public static string Classes(string? variant = "filled", string? size = "sm", string? shape = "round", bool toggle = false, bool selected = false, bool fullWidth = false)
     {
         var v = NormalizeVariant(variant);
         var s = NormalizeSize(size);
         var sh = NormalizeShape(shape);
 
         const string baseClasses =
-            "group/md-btn relative inline-flex shrink-0 cursor-pointer items-center justify-center overflow-hidden whitespace-nowrap font-medium select-none outline-none " +
+            "group/md-btn relative inline-flex shrink-0 cursor-pointer items-center justify-center overflow-hidden whitespace-nowrap font-medium no-underline select-none outline-none " +
             "transition-[width,border-radius,background-color,color,box-shadow,border-color] duration-350 ease-m3-fast-spatial motion-reduce:transition-none " +
             "focus-visible:ring-2 focus-visible:ring-m3-primary focus-visible:ring-offset-2 focus-visible:ring-offset-m3-surface " +
-            "disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-m3-on-surface/12 disabled:text-m3-on-surface/38 disabled:shadow-none disabled:border-m3-on-surface/12";
+            "disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-m3-on-surface/12 disabled:text-m3-on-surface/38 disabled:shadow-none disabled:border-m3-on-surface/12 " +
+            "aria-disabled:pointer-events-none aria-disabled:cursor-not-allowed aria-disabled:bg-m3-on-surface/12 aria-disabled:text-m3-on-surface/38 aria-disabled:shadow-none aria-disabled:border-m3-on-surface/12";
 
         var sizeClasses = s switch
         {
-            "xs" => "h-8 gap-1.5 px-3 text-xs [&>span>svg]:size-4",
-            "md" => "h-14 gap-2 px-6 text-base [&>span>svg]:size-6",
-            "lg" => "h-16 gap-3 px-8 text-lg [&>span>svg]:size-6",
-            "xl" => "h-20 gap-3 px-10 text-xl [&>span>svg]:size-7",
-            _ => "h-10 gap-2 px-6 text-sm [&>span>svg]:size-5",
+            "xs" => "h-8 gap-1.5 px-3 text-xs [&>span>svg]:size-4 [&>span>span>svg]:size-4",
+            "md" => "h-14 gap-2 px-6 text-base [&>span>svg]:size-6 [&>span>span>svg]:size-6",
+            "lg" => "h-16 gap-3 px-8 text-lg [&>span>svg]:size-6 [&>span>span>svg]:size-6",
+            "xl" => "h-20 gap-3 px-10 text-xl [&>span>svg]:size-7 [&>span>span>svg]:size-7",
+            _ => "h-10 gap-2 px-6 text-sm [&>span>svg]:size-5 [&>span>span>svg]:size-5",
         };
 
         // M3 Expressive shape morph: use exact half-height pill radii (not 9999px!) so CSS border-radius
@@ -191,7 +344,8 @@
             };
         }
 
-        return baseClasses + " " + sizeClasses + " " + shapeClasses + " " + colorClasses;
+        var widthClasses = fullWidth ? " w-full" : "";
+        return baseClasses + " " + sizeClasses + " " + shapeClasses + " " + colorClasses + widthClasses;
     }
 
     /// <summary>Supported <see cref="LoadingIndicator"/> values for <see cref="MdButton"/>.</summary>
@@ -200,6 +354,14 @@
         public const string Morph = "morph";
         public const string Circular = "circular";
         public const string Wavy = "wavy";
+    }
+
+    /// <summary>Supported <see cref="LoadingPosition"/> values for <see cref="MdButton"/>.</summary>
+    public static class LoadingPositions
+    {
+        public const string Start = "start";
+        public const string End = "end";
+        public const string Center = "center";
     }
 
     private static readonly string WavyLoaderPath = BuildWavyLoaderPath();
@@ -241,6 +403,31 @@
         "wavy" => "wavy",
         _ => "morph",
     };
+
+    /// <summary>Normalizes the loading indicator position to <c>start</c>, <c>end</c>, or <c>center</c>.</summary>
+    public static string NormalizeLoadingPosition(string? position) => position switch
+    {
+        "end" => "end",
+        "center" => "center",
+        _ => "start",
+    };
+
+    private bool IsLink() => !string.IsNullOrEmpty(Href.Value);
+
+    private bool IsDisabledOrLoading() => Disabled.Value || Loading.Value;
+
+    private bool IsStartLoading() => Loading.Value && NormalizeLoadingPosition(LoadingPosition.Value) == "start";
+
+    private bool IsEndLoading() => Loading.Value && NormalizeLoadingPosition(LoadingPosition.Value) == "end";
+
+    private bool IsCenterLoading() => Loading.Value && NormalizeLoadingPosition(LoadingPosition.Value) == "center";
+
+    private bool HasLoadingLabel() => Loading.Value && !string.IsNullOrEmpty(LoadingLabel.Value);
+
+    private string ContentClasses() =>
+        IsCenterLoading()
+            ? "relative inline-flex items-center justify-center gap-[inherit] invisible [&>svg]:shrink-0"
+            : "relative inline-flex items-center justify-center gap-[inherit] [&>svg]:shrink-0";
 
     private string LoaderSizeStyle()
     {

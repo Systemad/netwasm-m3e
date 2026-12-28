@@ -5,23 +5,54 @@
      data-variant="@(NormalizeVariant(Variant.Value))"
      data-error="@(Error.Value ? "true" : null)"
      data-disabled="@(Disabled.Value ? "" : null)"
-     class="flex w-full flex-col gap-1">
-    <label class="@(ContainerClasses(Variant.Value, Error.Value, Disabled.Value))">
-        @if (!string.IsNullOrWhiteSpace(Label.Value)) {
-            <span data-slot="md-text-field-label" class="@("text-xs font-medium " + (Error.Value ? "text-m3-error" : "text-m3-on-surface-variant group-focus-within/md-tf:text-m3-primary"))">@(Label.Value!)</span>
+     data-readonly="@(ReadOnly.Value ? "" : null)"
+     class="@("flex flex-col gap-1 " + (FullWidth.Value ? "w-full" : "w-72"))">
+    <div class="@(ContainerClasses(Variant.Value, Error.Value, Disabled.Value))">
+        @if (Prefix is not null) {
+            <span data-slot="md-text-field-prefix" class="shrink-0 text-m3-on-surface-variant [&>svg]:size-5">@render(Prefix)</span>
         }
-        <input type="@(Type.Value)"
-               data-slot="md-text-field-input"
-               value="@(Active().Value)"
-               placeholder="@(Placeholder.Value)"
-               disabled="@(Disabled.Value)"
-               aria-invalid="@(Error.Value ? "true" : null)"
-               class="w-full bg-transparent text-base text-m3-on-surface placeholder:text-m3-on-surface-variant/70 outline-none disabled:cursor-not-allowed"
-               @oninput="@(e => HandleInput(e.Value))"
-               @attributes="Attributes" />
-    </label>
-    @if (!string.IsNullOrWhiteSpace(SupportingText.Value)) {
-        <span data-slot="md-text-field-supporting" class="@("px-4 text-xs " + (Error.Value ? "text-m3-error" : "text-m3-on-surface-variant"))">@(SupportingText.Value!)</span>
+        <label class="flex min-w-0 flex-1 flex-col gap-0.5">
+            @if (!string.IsNullOrWhiteSpace(Label.Value)) {
+                <span data-slot="md-text-field-label" class="@("text-xs font-medium transition-colors duration-150 ease-m3-fast-effects " + (Error.Value ? "text-m3-error" : "text-m3-on-surface-variant group-focus-within/md-tf:text-m3-primary"))">
+                    @(Label.Value!)
+                    @if (Required.Value) {
+                        <span aria-hidden="true" class="ms-0.5 opacity-75">*</span>
+                    }
+                </span>
+            }
+            <input type="@(Type.Value)"
+                   data-slot="md-text-field-input"
+                   value="@(Active().Value)"
+                   placeholder="@(Placeholder.Value)"
+                   disabled="@(Disabled.Value)"
+                   readonly="@(ReadOnly.Value)"
+                   required="@(Required.Value)"
+                   maxlength="@(MaxLength.Value?.ToString())"
+                   aria-invalid="@(Error.Value ? "true" : null)"
+                   class="w-full bg-transparent text-base text-m3-on-surface placeholder:text-m3-on-surface-variant/70 outline-none disabled:cursor-not-allowed"
+                   @oninput="@(e => HandleInput(e.Value))"
+                   @attributes="Attributes" />
+        </label>
+        @if (Suffix is not null) {
+            <span data-slot="md-text-field-suffix" class="shrink-0 text-m3-on-surface-variant [&>svg]:size-5">@render(Suffix)</span>
+        }
+        @if (Clearable.Value && !Disabled.Value && !ReadOnly.Value && Active().Value.Length > 0) {
+            <button type="button" aria-label="Clear" data-slot="md-text-field-clear"
+                    class="inline-flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-[20px] text-m3-on-surface-variant transition-colors duration-150 ease-m3-fast-effects animate-[m3-check-pop_250ms_var(--m3-ease-fast-spatial)] hover:bg-m3-on-surface/8 focus-visible:ring-2 focus-visible:ring-m3-primary motion-reduce:animate-none"
+                    @onclick="() => HandleInput(string.Empty)">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" class="size-5"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+            </button>
+        }
+    </div>
+    @if (ShowCounter.Value || !string.IsNullOrWhiteSpace(SupportingText.Value)) {
+        <div class="@("flex gap-2 px-4 text-xs " + (Error.Value ? "text-m3-error" : "text-m3-on-surface-variant"))">
+            @if (!string.IsNullOrWhiteSpace(SupportingText.Value)) {
+                <span data-slot="md-text-field-supporting">@(SupportingText.Value!)</span>
+            }
+            @if (ShowCounter.Value) {
+                <span data-slot="md-text-field-counter" class="ms-auto shrink-0 tabular-nums">@(Counter())</span>
+            }
+        </div>
     }
 </div>
 
@@ -33,7 +64,23 @@
 @prop bool Error = false;
 @prop bool Disabled = false;
 
+@prop bool Clearable = false;
+@prop bool ReadOnly = false;
+@prop bool Required = false;
+@prop int? MaxLength;
+@prop bool ShowCounter = false;
+@prop bool FullWidth = true;
+
 @code {
+    public Slot? Prefix { get; set; }
+    public Slot? Suffix { get; set; }
+
+    private string Counter()
+    {
+        var length = Active().Value.Length;
+        return MaxLength.Value is int max ? $"{length}/{max}" : length.ToString();
+    }
+
     /// <summary>Supported <see cref="Variant"/> values for <see cref="MdTextField"/>.</summary>
     public static class Variants
     {
@@ -58,9 +105,10 @@
     public static string ContainerClasses(string? variant = "outlined", bool error = false, bool disabled = false)
     {
         var isFilled = NormalizeVariant(variant) == "filled";
-        var baseCls = "group/md-tf flex min-h-14 w-full flex-col justify-center gap-0.5 px-4 py-2 transition-colors duration-150 ease-m3-fast-effects ";
+        var baseCls = "group/md-tf relative flex min-h-14 w-full items-center gap-2 px-4 py-2 transition-[border-color,background-color,box-shadow] duration-200 ease-m3-default-effects ";
         var styleCls = isFilled
-            ? ("rounded-t-m3-xs border-b-2 bg-m3-surface-container-highest " + (error ? "border-m3-error" : "border-m3-on-surface-variant focus-within:border-m3-primary"))
+            ? ("rounded-t-m3-xs border-b bg-m3-surface-container-highest after:pointer-events-none after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:origin-center after:scale-x-0 after:transition-transform after:duration-350 after:ease-m3-fast-spatial group-focus-within/md-tf:after:scale-x-100 motion-reduce:after:transition-none " +
+                (error ? "border-m3-error after:bg-m3-error" : "border-m3-on-surface-variant after:bg-m3-primary"))
             : ("rounded-m3-xs border bg-transparent " + (error ? "border-m3-error focus-within:ring-1 focus-within:ring-m3-error" : "border-m3-outline focus-within:border-m3-primary focus-within:ring-1 focus-within:ring-m3-primary"));
         return baseCls + styleCls + (disabled ? " opacity-38 pointer-events-none" : "");
     }
@@ -69,7 +117,7 @@
 
     private void HandleInput(string? next)
     {
-        if (Disabled.Value) return;
+        if (Disabled.Value || ReadOnly.Value) return;
         var val = next ?? "";
         Active().Value = val;
         OnValueChange?.Invoke(val);

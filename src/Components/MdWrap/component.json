@@ -1,0 +1,14 @@
+{
+  "name": "mdwrap",
+  "title": "MdWrap",
+  "description": "Wrapping flex container for chips, badges, tags, and responsive button clusters with typed gap and alignment.",
+  "files": [
+    "MdWrap.nwui"
+  ],
+  "dependencies": {
+    "nuget": [
+      "NwUi"
+    ]
+  },
+  "registryDependencies": []
+}

@@ -10,6 +10,7 @@
         @onclick="() => HandleClick()"
         @attributes="Attributes">
     <span class="@(IndicatorClasses(IsActive()))">
+        <span aria-hidden="true" class="@(PillBgClasses(IsActive()))"></span>
         <span aria-hidden="true" class="pointer-events-none absolute inset-0 rounded-[inherit] bg-current opacity-0 transition-opacity duration-150 ease-m3-fast-effects group-hover/md-nav-item:opacity-[0.08] group-focus-visible/md-nav-item:opacity-[0.10] group-active/md-nav-item:opacity-[0.12]"></span>
         <span class="relative inline-flex items-center justify-center [&>svg]:size-5">@render(Icon)</span>
         @if (Badge is not null)
@@ -55,9 +56,12 @@
 
     private static string IndicatorClasses(bool active) =>
         "relative inline-flex h-8 w-16 items-center justify-center rounded-[16px] " +
-        "transition-[background-color,color,transform] duration-250 ease-m3-fast-spatial motion-reduce:transition-none " +
+        "transition-colors duration-200 ease-m3-fast-effects motion-reduce:transition-none " +
         "group-focus-visible/md-nav-item:ring-2 group-focus-visible/md-nav-item:ring-m3-primary group-focus-visible/md-nav-item:ring-offset-2 group-focus-visible/md-nav-item:ring-offset-m3-surface-container " +
-        (active
-            ? "bg-m3-secondary-container text-m3-on-secondary-container"
-            : "bg-transparent text-m3-on-surface-variant");
+        (active ? "text-m3-on-secondary-container" : "text-m3-on-surface-variant");
+
+    private static string PillBgClasses(bool active) =>
+        "pointer-events-none absolute inset-0 origin-center rounded-[16px] bg-m3-secondary-container " +
+        "transition-[transform,opacity] duration-250 ease-m3-fast-spatial motion-reduce:transition-none " +
+        (active ? "scale-x-100 opacity-100" : "scale-x-50 opacity-0");
 }

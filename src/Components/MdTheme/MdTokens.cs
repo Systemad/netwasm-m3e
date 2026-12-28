@@ -72,3 +72,37 @@ public static class MdMotion
     public const string Expressive = "expressive";
     public const string Standard = "standard";
 }
+
+/// <summary>Universal Material Design 3 4dp spacing scale constants for padding, margin, and gap props.</summary>
+public static class MdSpace
+{
+    public const string None = "none";
+    public const string Xs = "xs";
+    public const string Sm = "sm";
+    public const string Md = "md";
+    public const string Lg = "lg";
+    public const string Xl = "xl";
+    public const string Auto = "auto";
+}
+
+/// <summary>Universal flex/grid cross-axis alignment constants.</summary>
+public static class MdAlign
+{
+    public const string Start = "start";
+    public const string Center = "center";
+    public const string End = "end";
+    public const string Stretch = "stretch";
+    public const string Baseline = "baseline";
+}
+
+/// <summary>Universal flex/grid main-axis justification constants.</summary>
+public static class MdJustify
+{
+    public const string Start = "start";
+    public const string Center = "center";
+    public const string End = "end";
+    public const string Between = "between";
+    public const string Around = "around";
+    public const string Evenly = "evenly";
+    public const string Stretch = "stretch";
+}

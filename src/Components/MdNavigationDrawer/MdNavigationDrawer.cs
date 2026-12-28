@@ -76,8 +76,8 @@ public sealed class MdNavigationDrawerContent : Component
                 Attr("data-side", Side == Sides.End ? Sides.End : Sides.Start),
                 Class(
                     "my-0 flex-col gap-1 h-dvh max-h-none w-80 max-w-[85vw] border-m3-outline-variant/60 bg-m3-surface-container-low p-3 text-m3-on-surface shadow-m3-3 outline-hidden " +
-                    "not-open:hidden open:flex transition-[translate,display,overlay] transition-discrete duration-300 ease-m3-default-spatial " +
-                    "backdrop:bg-black/45 backdrop:opacity-0 backdrop:transition-[opacity,display,overlay] backdrop:transition-discrete backdrop:duration-250 open:backdrop:opacity-100 starting:open:backdrop:opacity-0 " +
+                    "not-open:hidden open:flex transition-[translate,display,overlay] transition-discrete duration-350 ease-[cubic-bezier(0.2,0,0,1)] " +
+                    "backdrop:bg-black/45 backdrop:opacity-0 backdrop:transition-[opacity,display,overlay] backdrop:transition-discrete backdrop:duration-200 backdrop:ease-m3-default-effects open:backdrop:opacity-100 starting:open:backdrop:opacity-0 " +
                     "motion-reduce:transition-none motion-reduce:backdrop:transition-none " + sideClasses),
                 .. Attributes,
             ],

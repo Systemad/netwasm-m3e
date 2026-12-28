@@ -1,6 +1,7 @@
 @namespace NetWasmBlueprint
-@* Individual Material Design 3 tab button with primary (rounded pill indicator) or secondary (full-width indicator) active bar. *@
-<button type="button"
+@* Individual Material Design 3 tab button with primary (rounded pill indicator) or secondary (full-width indicator) active bar and optional Icon slot. *@
+<button @ref="tabEl"
+        type="button"
         role="tab"
         data-slot="md-tab"
         data-state="@(IsSelected() ? "active" : "inactive")"
@@ -10,8 +11,13 @@
         @onclick="() => tabs?.Select(Value.Value)"
         @attributes="Attributes">
     <span aria-hidden="true" class="pointer-events-none absolute inset-0 bg-current opacity-0 transition-opacity duration-150 ease-m3-fast-effects group-hover/md-tab:opacity-[0.08] group-active/md-tab:opacity-[0.12]"></span>
-    <span class="relative inline-flex flex-col items-center justify-center gap-1 sm:flex-row sm:gap-2 [&>svg]:size-5">@render(ChildContent)</span>
-    @if (IsSelected()) {
+    <span class="@(ContentClasses())">
+        @if (Icon is not null) {
+            <span data-slot="md-tab-icon" aria-hidden="true" class="inline-flex shrink-0 items-center justify-center [&>svg]:size-5">@render(Icon)</span>
+        }
+        <span data-slot="md-tab-label" class="inline-flex items-center justify-center gap-1.5 [&>svg]:size-5">@render(ChildContent)</span>
+    </span>
+    @if (IsSelected() && !(tabsList?.HasSlidingIndicator ?? false)) {
         <span aria-hidden="true" data-slot="md-tab-indicator" class="@(IndicatorClasses())"></span>
     }
 </button>
@@ -20,22 +26,70 @@
 @prop bool Disabled = false;
 
 @code {
-    /// <summary>Tab label and optional icon.</summary>
+    /// <summary>Optional icon slot rendered above the label for primary tabs or inline for secondary tabs.</summary>
+    public Slot? Icon { get; set; }
+
+    /// <summary>Tab label and optional inline icon.</summary>
     public Slot? ChildContent { get; set; }
 
     private MdTabs? tabs;
-    partial void OnInit() => tabs = Use(MdTabs.Current);
+    private MdTabsList? tabsList;
+
+    partial void OnInit()
+    {
+        tabs = Use(MdTabs.Current);
+        tabsList = Use(MdTabsList.Current);
+        OnMount(() =>
+        {
+            if (tabEl is not null)
+            {
+                tabsList?.RegisterTab(Value.Value, tabEl);
+            }
+        });
+        OnCleanup(() => tabsList?.UnregisterTab(Value.Value));
+    }
 
     private bool IsSelected() => tabs is not null && tabs.Selected == Value.Value;
 
-    private string Classes() =>
-        "group/md-tab relative flex min-h-12 flex-1 cursor-pointer items-center justify-center px-4 py-2 text-sm font-medium outline-none " +
-        "transition-colors duration-150 ease-m3-fast-effects focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-m3-primary " +
-        "disabled:pointer-events-none disabled:opacity-38 " +
-        (IsSelected() ? "text-m3-primary" : "text-m3-on-surface-variant hover:text-m3-on-surface");
+    private bool IsPrimary() => (tabs?.CurrentVariant ?? "primary") == "primary";
 
-    private string IndicatorClasses() =>
-        (tabs?.CurrentVariant ?? "primary") == "secondary"
-            ? "pointer-events-none absolute inset-x-0 bottom-0 h-0.5 bg-m3-primary"
+    private bool IsBottomHeader() => (tabs?.CurrentHeaderPosition ?? "top") == "bottom";
+
+    private string Classes()
+    {
+        var heightClass = Icon is not null && IsPrimary() ? "min-h-16" : "min-h-12";
+        var layoutClass = tabsList?.IsScrollable == true
+            ? "shrink-0 whitespace-nowrap"
+            : (tabs?.IsFullWidth == true ? "flex-1" : "shrink-0");
+        return "group/md-tab relative flex " + heightClass + " " + layoutClass + " cursor-pointer items-center justify-center px-4 py-2 text-sm font-medium outline-none " +
+               "transition-colors duration-150 ease-m3-fast-effects focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-m3-primary " +
+               "disabled:pointer-events-none disabled:opacity-38 " +
+               (IsSelected() ? "text-m3-primary" : "text-m3-on-surface-variant hover:text-m3-on-surface");
+    }
+
+    private string ContentClasses()
+    {
+        if (Icon is not null)
+        {
+            return IsPrimary()
+                ? "relative inline-flex flex-col items-center justify-center gap-1"
+                : "relative inline-flex flex-row items-center justify-center gap-2";
+        }
+
+        return "relative inline-flex flex-col items-center justify-center gap-1 sm:flex-row sm:gap-2 [&>svg]:size-5";
+    }
+
+    private string IndicatorClasses()
+    {
+        if (!IsPrimary())
+        {
+            return IsBottomHeader()
+                ? "pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-m3-primary"
+                : "pointer-events-none absolute inset-x-0 bottom-0 h-0.5 bg-m3-primary";
+        }
+
+        return IsBottomHeader()
+            ? "pointer-events-none absolute top-0 h-[3px] w-10 rounded-b-m3-full bg-m3-primary"
             : "pointer-events-none absolute bottom-0 h-[3px] w-10 rounded-t-m3-full bg-m3-primary";
+    }
 }

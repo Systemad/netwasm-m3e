@@ -1,0 +1,232 @@
+@namespace NetWasmBlueprint
+@* Lightweight layout box primitive with RTL-safe logical spacing props (P/Px/Py/Pt/Pb/Ps/Pe and M/Mx/My/Mt/Mb/Ms/Me) on the M3 4dp spacing scale. *@
+<div data-slot="md-box"
+     class="@(Classes(P.Value, Px.Value, Py.Value, Pt.Value, Pb.Value, Ps.Value, Pe.Value, M.Value, Mx.Value, My.Value, Mt.Value, Mb.Value, Ms.Value, Me.Value, FullWidth.Value, FullHeight.Value))"
+     @attributes="Attributes">@render(ChildContent)</div>
+
+@prop string? P;
+@prop string? Px;
+@prop string? Py;
+@prop string? Pt;
+@prop string? Pb;
+@prop string? Ps;
+@prop string? Pe;
+@prop string? M;
+@prop string? Mx;
+@prop string? My;
+@prop string? Mt;
+@prop string? Mb;
+@prop string? Ms;
+@prop string? Me;
+@prop bool FullWidth = false;
+@prop bool FullHeight = false;
+
+@code {
+    /// <summary>Supported M3 4dp spacing scale presets.</summary>
+    public static class Space
+    {
+        public const string None = "none";
+        public const string Xs = "xs";
+        public const string Sm = "sm";
+        public const string Md = "md";
+        public const string Lg = "lg";
+        public const string Xl = "xl";
+        public const string Auto = "auto";
+    }
+
+    /// <summary>Box content.</summary>
+    public Slot? ChildContent { get; set; }
+
+    /// <summary>Computes logical Tailwind padding & margin classes for <see cref="MdBox"/>.</summary>
+    public static string Classes(
+        string? p = null, string? px = null, string? py = null, string? pt = null, string? pb = null, string? ps = null, string? pe = null,
+        string? m = null, string? mx = null, string? my = null, string? mt = null, string? mb = null, string? ms = null, string? me = null,
+        bool fullWidth = false, bool fullHeight = false)
+    {
+        var cls = "";
+        Append(ref cls, PadAll(p));
+        Append(ref cls, PadX(px));
+        Append(ref cls, PadY(py));
+        Append(ref cls, PadT(pt));
+        Append(ref cls, PadB(pb));
+        Append(ref cls, PadS(ps));
+        Append(ref cls, PadE(pe));
+        Append(ref cls, MarAll(m));
+        Append(ref cls, MarX(mx));
+        Append(ref cls, MarY(my));
+        Append(ref cls, MarT(mt));
+        Append(ref cls, MarB(mb));
+        Append(ref cls, MarS(ms));
+        Append(ref cls, MarE(me));
+        if (fullWidth) Append(ref cls, "w-full");
+        if (fullHeight) Append(ref cls, "h-full");
+        return cls;
+    }
+
+    private static void Append(ref string target, string part)
+    {
+        if (string.IsNullOrEmpty(part)) return;
+        target = target.Length == 0 ? part : target + " " + part;
+    }
+
+    internal static string PadAll(string? v) => v switch
+    {
+        Space.None => "p-0",
+        Space.Xs => "p-1",
+        Space.Sm => "p-2",
+        Space.Md => "p-4",
+        Space.Lg => "p-6",
+        Space.Xl => "p-8",
+        _ => "",
+    };
+
+    private static string PadX(string? v) => v switch
+    {
+        Space.None => "px-0",
+        Space.Xs => "px-1",
+        Space.Sm => "px-2",
+        Space.Md => "px-4",
+        Space.Lg => "px-6",
+        Space.Xl => "px-8",
+        _ => "",
+    };
+
+    private static string PadY(string? v) => v switch
+    {
+        Space.None => "py-0",
+        Space.Xs => "py-1",
+        Space.Sm => "py-2",
+        Space.Md => "py-4",
+        Space.Lg => "py-6",
+        Space.Xl => "py-8",
+        _ => "",
+    };
+
+    private static string PadT(string? v) => v switch
+    {
+        Space.None => "pt-0",
+        Space.Xs => "pt-1",
+        Space.Sm => "pt-2",
+        Space.Md => "pt-4",
+        Space.Lg => "pt-6",
+        Space.Xl => "pt-8",
+        _ => "",
+    };
+
+    private static string PadB(string? v) => v switch
+    {
+        Space.None => "pb-0",
+        Space.Xs => "pb-1",
+        Space.Sm => "pb-2",
+        Space.Md => "pb-4",
+        Space.Lg => "pb-6",
+        Space.Xl => "pb-8",
+        _ => "",
+    };
+
+    private static string PadS(string? v) => v switch
+    {
+        Space.None => "ps-0",
+        Space.Xs => "ps-1",
+        Space.Sm => "ps-2",
+        Space.Md => "ps-4",
+        Space.Lg => "ps-6",
+        Space.Xl => "ps-8",
+        _ => "",
+    };
+
+    private static string PadE(string? v) => v switch
+    {
+        Space.None => "pe-0",
+        Space.Xs => "pe-1",
+        Space.Sm => "pe-2",
+        Space.Md => "pe-4",
+        Space.Lg => "pe-6",
+        Space.Xl => "pe-8",
+        _ => "",
+    };
+
+    private static string MarAll(string? v) => v switch
+    {
+        Space.None => "m-0",
+        Space.Xs => "m-1",
+        Space.Sm => "m-2",
+        Space.Md => "m-4",
+        Space.Lg => "m-6",
+        Space.Xl => "m-8",
+        Space.Auto => "m-auto",
+        _ => "",
+    };
+
+    private static string MarX(string? v) => v switch
+    {
+        Space.None => "mx-0",
+        Space.Xs => "mx-1",
+        Space.Sm => "mx-2",
+        Space.Md => "mx-4",
+        Space.Lg => "mx-6",
+        Space.Xl => "mx-8",
+        Space.Auto => "mx-auto",
+        _ => "",
+    };
+
+    private static string MarY(string? v) => v switch
+    {
+        Space.None => "my-0",
+        Space.Xs => "my-1",
+        Space.Sm => "my-2",
+        Space.Md => "my-4",
+        Space.Lg => "my-6",
+        Space.Xl => "my-8",
+        Space.Auto => "my-auto",
+        _ => "",
+    };
+
+    private static string MarT(string? v) => v switch
+    {
+        Space.None => "mt-0",
+        Space.Xs => "mt-1",
+        Space.Sm => "mt-2",
+        Space.Md => "mt-4",
+        Space.Lg => "mt-6",
+        Space.Xl => "mt-8",
+        Space.Auto => "mt-auto",
+        _ => "",
+    };
+
+    private static string MarB(string? v) => v switch
+    {
+        Space.None => "mb-0",
+        Space.Xs => "mb-1",
+        Space.Sm => "mb-2",
+        Space.Md => "mb-4",
+        Space.Lg => "mb-6",
+        Space.Xl => "mb-8",
+        Space.Auto => "mb-auto",
+        _ => "",
+    };
+
+    private static string MarS(string? v) => v switch
+    {
+        Space.None => "ms-0",
+        Space.Xs => "ms-1",
+        Space.Sm => "ms-2",
+        Space.Md => "ms-4",
+        Space.Lg => "ms-6",
+        Space.Xl => "ms-8",
+        Space.Auto => "ms-auto",
+        _ => "",
+    };
+
+    private static string MarE(string? v) => v switch
+    {
+        Space.None => "me-0",
+        Space.Xs => "me-1",
+        Space.Sm => "me-2",
+        Space.Md => "me-4",
+        Space.Lg => "me-6",
+        Space.Xl => "me-8",
+        Space.Auto => "me-auto",
+        _ => "",
+    };
+}

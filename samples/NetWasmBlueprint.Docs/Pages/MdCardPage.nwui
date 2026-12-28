@@ -31,36 +31,32 @@
         </div>
     </Example>
 
-    <Example Title="Media & profile cards" Source="@RichSource">
+    <Example Title="Media cards (MediaPosition: top, start, end)" Source="@RichSource">
         <div class="grid w-full items-start gap-4 md:grid-cols-2">
-            <MdCard Variant="elevated" Shape="xl" Flush="@(true)">
-                <div class="flex h-36 items-end bg-m3-primary-container p-5 text-m3-on-primary-container">
-                    <span class="rounded-m3-full bg-m3-surface/85 px-3 py-1 text-xs font-semibold text-m3-on-surface">Featured</span>
-                </div>
-                <div class="flex flex-col gap-2 p-5">
-                    <h3 class="text-lg font-semibold">Material 3 Expressive</h3>
-                    <p class="text-sm text-m3-on-surface-variant">Tonal surfaces, spatial springs, and 9 dynamic color algorithms running in pure WebAssembly.</p>
-                    <div class="mt-2 flex items-center justify-end gap-2">
-                        <MdButton Variant="text" Size="xs">Share</MdButton>
-                        <MdButton Variant="filled" Size="xs">Explore</MdButton>
+            <MdCard Variant="elevated" Shape="xl" MediaPosition="top" MediaSize="md" data-testid="m3-card-media-top">
+                <slot:Media>
+                    <div class="flex h-full w-full items-end bg-m3-primary-container p-5 text-m3-on-primary-container">
+                        <span class="rounded-m3-full bg-m3-surface/85 px-3 py-1 text-xs font-semibold text-m3-on-surface">Top Media</span>
                     </div>
+                </slot:Media>
+                <h3 class="text-lg font-semibold">Material 3 Expressive</h3>
+                <p class="text-sm text-m3-on-surface-variant">Zero manual flush wrappers — pass Image="..." or a Media slot with MediaPosition.</p>
+                <div class="mt-1 flex items-center justify-end gap-2">
+                    <MdButton Variant="text" Size="xs">Share</MdButton>
+                    <MdButton Variant="filled" Size="xs">Explore</MdButton>
                 </div>
             </MdCard>
 
-            <MdCard Variant="outlined" Shape="lg">
-                <div class="flex items-center gap-3">
-                    <MdAvatar Fallback="AL" Tone="tertiary" />
-                    <div class="flex min-w-0 flex-1 flex-col">
-                        <span class="truncate text-sm font-semibold">Alex Lindqvist</span>
-                        <span class="truncate text-xs text-m3-on-surface-variant">Design Systems Lead</span>
+            <MdCard Variant="outlined" Shape="lg" MediaPosition="start" MediaSize="sm" data-testid="m3-card-media-start">
+                <slot:Media>
+                    <div class="flex h-full w-full items-center justify-center bg-m3-tertiary-container text-m3-on-tertiary-container">
+                        <Icon Of="@Lucide.Sparkles" class="size-8" />
                     </div>
-                    <MdIconButton Variant="standard" aria-label="Bookmark"><Icon Of="@Lucide.Bookmark" /></MdIconButton>
-                </div>
-                <p class="text-sm text-m3-on-surface-variant">Maintains pure OKLCH color tokens, spring physics, and accessible primitives.</p>
-                <MdDivider />
-                <div class="flex items-center justify-between text-xs text-m3-on-surface-variant">
-                    <span>44 M3E Components</span>
-                    <MdBadge Variant="primary" Label="Active" />
+                </slot:Media>
+                <h3 class="text-base font-semibold">Side media (start)</h3>
+                <p class="text-sm text-m3-on-surface-variant">MediaPosition="start" places media on the inline-start side (auto-flips in RTL).</p>
+                <div class="mt-auto flex justify-end">
+                    <MdButton Variant="tonal" Size="xs">Open</MdButton>
                 </div>
             </MdCard>
         </div>
@@ -162,6 +158,11 @@
         new("Interactive", "bool", "false", "Enables hover state layer and interactive elevation."),
         new("Selected", "bool", "false", "Highlights card with primary ring and secondary-container tint."),
         new("Flush", "bool", "false", "Removes default padding and clips edge-to-edge media headers to card corners."),
+        new("Image", "string?", "null", "Image URL rendered edge-to-edge in the card media region (auto-enables padded body)."),
+        new("ImageAlt", "string?", "null", "Accessible alt text for Image."),
+        new("Media", "Slot?", "null", "Custom media slot (banner, SVG, illustration) when not using Image."),
+        new("MediaPosition", "string", "\"top\"", "Media placement: top, start, end, or bottom (RTL-safe)."),
+        new("MediaSize", "string", "\"md\"", "Media band height/width: sm, md, or lg."),
         new("ChildContent", "Slot?", "null", "Card body content."),
     ];
 
@@ -172,6 +173,8 @@
         new("Orientation", "string", "\"vertical\"", "Content flow: vertical (flex-col) or horizontal (flex-row items-center)."),
         new("Selected", "bool", "false", "Highlights card with primary ring and secondary-container tint."),
         new("Flush", "bool", "false", "Removes default padding for edge-to-edge media headers."),
+        new("Image / Media", "string? / Slot?", "null", "Edge-to-edge image URL or custom media slot."),
+        new("MediaPosition / MediaSize", "string", "\"top\" / \"md\"", "Media placement (top, start, end, bottom) and size (sm, md, lg)."),
         new("Disabled", "bool", "false", "Disables click/navigation and applies 38% opacity."),
         new("Href", "string?", "null", "When set, renders as an anchor (<a>) instead of a <button>."),
         new("OnClick", "Action?", "null", "Click callback when rendered as a button."),
@@ -185,9 +188,14 @@
         """;
 
     private const string RichSource = """
-        <MdCard Variant="elevated" Shape="xl" Flush="@(true)">
-            <div class="h-36 bg-m3-primary-container p-5">...</div>
-            <div class="p-5">...</div>
+        <MdCard Variant="elevated" Shape="xl" Image="/hero.jpg" ImageAlt="Cover" MediaPosition="top">
+            <h3 class="text-lg font-semibold">Material 3 Expressive</h3>
+            <p class="text-sm text-m3-on-surface-variant">Body content is automatically padded.</p>
+        </MdCard>
+
+        <MdCard Variant="outlined" Shape="lg" MediaPosition="start" MediaSize="sm">
+            <slot:Media><div class="h-full w-full bg-m3-tertiary-container" /></slot:Media>
+            <h3 class="text-base font-semibold">Side media (start)</h3>
         </MdCard>
         """;
 

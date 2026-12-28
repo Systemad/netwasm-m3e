@@ -1,0 +1,50 @@
+@namespace NetWasmBlueprint.Docs.Pages
+@using NetWasmBlueprint
+@using NetWasmBlueprint.Docs.Shared
+<DocPage RegistryName="mdcenter" Title="Center">
+    <Example Title="Block Center (FullWidth)" Source="@BlockSource">
+        <MdSurface Tone="low" Outlined="@(true)" Expand="@(true)" class="h-36">
+            <MdCenter FullWidth="@(true)" FullHeight="@(true)" data-testid="md-center-demo">
+                <MdVStack Gap="xs" Align="center">
+                    <MdBadge Variant="primary" Label="Centered" />
+                    <span class="text-xs text-m3-on-surface-variant">Horizontally & vertically centered</span>
+                </MdVStack>
+            </MdCenter>
+        </MdSurface>
+    </Example>
+
+    <Example Title="Inline Center (icon / badge frames)" Source="@InlineSource">
+        <MdHStack Gap="md">
+            <MdCenter Inline="@(true)" class="size-12 rounded-m3-md bg-m3-primary-container text-m3-on-primary-container font-semibold">A</MdCenter>
+            <MdCenter Inline="@(true)" class="size-12 rounded-m3-full bg-m3-secondary-container text-m3-on-secondary-container font-semibold">B</MdCenter>
+            <MdCenter Inline="@(true)" class="size-12 rounded-m3-lg bg-m3-tertiary-container text-m3-on-tertiary-container font-semibold">C</MdCenter>
+        </MdHStack>
+    </Example>
+
+    <ApiTable Title="MdCenter Props" Rows="@Props" />
+</DocPage>
+
+@code {
+    private static readonly ApiTable.ApiRow[] Props =
+    [
+        new("Inline", "bool", "false", "Uses inline-flex instead of flex."),
+        new("FullWidth", "bool", "false", "Applies w-full."),
+        new("FullHeight", "bool", "false", "Applies h-full."),
+        new("Padding", "string?", "null", "Optional M3 4dp padding: none, xs, sm, md, lg, xl."),
+    ];
+
+    private const string BlockSource = """
+        <MdSurface Tone="low" Outlined="@(true)" Expand="@(true)" class="h-36">
+            <MdCenter FullWidth="@(true)" FullHeight="@(true)">
+                <MdBadge Variant="primary" Label="Centered" />
+            </MdCenter>
+        </MdSurface>
+        """;
+
+    private const string InlineSource = """
+        <MdHStack Gap="md">
+            <MdCenter Inline="@(true)" class="size-12 rounded-m3-md bg-m3-primary-container text-m3-on-primary-container">A</MdCenter>
+            <MdCenter Inline="@(true)" class="size-12 rounded-m3-full bg-m3-secondary-container text-m3-on-secondary-container">B</MdCenter>
+        </MdHStack>
+        """;
+}

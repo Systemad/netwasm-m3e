@@ -90,9 +90,9 @@ public sealed class MdBottomSheetContent : Component
                 Class(
                     "mx-auto mt-auto mb-0 w-full max-w-[40rem] flex-col gap-4 rounded-t-m3-xl bg-m3-surface-container-low px-6 pt-3 pb-6 text-m3-on-surface shadow-m3-3 outline-hidden " +
                     "not-open:hidden open:flex " +
-                    "translate-y-full transition-[translate,display,overlay] transition-discrete duration-300 ease-m3-default-spatial " +
+                    "translate-y-full transition-[translate,display,overlay] transition-discrete duration-350 ease-[cubic-bezier(0.2,0,0,1)] " +
                     "open:translate-y-0 starting:open:translate-y-full " +
-                    "backdrop:bg-black/45 backdrop:opacity-0 backdrop:transition-[opacity,display,overlay] backdrop:transition-discrete backdrop:duration-250 " +
+                    "backdrop:bg-black/45 backdrop:opacity-0 backdrop:transition-[opacity,display,overlay] backdrop:transition-discrete backdrop:duration-200 backdrop:ease-m3-default-effects " +
                     "open:backdrop:opacity-100 starting:open:backdrop:opacity-0 " +
                     "motion-reduce:transition-none motion-reduce:backdrop:transition-none"),
                 .. Attributes,

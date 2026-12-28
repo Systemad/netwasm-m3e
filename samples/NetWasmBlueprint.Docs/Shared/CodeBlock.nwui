@@ -1,10 +1,10 @@
 @namespace NetWasmBlueprint.Docs.Shared
-@* A code snippet block for installation commands and component usage examples. *@
+@* A syntax-highlighted code snippet block for installation commands and .nwui / HTML / Razor usage examples. *@
 <div data-slot="code-block" class="overflow-hidden rounded-m3-md border border-m3-outline-variant bg-m3-surface-container">
     @if (!string.IsNullOrWhiteSpace(Label)) {
         <div class="border-b border-m3-outline-variant bg-m3-surface-container-high px-4 py-2 text-xs font-medium text-m3-on-surface-variant">@(Label!)</div>
     }
-    <pre class="whitespace-pre-wrap wrap-anywhere p-4 font-mono text-xs leading-relaxed text-m3-on-surface"><code>@(Source.Value)</code></pre>
+    <pre class="whitespace-pre-wrap wrap-anywhere p-4 font-mono text-xs leading-relaxed text-m3-on-surface"><code>@render(Highlighted())</code></pre>
 </div>
 
 @prop string Source = "";
@@ -12,4 +12,6 @@
 @code {
     /// <summary>Optional header label shown above the snippet.</summary>
     public string? Label { get; set; }
+
+    private Slot Highlighted() => new(() => SyntaxHighlighter.Highlight(Source.Value));
 }

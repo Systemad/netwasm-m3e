@@ -1,9 +1,11 @@
 @namespace NetWasmBlueprint
 @using System
-@* Responsive typed CSS grid container with breakpoint column props, spacing presets, and alignment. *@
+@* Responsive typed CSS grid container with breakpoint columns (Cols, Sm, Md, Lg, Xl), AutoFit/MinChildWidth auto-responsive grids, spacing presets, Align, and Justify. *@
 <div data-slot="md-grid"
-     data-cols="@(ClampCols(Cols.Value))"
+     data-cols="@(AutoFit.Value ? "auto-fit" : ClampCols(Cols.Value).ToString())"
+     data-auto-fit="@(AutoFit.Value ? "true" : "false")"
      class="@(BuildClasses())"
+     style="@(AutoFitStyle())"
      @attributes="Attributes">
     @render(ChildContent)
 </div>
@@ -12,8 +14,13 @@
 @prop int? Sm;
 @prop int? Md;
 @prop int? Lg;
+@prop int? Xl;
+@prop bool AutoFit = false;
+@prop string MinChildWidth = "220px";
 @prop string Gap = "md";
 @prop string Align = "stretch";
+@prop string Justify = "stretch";
+@prop string? Padding;
 
 @code {
     /// <summary>Grid children.</summary>
@@ -39,12 +46,28 @@
         public const string Stretch = "stretch";
     }
 
+    /// <summary>Supported <see cref="Justify"/> values for <see cref="MdGrid"/>.</summary>
+    public static class Justifications
+    {
+        public const string Start = "start";
+        public const string Center = "center";
+        public const string End = "end";
+        public const string Stretch = "stretch";
+    }
+
     /// <summary>Clamps column count to 1..12.</summary>
     public static int ClampCols(int cols) => Math.Clamp(cols, 1, 12);
 
+    private string? AutoFitStyle()
+    {
+        if (!AutoFit.Value) return null;
+        var min = string.IsNullOrWhiteSpace(MinChildWidth.Value) ? "220px" : MinChildWidth.Value.Trim();
+        return $"grid-template-columns:repeat(auto-fit,minmax(min(100%,{min}),1fr))";
+    }
+
     private string BuildClasses()
     {
-        var baseCols = ClampCols(Cols.Value) switch
+        var baseCols = AutoFit.Value ? "" : ClampCols(Cols.Value) switch
         {
             1 => "grid-cols-1",
             2 => "grid-cols-2",
@@ -60,7 +83,7 @@
             _ => "grid-cols-12",
         };
 
-        var smCols = Sm.Value is int sm ? ClampCols(sm) switch
+        var smCols = !AutoFit.Value && Sm.Value is int sm ? ClampCols(sm) switch
         {
             1 => "sm:grid-cols-1",
             2 => "sm:grid-cols-2",
@@ -76,7 +99,7 @@
             _ => "sm:grid-cols-12",
         } : "";
 
-        var mdCols = Md.Value is int md ? ClampCols(md) switch
+        var mdCols = !AutoFit.Value && Md.Value is int md ? ClampCols(md) switch
         {
             1 => "md:grid-cols-1",
             2 => "md:grid-cols-2",
@@ -92,7 +115,7 @@
             _ => "md:grid-cols-12",
         } : "";
 
-        var lgCols = Lg.Value is int lg ? ClampCols(lg) switch
+        var lgCols = !AutoFit.Value && Lg.Value is int lg ? ClampCols(lg) switch
         {
             1 => "lg:grid-cols-1",
             2 => "lg:grid-cols-2",
@@ -106,6 +129,22 @@
             10 => "lg:grid-cols-10",
             11 => "lg:grid-cols-11",
             _ => "lg:grid-cols-12",
+        } : "";
+
+        var xlCols = !AutoFit.Value && Xl.Value is int xl ? ClampCols(xl) switch
+        {
+            1 => "xl:grid-cols-1",
+            2 => "xl:grid-cols-2",
+            3 => "xl:grid-cols-3",
+            4 => "xl:grid-cols-4",
+            5 => "xl:grid-cols-5",
+            6 => "xl:grid-cols-6",
+            7 => "xl:grid-cols-7",
+            8 => "xl:grid-cols-8",
+            9 => "xl:grid-cols-9",
+            10 => "xl:grid-cols-10",
+            11 => "xl:grid-cols-11",
+            _ => "xl:grid-cols-12",
         } : "";
 
         var gapClass = Gap.Value switch
@@ -126,6 +165,25 @@
             _ => "items-stretch",
         };
 
-        return $"grid w-full {baseCols} {smCols} {mdCols} {lgCols} {gapClass} {alignClass}";
+        var justifyClass = Justify.Value switch
+        {
+            "start" => "justify-items-start",
+            "center" => "justify-items-center",
+            "end" => "justify-items-end",
+            _ => "justify-items-stretch",
+        };
+
+        var padClass = Padding.Value switch
+        {
+            "none" => "p-0",
+            "xs" => "p-1",
+            "sm" => "p-2",
+            "md" => "p-4",
+            "lg" => "p-6",
+            "xl" => "p-8",
+            _ => "",
+        };
+
+        return $"grid w-full {baseCols} {smCols} {mdCols} {lgCols} {xlCols} {gapClass} {alignClass} {justifyClass} {padClass}".TrimEnd();
     }
 }

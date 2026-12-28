@@ -1,0 +1,34 @@
+@namespace NetWasmBlueprint
+@* Centers its child content both horizontally and vertically using flex layout. *@
+<div data-slot="md-center"
+     class="@(Classes(Inline.Value, FullWidth.Value, FullHeight.Value, Padding.Value))"
+     @attributes="Attributes">@render(ChildContent)</div>
+
+@prop bool Inline = false;
+@prop bool FullWidth = false;
+@prop bool FullHeight = false;
+@prop string? Padding;
+
+@code {
+    /// <summary>Centered content.</summary>
+    public Slot? ChildContent { get; set; }
+
+    /// <summary>Computes centering container classes for <see cref="MdCenter"/>.</summary>
+    public static string Classes(bool inline = false, bool fullWidth = false, bool fullHeight = false, string? padding = null)
+    {
+        var display = inline ? "inline-flex" : "flex";
+        var w = fullWidth ? " w-full" : "";
+        var h = fullHeight ? " h-full" : "";
+        var pad = padding switch
+        {
+            "none" => " p-0",
+            "xs" => " p-1",
+            "sm" => " p-2",
+            "md" => " p-4",
+            "lg" => " p-6",
+            "xl" => " p-8",
+            _ => "",
+        };
+        return $"{display} items-center justify-center{w}{h}{pad}";
+    }
+}

@@ -42,7 +42,7 @@ public sealed class MdSplitButton : Component
 
         var shared =
             "inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-2 font-medium text-sm outline-none select-none " +
-            "transition-[border-radius,background-color,opacity] duration-250 ease-m3-fast-spatial motion-reduce:transition-none " +
+            "transition-[border-radius,background-color,opacity] duration-350 ease-m3-fast-spatial motion-reduce:transition-none " +
             "focus-visible:ring-2 focus-visible:ring-m3-primary focus-visible:ring-offset-2 focus-visible:ring-offset-m3-surface " +
             "disabled:pointer-events-none disabled:opacity-38 hover:opacity-92 " + tone;
 
@@ -65,7 +65,7 @@ public sealed class MdSplitButton : Component
                         ChildContent = new Slot(() => SvgEl("svg",
                             Attr("aria-hidden", "true"),
                             Attr("viewBox", "0 0 24 24"),
-                            Class("size-4 fill-none stroke-current transition-transform duration-200 ease-m3-fast-spatial group-data-[state=open]/md-split-trigger:rotate-180"),
+                            Class("size-4 fill-none stroke-current transition-transform duration-350 ease-m3-fast-spatial group-data-[state=open]/md-split-trigger:rotate-180"),
                             Attr("stroke-width", "2"),
                             Attr("stroke-linecap", "round"),
                             Attr("stroke-linejoin", "round"),

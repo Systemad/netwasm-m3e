@@ -13,9 +13,9 @@
     <span aria-hidden="true" class="@(StateLayerClasses())"></span>
     <span data-slot="md-checkbox-box" class="@(BoxClasses())">
         @if (Indeterminate.Value) {
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true" class="size-3.5"><path d="M5 12h14"></path></svg>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true" class="size-3.5 animate-[m3-check-pop_350ms_var(--m3-ease-fast-spatial)] motion-reduce:animate-none"><path d="M5 12h14"></path></svg>
         } else if (IsChecked()) {
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="size-3.5"><path d="M20 6 9 17l-5-5"></path></svg>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="size-3.5 animate-[m3-check-pop_350ms_var(--m3-ease-fast-spatial)] motion-reduce:animate-none"><path d="M20 6 9 17l-5-5"></path></svg>
         }
     </span>
 </button>
@@ -51,7 +51,7 @@
             ? (active ? "border-m3-error bg-m3-error text-m3-on-error" : "border-m3-error bg-transparent")
             : (active ? "border-m3-primary bg-m3-primary text-m3-on-primary" : "border-m3-on-surface-variant bg-transparent");
 
-        return "relative inline-flex size-[18px] items-center justify-center rounded-[2px] border-2 transition-[background-color,border-color,transform] duration-150 ease-m3-fast-effects " + color;
+        return "relative inline-flex size-[18px] items-center justify-center rounded-[2px] border-2 transition-[background-color,border-color,transform] duration-350 ease-m3-fast-spatial group-active/md-cb:scale-90 motion-reduce:transition-none " + color;
     }
 
     private void HandleToggle()

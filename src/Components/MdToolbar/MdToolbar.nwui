@@ -71,6 +71,6 @@
                 ? "inline-flex flex-col items-center gap-1 rounded-[32px] p-2 shadow-m3-3"
                 : "inline-flex items-center gap-1 rounded-[32px] px-3 py-2 shadow-m3-3");
 
-        return tone + " " + shape;
+        return tone + " " + shape + " transition-[background-color,box-shadow,border-radius] duration-350 ease-m3-fast-spatial motion-reduce:transition-none";
     }
 }

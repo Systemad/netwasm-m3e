@@ -1,0 +1,14 @@
+{
+  "name": "mdbox",
+  "title": "MdBox",
+  "description": "Lightweight layout primitive with RTL-safe logical padding (P/Px/Py/Pt/Pb/Ps/Pe) and margin (M/Mx/My/Mt/Mb/Ms/Me) props on the M3 4dp spacing scale.",
+  "files": [
+    "MdBox.nwui"
+  ],
+  "dependencies": {
+    "nuget": [
+      "NwUi"
+    ]
+  },
+  "registryDependencies": []
+}

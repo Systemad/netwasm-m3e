@@ -7,7 +7,19 @@
             <MdTextField Variant="outlined" Label="Project name" Placeholder="NetWasm M3E" Value="@name" SupportingText="Shown in header" data-testid="m3-tf-outlined" />
             <MdTextField Variant="filled" Label="Seed hex" DefaultValue="#6750A4" SupportingText="Filled variant" />
             <MdTextField Variant="outlined" Label="Email" DefaultValue="invalid" Error="@(true)" SupportingText="Enter a valid email" />
-            <MdTextField Variant="filled" Label="Read-only" DefaultValue="Disabled" Disabled="@(true)" />
+            <MdTextField Variant="filled" Label="Account status" DefaultValue="Disabled" Disabled="@(true)" />
+        </div>
+    </Example>
+
+    <Example Title="Unit price and character counts" Source="@PriceSource">
+        <div class="flex w-full max-w-xl flex-col gap-4">
+            <MdTextField Label="Unit price" DefaultValue="12.50" Required="@(true)" Clearable="@(true)"
+                         MaxLength="@(8)" ShowCounter="@(true)" SupportingText="Enter up to 8 characters" inputmode="decimal">
+                <template slot="Prefix">$</template>
+                <template slot="Suffix">/ kg</template>
+            </MdTextField>
+            <MdTextField Label="Product notes" ShowCounter="@(true)" Placeholder="Add a note" />
+            <MdTextField Label="Product ID" DefaultValue="PRD-104" ReadOnly="@(true)" FullWidth="@(false)" />
         </div>
     </Example>
 
@@ -24,13 +36,33 @@
         new("SupportingText", "string?", "null", "Helper or validation message below the field."),
         new("Error", "bool", "false", "Applies M3 error styling and aria-invalid."),
         new("Disabled", "bool", "false", "Disables input editing."),
+        new("Prefix", "Slot?", "null", "Text or icon before the input."),
+        new("Suffix", "Slot?", "null", "Text or icon after the input."),
+        new("Clearable", "bool", "false", "Shows a clear button for nonempty editable fields."),
+        new("ReadOnly", "bool", "false", "Allows focus and copying while preventing edits."),
+        new("Required", "bool", "false", "Requires a value and marks the label with an asterisk."),
+        new("MaxLength", "int?", "null", "Native character limit for text inputs."),
+        new("ShowCounter", "bool", "false", "Shows the character count and optional limit below the input."),
+        new("FullWidth", "bool", "true", "Fills the available width. Set false for w-72."),
         new("Value", "Signal<string>?", "null", "Controlled text value signal."),
         new("DefaultValue", "string", "\"\"", "Initial value when uncontrolled."),
-        new("OnValueChange", "Action<string>?", "null", "Callback on text input."),
+        new("OnValueChange", "Action<string>?", "null", "Receives the edited value or an empty string on clear."),
     ];
     private readonly Signal<string> name = new("NetWasm M3E");
     private const string Source = """
         <MdTextField Variant="outlined" Label="Project name" Value="@name" SupportingText="Shown in header" />
         <MdTextField Variant="filled" Label="Seed hex" DefaultValue="#6750A4" />
+        """;
+
+    private const string PriceSource = """
+        <div class="flex w-full max-w-xl flex-col gap-4">
+            <MdTextField Label="Unit price" DefaultValue="12.50" Required="@(true)" Clearable="@(true)"
+                         MaxLength="@(8)" ShowCounter="@(true)" SupportingText="Enter up to 8 characters" inputmode="decimal">
+                <template slot="Prefix">$</template>
+                <template slot="Suffix">/ kg</template>
+            </MdTextField>
+            <MdTextField Label="Product notes" ShowCounter="@(true)" Placeholder="Add a note" />
+            <MdTextField Label="Product ID" DefaultValue="PRD-104" ReadOnly="@(true)" FullWidth="@(false)" />
+        </div>
         """;
 }

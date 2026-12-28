@@ -50,7 +50,7 @@ public sealed class MdAccordionItem : Component
             Attr("data-slot", "md-accordion-item"),
             Class(
                 "overflow-hidden rounded-m3-md border border-m3-outline-variant bg-m3-surface-container-low text-m3-on-surface " +
-                "transition-[border-radius,background-color,box-shadow] duration-250 ease-m3-default-spatial motion-reduce:transition-none " +
+                "transition-[border-radius,background-color,box-shadow] duration-300 ease-m3-default-spatial motion-reduce:transition-none " +
                 "data-[state=open]:rounded-m3-lg data-[state=open]:bg-m3-surface-container-high data-[state=open]:shadow-m3-1"),
             .. Attributes,
         ],
@@ -73,7 +73,7 @@ public sealed class MdAccordionTrigger : Component
                 SvgEl("svg",
                     Attr("aria-hidden", "true"),
                     Attr("viewBox", "0 0 24 24"),
-                    Class("size-5 shrink-0 fill-none stroke-current text-m3-on-surface-variant transition-transform duration-250 ease-m3-fast-spatial group-data-[state=open]/md-acc-trigger:rotate-180 group-data-[state=open]/md-acc-trigger:text-m3-primary"),
+                    Class("size-5 shrink-0 fill-none stroke-current text-m3-on-surface-variant transition-transform duration-250 ease-m3-fast-spatial group-data-[state=open]/md-acc-trigger:rotate-180 group-data-[state=open]/md-acc-trigger:text-m3-primary motion-reduce:transition-none"),
                     Attr("stroke-width", "2"),
                     Attr("stroke-linecap", "round"),
                     Attr("stroke-linejoin", "round"),
@@ -84,7 +84,7 @@ public sealed class MdAccordionTrigger : Component
                 Attr("data-slot", "md-accordion-trigger"),
                 Class(
                     "group/md-acc-trigger flex w-full cursor-pointer items-center justify-between gap-3 px-5 py-4 text-sm font-medium outline-none " +
-                    "transition-colors duration-150 hover:bg-m3-on-surface/8 data-[state=open]:text-m3-primary focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-m3-primary " +
+                    "transition-colors duration-150 ease-m3-fast-effects hover:bg-m3-on-surface/8 data-[state=open]:text-m3-primary focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-m3-primary " +
                     "disabled:pointer-events-none disabled:opacity-38"),
                 .. Attributes,
             ],
@@ -103,7 +103,7 @@ public sealed class MdAccordionContent : Component
         Attributes =
         [
             Attr("data-slot", "md-accordion-content"),
-            Class("overflow-hidden px-5 pb-4 text-sm leading-6 text-m3-on-surface-variant data-[state=open]:animate-[m3-accordion-in_220ms_var(--m3-ease-default-spatial)] motion-reduce:animate-none"),
+            Class("overflow-hidden px-5 pb-4 text-sm leading-6 text-m3-on-surface-variant data-[state=open]:animate-[m3-accordion-in_250ms_var(--m3-ease-default-spatial)] motion-reduce:animate-none"),
             .. Attributes,
         ],
     }.Render();

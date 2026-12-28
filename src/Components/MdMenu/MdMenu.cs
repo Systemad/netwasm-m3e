@@ -77,8 +77,8 @@ public sealed class MdMenuContent : Component
                 Attr("data-variant", Variant == Variants.Vibrant ? Variants.Vibrant : Variants.Standard),
                 Class(
                     "min-w-44 overflow-x-hidden overflow-y-auto rounded-m3-md p-1.5 shadow-m3-2 outline-hidden " +
-                    "not-open:hidden opacity-0 transition-[opacity,translate] duration-150 ease-m3-fast-effects " +
-                    "open:opacity-100 starting:open:opacity-0 data-[side=bottom]:starting:open:-translate-y-1 data-[side=top]:starting:open:translate-y-1 motion-reduce:transition-none " + tone),
+                    "not-open:hidden opacity-0 transition-[opacity,translate,scale] duration-200 ease-m3-fast-spatial " +
+                    "open:opacity-100 open:scale-100 starting:open:opacity-0 starting:open:scale-95 data-[side=bottom]:starting:open:-translate-y-1.5 data-[side=top]:starting:open:translate-y-1.5 motion-reduce:transition-none " + tone),
                 .. Attributes,
             ],
         }.Render();
@@ -104,7 +104,7 @@ public sealed class MdMenuItem : Component
             Attr("data-slot", "md-menu-item"),
             Class(
                 "relative flex w-full cursor-pointer items-center gap-3 rounded-m3-sm px-3 py-2.5 text-sm font-medium outline-hidden select-none " +
-                "transition-colors duration-100 hover:bg-m3-on-surface/10 data-[highlighted]:bg-m3-on-surface/10 data-[disabled]:pointer-events-none data-[disabled]:opacity-38 [&>svg]:size-4 [&>svg]:shrink-0"),
+                "transition-colors duration-150 ease-m3-fast-effects hover:bg-m3-on-surface/10 data-[highlighted]:bg-m3-on-surface/10 data-[disabled]:pointer-events-none data-[disabled]:opacity-38 [&>svg]:size-4 [&>svg]:shrink-0"),
             .. Attributes,
         ],
     }.Render();

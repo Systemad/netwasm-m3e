@@ -62,17 +62,21 @@ public sealed class App : Component
         ]),
         ("Data & Layout", [
             ("/mdavatar", "Avatar", () => new MdAvatarPage().Render()),
+            ("/mdbox", "Box", () => new MdBoxPage().Render()),
             ("/mdcard", "Card", () => new MdCardPage().Render()),
             ("/mdcarousel", "Carousel", () => new MdCarouselPage().Render()),
+            ("/mdcenter", "Center", () => new MdCenterPage().Render()),
             ("/mddatatable", "Data Table", () => new MdDataTablePage().Render()),
             ("/mddivider", "Divider", () => new MdDividerPage().Render()),
             ("/mdgrid", "Grid", () => new MdGridPage().Render()),
             ("/mdlist", "List", () => new MdListPage().Render()),
             ("/mdpaginator", "Paginator", () => new MdPaginatorPage().Render()),
+            ("/mdstack", "Stack", () => new MdStackPage().Render()),
             ("/mdstepper", "Stepper", () => new MdStepperPage().Render()),
             ("/mdsurface", "Surface", () => new MdSurfacePage().Render()),
             ("/mdtable", "Table", () => new MdTablePage().Render()),
             ("/mdtypography", "Typography", () => new MdTypographyPage().Render()),
+            ("/mdwrap", "Wrap", () => new MdWrapPage().Render()),
         ]),
     ];
 
@@ -83,9 +87,20 @@ public sealed class App : Component
                 yield return item;
     }
 
-    private const string LinkClasses = "rounded-m3-full px-4 py-2 text-sm font-medium transition-colors duration-150 ease-m3-fast-effects ";
+    private const string TopLinkClasses = "rounded-m3-full px-4 py-2 text-sm font-medium transition-colors duration-150 ease-m3-fast-effects ";
+    private const string SideLinkClasses = "rounded-m3-full px-3 py-1.5 text-sm font-medium transition-colors duration-150 ease-m3-fast-effects ";
 
     private readonly Signal<bool> rtl = new(false);
+    private readonly Signal<string> sidebarFilter = new("");
+    private readonly Dictionary<string, Signal<bool>> groupOpen = CreateGroupState();
+
+    private static Dictionary<string, Signal<bool>> CreateGroupState()
+    {
+        var map = new Dictionary<string, Signal<bool>>(StringComparer.Ordinal);
+        foreach (var (category, _) in ComponentGroups)
+            map[category] = new Signal<bool>(true);
+        return map;
+    }
 
     protected override Node Build()
     {
@@ -142,10 +157,44 @@ public sealed class App : Component
                 Div(
                     Class("mx-auto flex min-h-0 w-full max-w-6xl flex-1 gap-8 overflow-hidden px-4 md:px-6"),
                     El("aside",
-                        Class("hidden w-52 shrink-0 overflow-y-auto border-e border-m3-outline-variant py-6 pe-4 md:block"),
+                        Class("hidden w-56 shrink-0 flex-col border-e border-m3-outline-variant py-4 pe-3 md:flex"),
+                        Div(
+                            Class("mb-3 shrink-0"),
+                            Div(
+                                Class("flex items-center gap-2 rounded-m3-full border border-m3-outline-variant/70 bg-m3-surface-container-low px-3 py-1.5 focus-within:border-m3-primary"),
+                                SvgEl("svg",
+                                    Attr("aria-hidden", "true"),
+                                    Attr("viewBox", "0 0 24 24"),
+                                    Class("size-4 shrink-0 fill-none stroke-current text-m3-on-surface-variant"),
+                                    Attr("stroke-width", "2"),
+                                    Attr("stroke-linecap", "round"),
+                                    Attr("stroke-linejoin", "round"),
+                                    SvgEl("circle", Attr("cx", "11"), Attr("cy", "11"), Attr("r", "8")),
+                                    SvgEl("path", Attr("d", "m21 21-4.3-4.3"))),
+                                Input(
+                                    Type("text"),
+                                    Attr("aria-label", "Filter components"),
+                                    Attr("placeholder", "Filter components..."),
+                                    Html.Value(() => sidebarFilter.Value),
+                                    OnInput(e => sidebarFilter.Value = e.Value ?? ""),
+                                    Class("min-w-0 flex-1 bg-transparent text-xs text-m3-on-surface outline-none placeholder:text-m3-on-surface-variant/80")),
+                                When(
+                                    () => !string.IsNullOrEmpty(sidebarFilter.Value),
+                                    () => Button(
+                                        Type("button"),
+                                        Attr("aria-label", "Clear filter"),
+                                        OnClick(() => sidebarFilter.Value = ""),
+                                        Class("inline-flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-m3-full text-m3-on-surface-variant hover:bg-m3-on-surface/10"),
+                                        SvgEl("svg",
+                                            Attr("aria-hidden", "true"),
+                                            Attr("viewBox", "0 0 24 24"),
+                                            Class("size-3.5 fill-none stroke-current"),
+                                            Attr("stroke-width", "2.2"),
+                                            Attr("stroke-linecap", "round"),
+                                            SvgEl("path", Attr("d", "M6 6l12 12M18 6 6 18"))))))),
                         Nav(
                             Attr("aria-label", "M3 Expressive components"),
-                            Class("flex flex-col gap-5"),
+                            Class("flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto pe-1"),
                             Spread(SideLinks()))),
                     Main(
                         Attr("tabindex", "0"),
@@ -189,18 +238,81 @@ public sealed class App : Component
         return false;
     }
 
-    private static Content[] SideLinks()
+    private Content[] SideLinks()
     {
         var groups = new List<Content>();
-        foreach (var (category, items) in ComponentGroups)
+        for (var i = 0; i < ComponentGroups.Length; i++)
         {
-            var sectionItems = new List<Content> { SideHeading(category) };
+            var index = i;
+            var (category, items) = ComponentGroups[i];
+            var open = groupOpen[category];
+
+            bool Matches(string title, string path)
+            {
+                var q = sidebarFilter.Value.Trim();
+                if (q.Length == 0) return true;
+                return title.IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0
+                    || path.IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0
+                    || category.IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0;
+            }
+
+            int MatchCount()
+            {
+                var count = 0;
+                foreach (var (path, title, _) in items)
+                    if (Matches(title, path)) count++;
+                return count;
+            }
+
+            var itemLinks = new List<Content>();
             foreach (var (path, title, _) in items)
             {
-                sectionItems.Add(SideLink(path, title));
+                var p = path;
+                var t = title;
+                itemLinks.Add(When(() => Matches(t, p), () => SideLink(p, t)));
             }
-            groups.Add(Div(Class("flex flex-col gap-0.5"), Spread([.. sectionItems])));
+
+            groups.Add(When(
+                () => MatchCount() > 0,
+                () => Div(
+                    Class(index == 0 ? "flex flex-col gap-0.5" : "flex flex-col gap-0.5 border-t border-m3-outline-variant/50 pt-3"),
+                    Button(
+                        Type("button"),
+                        Attr("aria-expanded", () => (open.Value || sidebarFilter.Value.Trim().Length > 0) ? "true" : "false"),
+                        OnClick(() => open.Value = !open.Value),
+                        Class("mb-1 flex w-full cursor-pointer items-center justify-between gap-2 rounded-m3-sm px-2 py-1 text-start text-[11px] font-bold uppercase tracking-wider text-m3-on-surface-variant transition-colors hover:bg-m3-on-surface/8 hover:text-m3-on-surface"),
+                        Span(Class("truncate"), category),
+                        Span(
+                            Class("inline-flex shrink-0 items-center gap-1"),
+                            Span(Class("rounded-m3-full bg-m3-surface-container-high px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-m3-on-surface-variant"), Text(() => MatchCount().ToString())),
+                            SvgEl("svg",
+                                Attr("aria-hidden", "true"),
+                                Attr("viewBox", "0 0 24 24"),
+                                Attr("class", () => "size-3.5 fill-none stroke-current transition-transform duration-150 " + ((open.Value || sidebarFilter.Value.Trim().Length > 0) ? "rotate-0" : "-rotate-90 rtl:rotate-90")),
+                                Attr("stroke-width", "2.2"),
+                                Attr("stroke-linecap", "round"),
+                                Attr("stroke-linejoin", "round"),
+                                SvgEl("path", Attr("d", "m6 9 6 6 6-6"))))),
+                    When(
+                        () => open.Value || sidebarFilter.Value.Trim().Length > 0,
+                        () => Div(Class("flex flex-col gap-0.5"), Spread([.. itemLinks]))))));
         }
+
+        groups.Add(When(
+            () =>
+            {
+                var q = sidebarFilter.Value.Trim();
+                if (q.Length == 0) return false;
+                foreach (var (cat, items) in ComponentGroups)
+                {
+                    if (cat.IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0) return false;
+                    foreach (var (p, t, _) in items)
+                        if (t.IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0 || p.IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0)
+                            return false;
+                }
+                return true;
+            },
+            () => P(Class("px-3 py-4 text-xs text-m3-on-surface-variant"), "No matching components.")));
 
         return [.. groups];
     }
@@ -232,7 +344,7 @@ public sealed class App : Component
             && (path == "/mdbutton" ? IsComponentPage(r.PathName) : r.IsActive(path, exact: true));
         return Link(
             path,
-            Attr("class", () => LinkClasses + (active()
+            Attr("class", () => TopLinkClasses + (active()
                 ? "bg-m3-secondary-container text-m3-on-secondary-container"
                 : "text-m3-on-surface-variant hover:bg-m3-on-surface/8 hover:text-m3-on-surface")),
             Attr("aria-current", () => active() ? "page" : null),
@@ -240,14 +352,14 @@ public sealed class App : Component
     }
 
     private static Element SideHeading(string text) =>
-        P(Class("mb-1.5 px-4 text-[13px] font-bold uppercase tracking-wider text-m3-on-surface"), text);
+        P(Class("mb-1.5 px-3 text-xs font-bold uppercase tracking-wider text-m3-on-surface-variant"), text);
 
     private static Element SideLink(string path, string title)
     {
         Func<bool> active = () => Router.Current is { } r && r.IsActive(path, exact: true);
         return Link(
             path,
-            Attr("class", () => LinkClasses + (active()
+            Attr("class", () => SideLinkClasses + (active()
                 ? "bg-m3-secondary-container text-m3-on-secondary-container"
                 : "text-m3-on-surface-variant hover:bg-m3-on-surface/8 hover:text-m3-on-surface")),
             Attr("aria-current", () => active() ? "page" : null),

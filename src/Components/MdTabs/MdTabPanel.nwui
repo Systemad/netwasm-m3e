@@ -4,7 +4,7 @@
     @if (IsSelected()) {
         <div role="tabpanel"
              data-slot="md-tab-panel"
-             class="pt-4 text-sm text-m3-on-surface"
+             class="@(Classes())"
              @attributes="Attributes">@render(ChildContent)</div>
     }
 </div>
@@ -19,4 +19,9 @@
     partial void OnInit() => tabs = Use(MdTabs.Current);
 
     private bool IsSelected() => tabs is not null && tabs.Selected == Value.Value;
+
+    private string Classes() =>
+        (tabs?.CurrentHeaderPosition ?? "top") == "bottom"
+            ? "pb-4 text-sm text-m3-on-surface"
+            : "pt-4 text-sm text-m3-on-surface";
 }

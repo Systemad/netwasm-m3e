@@ -11,6 +11,7 @@
 @prop int? SmColSpan;
 @prop int? MdColSpan;
 @prop int? LgColSpan;
+@prop int? XlColSpan;
 @prop int? RowSpan;
 @prop bool Full = false;
 
@@ -84,6 +85,22 @@
             _ => "lg:col-span-12",
         } : "";
 
+        var xl = XlColSpan.Value is int xc ? Math.Clamp(xc, 1, 12) switch
+        {
+            1 => "xl:col-span-1",
+            2 => "xl:col-span-2",
+            3 => "xl:col-span-3",
+            4 => "xl:col-span-4",
+            5 => "xl:col-span-5",
+            6 => "xl:col-span-6",
+            7 => "xl:col-span-7",
+            8 => "xl:col-span-8",
+            9 => "xl:col-span-9",
+            10 => "xl:col-span-10",
+            11 => "xl:col-span-11",
+            _ => "xl:col-span-12",
+        } : "";
+
         var row = RowSpan.Value is int r ? Math.Clamp(r, 1, 6) switch
         {
             1 => "row-span-1",
@@ -94,6 +111,6 @@
             _ => "row-span-6",
         } : "";
 
-        return $"min-w-0 {col} {sm} {md} {lg} {row}";
+        return $"min-w-0 {col} {sm} {md} {lg} {xl} {row}";
     }
 }

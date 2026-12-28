@@ -9,16 +9,34 @@
         </div>
     </Example>
 
-    <Example Title="Custom bounds & discrete steps" Source="@StepSource">
+    <Example Title="Discrete tick marks & centered midpoint" Source="@StepSource">
         <div class="flex w-full max-w-md flex-col gap-6">
             <div class="flex flex-col gap-1">
-                <span class="text-xs font-medium text-m3-on-surface-variant">Steps of 10 (0–100)</span>
-                <MdSlider Value="@stepped" Min="@(0.0)" Max="@(100.0)" Step="@(10.0)" ShowValue="@(true)" AriaLabel="Stepped slider" />
+                <span class="text-xs font-medium text-m3-on-surface-variant">Discrete steps of 20 (0–100)</span>
+                <MdSlider Value="@stepped" Min="@(0.0)" Max="@(100.0)" Step="@(20.0)" Discrete="@(true)" ShowValue="@(true)" AriaLabel="Discrete slider" data-testid="m3-slider-discrete" />
             </div>
             <div class="flex flex-col gap-1">
-                <span class="text-xs font-medium text-m3-on-surface-variant">Balance (-50 to +50, step 5)</span>
-                <MdSlider Value="@balance" Min="@(-50.0)" Max="@(50.0)" Step="@(5.0)" ShowValue="@(true)" AriaLabel="Balance slider" />
+                <span class="text-xs font-medium text-m3-on-surface-variant">Centered balance (-50 to +50, step 10)</span>
+                <MdSlider Value="@balance" Min="@(-50.0)" Max="@(50.0)" Step="@(10.0)" Centered="@(true)" Discrete="@(true)" ShowValue="@(true)" AriaLabel="Centered balance slider" data-testid="m3-slider-centered" />
             </div>
+        </div>
+    </Example>
+
+    <Example Title="Expressive track sizes (xs, sm, md, lg, xl)" Source="@SizeSource">
+        <div class="flex w-full max-w-md flex-col gap-5">
+            <MdSlider Size="xs" DefaultValue="@(45.0)" AriaLabel="XS slider" />
+            <MdSlider Size="sm" DefaultValue="@(55.0)" AriaLabel="SM slider" />
+            <MdSlider Size="md" DefaultValue="@(65.0)" AriaLabel="MD slider" />
+            <MdSlider Size="lg" DefaultValue="@(70.0)" Discrete="@(true)" Step="@(20.0)" AriaLabel="LG slider" />
+            <MdSlider Size="xl" DefaultValue="@(60.0)" AriaLabel="XL slider" />
+        </div>
+    </Example>
+
+    <Example Title="Vertical sliders" Source="@VerticalSource">
+        <div class="flex items-end justify-center gap-10 py-2">
+            <MdSlider Orientation="vertical" Size="sm" Value="@eqLow" ShowValue="@(true)" AriaLabel="Low band" />
+            <MdSlider Orientation="vertical" Size="md" Value="@eqMid" ShowValue="@(true)" AriaLabel="Mid band" />
+            <MdSlider Orientation="vertical" Size="lg" Value="@eqHigh" ShowValue="@(true)" AriaLabel="High band" />
         </div>
     </Example>
 
@@ -27,8 +45,11 @@
 
 @code {
     private readonly Signal<double> volume = new(65);
-    private readonly Signal<double> stepped = new(40);
-    private readonly Signal<double> balance = new(0);
+    private readonly Signal<double> stepped = new(60);
+    private readonly Signal<double> balance = new(20);
+    private readonly Signal<double> eqLow = new(40);
+    private readonly Signal<double> eqMid = new(70);
+    private readonly Signal<double> eqHigh = new(55);
 
     private static readonly ApiTable.ApiRow[] Props =
     [
@@ -37,6 +58,10 @@
         new("Min", "double", "0", "Minimum slider value."),
         new("Max", "double", "100", "Maximum slider value."),
         new("Step", "double", "1", "Step increment."),
+        new("Size", "string", "\"sm\"", "Track thickness: xs, sm, md, lg, or xl."),
+        new("Orientation", "string", "\"horizontal\"", "Slider orientation: horizontal or vertical."),
+        new("Discrete", "bool", "false", "Displays step tick dots along the track (up to 25 ticks)."),
+        new("Centered", "bool", "false", "Grows active fill outward from the midpoint (50%)."),
         new("ShowValue", "bool", "false", "Displays the current numeric value readout."),
         new("Disabled", "bool", "false", "Disables slider interaction."),
         new("AriaLabel", "string", "\"Slider\"", "Accessible label for the native range input."),
@@ -49,7 +74,17 @@
         """;
 
     private const string StepSource = """
-        <MdSlider Value="@stepped" Min="@(0.0)" Max="@(100.0)" Step="@(10.0)" ShowValue="@(true)" />
-        <MdSlider Value="@balance" Min="@(-50.0)" Max="@(50.0)" Step="@(5.0)" ShowValue="@(true)" />
+        <MdSlider Value="@stepped" Min="@(0.0)" Max="@(100.0)" Step="@(20.0)" Discrete="@(true)" ShowValue="@(true)" />
+        <MdSlider Value="@balance" Min="@(-50.0)" Max="@(50.0)" Step="@(10.0)" Centered="@(true)" Discrete="@(true)" ShowValue="@(true)" />
+        """;
+
+    private const string SizeSource = """
+        <MdSlider Size="xs" DefaultValue="@(45.0)" />
+        <MdSlider Size="md" DefaultValue="@(65.0)" />
+        <MdSlider Size="xl" DefaultValue="@(60.0)" />
+        """;
+
+    private const string VerticalSource = """
+        <MdSlider Orientation="vertical" Size="md" Value="@eqMid" ShowValue="@(true)" AriaLabel="Mid band" />
         """;
 }

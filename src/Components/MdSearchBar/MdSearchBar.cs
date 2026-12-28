@@ -25,7 +25,7 @@ public sealed class MdSearchBar : Component
         Attributes =
         [
             Attr("data-slot", "md-search-bar"),
-            Class("flex w-full flex-col overflow-hidden rounded-[28px] bg-m3-surface-container-high text-m3-on-surface shadow-m3-1"),
+            Class("flex w-full flex-col overflow-hidden rounded-[28px] bg-m3-surface-container-high text-m3-on-surface shadow-m3-1 transition-[box-shadow,background-color] duration-200 ease-m3-default-effects focus-within:bg-m3-surface-container-highest focus-within:shadow-m3-2 motion-reduce:transition-none"),
             .. Attributes,
         ],
     }.Render();
@@ -100,7 +100,7 @@ public sealed class MdSearchItem : Component
             Attr("data-slot", "md-search-item"),
             Class(
                 "flex w-full cursor-pointer items-center gap-3 rounded-m3-md px-3 py-2.5 text-sm text-m3-on-surface outline-hidden select-none " +
-                "transition-colors duration-100 hover:bg-m3-on-surface/8 data-[selected=true]:bg-m3-secondary-container data-[selected=true]:text-m3-on-secondary-container " +
+                "transition-colors duration-150 ease-m3-fast-effects hover:bg-m3-on-surface/8 data-[selected=true]:bg-m3-secondary-container data-[selected=true]:text-m3-on-secondary-container " +
                 "data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-38"),
             .. Attributes,
         ],

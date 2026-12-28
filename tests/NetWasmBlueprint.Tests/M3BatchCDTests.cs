@@ -262,5 +262,62 @@ public sealed class M3BatchCDTests
         loadBtnView.Click(loadBtn);
         await Assert.That(busyClicks).IsEqualTo(0);
         loadBtnView.Dispose();
+
+        using var linkBtnView = TestRenderer.Render(new MdButton
+        {
+            Href = "/themes",
+            FullWidth = true,
+            ChildContent = new Slot("Themes"),
+        });
+        var linkBtn = linkBtnView.Find("a[data-slot=md-button]");
+        await Assert.That(linkBtn.GetAttribute("href")).IsEqualTo("/themes");
+        await Assert.That(linkBtn.GetAttribute("class")).Contains("w-full");
+        linkBtnView.Dispose();
+
+        var tfVal = new Signal<string>("hello");
+        using var tfView = TestRenderer.Render(new MdTextField
+        {
+            Value = tfVal,
+            Clearable = true,
+            ShowCounter = true,
+            MaxLength = 20,
+            Required = true,
+            Label = "Title",
+        });
+        await Assert.That(tfView.Find("[data-slot=md-text-field-counter]").Text).IsEqualTo("5/20");
+        tfView.Click(tfView.Find("[data-slot=md-text-field-clear]"));
+        await Assert.That(tfVal.Value).IsEqualTo("");
+        tfView.Dispose();
+
+        using var slView = TestRenderer.Render(new MdSlider
+        {
+            Min = 0,
+            Max = 100,
+            Step = 20,
+            Discrete = true,
+            Centered = true,
+            Size = MdSlider.Sizes.Lg,
+            Orientation = MdSlider.Orientations.Horizontal,
+        });
+        var slRoot = slView.Find("[data-slot=md-slider]");
+        await Assert.That(slRoot.GetAttribute("data-size")).IsEqualTo("lg");
+        await Assert.That(slRoot.GetAttribute("data-discrete")).IsEqualTo("true");
+        await Assert.That(slRoot.GetAttribute("data-centered")).IsEqualTo("true");
+        await Assert.That(MdSlider.ComputeTicks(0, 100, 20).Length).IsEqualTo(6);
+        slView.Dispose();
+
+        using var autoGridView = TestRenderer.Render(new MdGrid
+        {
+            AutoFit = true,
+            MinChildWidth = "180px",
+            Justify = MdGrid.Justifications.Center,
+            ChildContent = new Slot(() => Spread(
+                new MdGridItem { XlColSpan = 4, ChildContent = new Slot("A") })),
+        });
+        var ag = autoGridView.Find("[data-slot=md-grid]");
+        await Assert.That(ag.GetAttribute("data-auto-fit")).IsEqualTo("true");
+        await Assert.That(ag.GetAttribute("style")).Contains("180px");
+        await Assert.That(ag.GetAttribute("class")).Contains("justify-items-center");
+        autoGridView.Dispose();
     }
 }

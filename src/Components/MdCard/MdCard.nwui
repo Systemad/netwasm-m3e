@@ -1,14 +1,32 @@
 @namespace NetWasmBlueprint
 @using System
-@* Material Design 3 card container with elevated, filled, and outlined surface-container variants, optional interactive/selected states, and M3 corner tokens. *@
+@* Material Design 3 card container with elevated, filled, and outlined surface-container variants, optional Image/Media header (top, start, end, bottom), interactive/selected states, and M3 corner tokens. *@
 <div data-slot="md-card"
      data-variant="@(NormalizeVariant(Variant.Value))"
      data-shape="@(NormalizeShape(Shape.Value))"
      data-orientation="@(NormalizeOrientation(Orientation.Value))"
+     data-media-position="@(HasMedia() ? NormalizeMediaPosition(MediaPosition.Value) : null)"
      data-selected="@(Selected.Value ? "true" : "false")"
-     class="@(Classes(Variant.Value, Shape.Value, Interactive.Value, Selected.Value, Flush.Value, Orientation.Value))"
+     class="@(Classes(Variant.Value, Shape.Value, Interactive.Value, Selected.Value, Flush.Value, Orientation.Value, HasMedia() ? MediaPosition.Value : null))"
      @onclick="() => HandleClick()"
-     @attributes="Attributes">@render(ChildContent)</div>
+     @attributes="Attributes">
+    @if (HasMedia()) {
+        <div class="contents">
+            <div data-slot="md-card-media" class="@(MediaClasses(MediaPosition.Value, MediaSize.Value))">
+                @if (!string.IsNullOrEmpty(Image.Value)) {
+                    <img src="@(Image.Value!)" alt="@(ImageAlt.Value ?? "")" class="h-full w-full object-cover" />
+                } else {
+                    <span class="contents">@render(Media)</span>
+                }
+            </div>
+            <div data-slot="md-card-body" class="flex min-w-0 flex-1 flex-col gap-3 p-5">
+                @render(ChildContent)
+            </div>
+        </div>
+    } else {
+        <span class="contents">@render(ChildContent)</span>
+    }
+</div>
 
 @prop string Variant = "elevated";
 @prop string Shape = "md";
@@ -16,6 +34,10 @@
 @prop bool Interactive = false;
 @prop bool Selected = false;
 @prop bool Flush = false;
+@prop string? Image;
+@prop string? ImageAlt;
+@prop string MediaPosition = "top";
+@prop string MediaSize = "md";
 
 @code {
     /// <summary>Supported <see cref="Variant"/> values for <see cref="MdCard"/>.</summary>
@@ -26,11 +48,33 @@
         public const string Outlined = "outlined";
     }
 
+    /// <summary>Supported <see cref="MediaPosition"/> values (RTL-safe).</summary>
+    public static class MediaPositions
+    {
+        public const string Top = "top";
+        public const string Start = "start";
+        public const string End = "end";
+        public const string Bottom = "bottom";
+    }
+
+    /// <summary>Supported <see cref="MediaSize"/> presets.</summary>
+    public static class MediaSizes
+    {
+        public const string Sm = "sm";
+        public const string Md = "md";
+        public const string Lg = "lg";
+    }
+
     /// <summary>Optional click callback when <see cref="Interactive"/> is true.</summary>
     public Action? OnClick { get; set; }
 
+    /// <summary>Optional custom media slot (banner, SVG, icon hero) when not using <see cref="Image"/>.</summary>
+    public Slot? Media { get; set; }
+
     /// <summary>Card body content.</summary>
     public Slot? ChildContent { get; set; }
+
+    private bool HasMedia() => !string.IsNullOrEmpty(Image.Value) || Media is not null;
 
     /// <summary>Normalizes the M3 card variant to <c>elevated</c>, <c>filled</c>, or <c>outlined</c>.</summary>
     public static string NormalizeVariant(string? variant) => variant switch
@@ -59,12 +103,41 @@
     public static string NormalizeOrientation(string? orientation) =>
         orientation == "horizontal" ? "horizontal" : "vertical";
 
+    /// <summary>Normalizes media placement to <c>top</c>, <c>start</c>, <c>end</c>, or <c>bottom</c>.</summary>
+    public static string NormalizeMediaPosition(string? pos) => pos switch
+    {
+        "start" or "left" => MediaPositions.Start,
+        "end" or "right" => MediaPositions.End,
+        "bottom" => MediaPositions.Bottom,
+        _ => MediaPositions.Top,
+    };
+
+    /// <summary>Computes media container classes for <see cref="MdCard"/> and <see cref="MdClickableCard"/>.</summary>
+    public static string MediaClasses(string? mediaPosition = "top", string? mediaSize = "md")
+    {
+        var pos = NormalizeMediaPosition(mediaPosition);
+        var isSide = pos is MediaPositions.Start or MediaPositions.End;
+        var sizeCls = isSide
+            ? mediaSize switch
+            {
+                MediaSizes.Sm => "w-24 self-stretch",
+                MediaSizes.Lg => "w-48 self-stretch",
+                _ => "w-36 self-stretch",
+            }
+            : mediaSize switch
+            {
+                MediaSizes.Sm => "h-28 w-full",
+                MediaSizes.Lg => "h-56 w-full",
+                _ => "h-40 w-full",
+            };
+        return $"relative shrink-0 overflow-hidden bg-m3-surface-container-highest {sizeCls}";
+    }
+
     /// <summary>Computes the M3 card classes.</summary>
-    public static string Classes(string? variant = "elevated", string? shape = "md", bool interactive = false, bool selected = false, bool flush = false, string? orientation = "vertical")
+    public static string Classes(string? variant = "elevated", string? shape = "md", bool interactive = false, bool selected = false, bool flush = false, string? orientation = "vertical", string? mediaPosition = null)
     {
         var v = NormalizeVariant(variant);
         var s = NormalizeShape(shape);
-        var horiz = NormalizeOrientation(orientation) == "horizontal";
 
         var shapeClasses = s switch
         {
@@ -91,11 +164,28 @@
         {
             "filled" => " relative overflow-hidden cursor-pointer transition-[box-shadow,background-color] duration-150 ease-m3-fast-effects after:pointer-events-none after:absolute after:inset-0 after:bg-m3-on-surface/0 after:transition-colors after:duration-150 hover:shadow-m3-1 hover:after:bg-m3-on-surface/8 active:shadow-none active:after:bg-m3-on-surface/12",
             "outlined" => " relative overflow-hidden cursor-pointer transition-[box-shadow,border-color,background-color] duration-150 ease-m3-fast-effects after:pointer-events-none after:absolute after:inset-0 after:bg-m3-on-surface/0 after:transition-colors after:duration-150 hover:border-m3-outline hover:shadow-m3-1 hover:after:bg-m3-on-surface/8 active:shadow-none active:after:bg-m3-on-surface/12",
-            _ => " relative overflow-hidden cursor-pointer transition-[box-shadow,background-color] duration-150 ease-m3-fast-effects after:pointer-events-none after:absolute after:inset-0 after:bg-m3-on-surface/0 after:transition-colors after:duration-150 hover:shadow-m3-2 hover:after:bg-m3-on-surface/8 active:shadow-m3-1 active:after:bg-m3-on-surface/12",
+            _ => " relative overflow-hidden cursor-pointer transition-[box-shadow,background-color] duration-150 ease-m3-fast-effects after:pointer-events-none after:absolute after:inset-0 after:bg-m3-on-surface/0 after:transition-colors after:duration-150 hover:shadow-m3-2 hover:after:bg-m3-on-surface/8 active:shadow-none active:after:bg-m3-on-surface/12",
         } : "";
 
-        var direction = horiz ? "flex-row items-center" : "flex-col";
-        var layoutClasses = flush ? $"flex {direction} overflow-hidden" : $"flex {direction} gap-4 p-5";
+        string layoutClasses;
+        if (!string.IsNullOrEmpty(mediaPosition))
+        {
+            var mediaDir = NormalizeMediaPosition(mediaPosition) switch
+            {
+                MediaPositions.Start => "flex-row items-stretch",
+                MediaPositions.End => "flex-row-reverse items-stretch",
+                MediaPositions.Bottom => "flex-col-reverse",
+                _ => "flex-col",
+            };
+            layoutClasses = $"flex {mediaDir} overflow-hidden";
+        }
+        else
+        {
+            var horiz = NormalizeOrientation(orientation) == "horizontal";
+            var direction = horiz ? "flex-row items-center" : "flex-col";
+            layoutClasses = flush ? $"flex {direction} overflow-hidden" : $"flex {direction} gap-4 p-5";
+        }
+
         return layoutClasses + " " + shapeClasses + " " + variantClasses + interactiveClasses;
     }
 

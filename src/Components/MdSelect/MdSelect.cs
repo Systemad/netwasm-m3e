@@ -22,20 +22,47 @@ public sealed class MdSelect : Component
     public string? Name { get; set; }
     public Slot? ChildContent { get; set; }
 
-    protected override Node Build() => new P.Select
+    public Prop<bool> Clearable { get; set; } = false;
+    public Prop<bool> FullWidth { get; set; } = false;
+    public Slot? Leading { get; set; }
+    public Prop<bool> Error { get; set; } = false;
+    public Prop<string?> SupportingText { get; set; }
+
+    internal static readonly Context<MdSelect?> Context = new("NetWasmBlueprint.MdSelect", null);
+    private Signal<string?>? local;
+    private Signal<string?> Active => Value ?? (local ??= new Signal<string?>(DefaultValue));
+
+    internal bool CanClear() => Clearable.Value && !Disabled.Value && !string.IsNullOrEmpty(Active.Value);
+
+    internal void Clear()
     {
-        Value = Value,
-        DefaultValue = DefaultValue,
-        OnValueChange = OnValueChange,
-        Open = Open,
-        DefaultOpen = DefaultOpen,
-        OnOpenChange = OnOpenChange,
-        Disabled = Disabled,
-        Required = Required,
-        Name = Name,
-        ChildContent = ChildContent,
-        Attributes = [Attr("data-slot", "md-select"), .. Attributes],
-    }.Render();
+        if (!CanClear()) return;
+        Active.Value = null;
+        OnValueChange?.Invoke("");
+    }
+
+    protected override Node Build()
+    {
+        Provide(Context, this);
+        return new P.Select
+        {
+            Value = Active,
+            OnValueChange = OnValueChange,
+            Open = Open,
+            DefaultOpen = DefaultOpen,
+            OnOpenChange = OnOpenChange,
+            Disabled = Disabled,
+            Required = Required,
+            Name = Name,
+            ChildContent = ChildContent,
+            Attributes =
+            [
+                Attr("data-slot", "md-select"),
+                Attr("class", () => FullWidth.Value ? "w-full" : ""),
+                .. Attributes,
+            ],
+        }.Render();
+    }
 }
 
 /// <summary>M3 outlined or filled select trigger box.</summary>
@@ -53,14 +80,29 @@ public sealed class MdSelectTrigger : Component
     protected override Node Build()
     {
         var content = ChildContent;
-        var style = Variant == Variants.Filled
-            ? "rounded-t-m3-xs rounded-b-none border-b-2 border-m3-outline bg-m3-surface-container-highest text-m3-on-surface hover:bg-m3-on-surface/8 focus-visible:border-m3-primary"
-            : "rounded-m3-xs border border-m3-outline bg-transparent text-m3-on-surface hover:bg-m3-on-surface/8 focus-visible:border-m3-primary focus-visible:ring-2 focus-visible:ring-m3-primary/30";
+        var root = Use(MdSelect.Context);
+        var filled = Variant == Variants.Filled;
+        string TriggerClasses()
+        {
+            var shape = filled
+                ? "rounded-t-m3-xs rounded-b-none border-b-2 bg-m3-surface-container-highest "
+                : "rounded-m3-xs border bg-transparent focus-visible:ring-2 ";
+            var colors = root?.Error.Value == true
+                ? "border-m3-error text-m3-error focus-visible:ring-m3-error/30"
+                : "border-m3-outline text-m3-on-surface data-[placeholder]:text-m3-on-surface-variant focus-visible:border-m3-primary focus-visible:ring-m3-primary/30";
+            return "flex h-12 cursor-pointer items-center justify-between gap-2 px-3.5 text-sm outline-none " +
+                "transition-[border-color,background-color,box-shadow] duration-150 ease-m3-fast-effects hover:bg-m3-on-surface/8 " +
+                "disabled:pointer-events-none disabled:opacity-38 " +
+                (root?.FullWidth.Value == true ? "w-full min-w-0 " : "min-w-44 ") + shape + colors;
+        }
 
-        return new P.SelectTrigger
+        var trigger = new P.SelectTrigger
         {
             ChildContent = new Slot(() => new Content[]
             {
+                root?.Leading is Slot leading
+                    ? El("span", Class("shrink-0 [&>svg]:size-5"), Attr("aria-hidden", "true"), leading)
+                    : Spread(),
                 content is null ? Spread() : content,
                 SvgEl("svg",
                     Attr("aria-hidden", "true"),
@@ -75,13 +117,27 @@ public sealed class MdSelectTrigger : Component
             [
                 Attr("data-slot", "md-select-trigger"),
                 Attr("data-variant", Variant == Variants.Filled ? Variants.Filled : Variants.Outlined),
-                Class(
-                    "flex h-12 min-w-44 cursor-pointer items-center justify-between gap-2 px-3.5 text-sm outline-none " +
-                    "transition-[border-color,background-color,box-shadow] duration-150 data-[placeholder]:text-m3-on-surface-variant " +
-                    "disabled:pointer-events-none disabled:opacity-38 " + style),
+                Attr("aria-invalid", () => root?.Error.Value == true ? "true" : null),
+                Attr("class", TriggerClasses),
                 .. Attributes,
             ],
         }.Render();
+
+        if (root is null) return trigger;
+        return El("div", Attr("class", () => root.FullWidth.Value ? "flex w-full flex-col gap-1" : "inline-flex w-fit flex-col gap-1"),
+            El("div", Attr("class", () => root.FullWidth.Value ? "flex w-full items-center gap-1" : "inline-flex items-center gap-1"),
+                trigger,
+                new Show(root.CanClear, () =>
+                    El("button", Attr("type", "button"), Attr("aria-label", "Clear"), Attr("data-slot", "md-select-clear"),
+                        Class("inline-flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-[20px] text-m3-on-surface-variant hover:bg-m3-on-surface/8 focus-visible:ring-2 focus-visible:ring-m3-primary"),
+                        On("click", root.Clear),
+                        SvgEl("svg", Attr("aria-hidden", "true"), Attr("viewBox", "0 0 24 24"),
+                            Class("size-5 fill-none stroke-current"), Attr("stroke-width", "2"), Attr("stroke-linecap", "round"),
+                            SvgEl("path", Attr("d", "M6 6l12 12M18 6 6 18")))))),
+            new Show(() => !string.IsNullOrWhiteSpace(root.SupportingText.Value), () =>
+                El("span", Attr("data-slot", "md-select-supporting"),
+                    Attr("class", () => "ps-0.5 text-xs " + (root.Error.Value ? "text-m3-error" : "text-m3-on-surface-variant")),
+                    Text(() => root.SupportingText.Value ?? ""))));
     }
 }
 
@@ -93,7 +149,7 @@ public sealed class MdSelectValue : Component
     protected override Node Build() => new P.SelectValue
     {
         Placeholder = Placeholder,
-        Attributes = [Attr("data-slot", "md-select-value"), Class("truncate"), .. Attributes],
+        Attributes = [Attr("data-slot", "md-select-value"), Class("me-auto truncate"), .. Attributes],
     }.Render();
 }
 
@@ -118,8 +174,8 @@ public sealed class MdSelectContent : Component
             Class(
                 "max-h-[min(20rem,var(--nwui-available-height))] min-w-[max(11rem,var(--nwui-anchor-width))] overflow-x-hidden overflow-y-auto " +
                 "rounded-m3-md bg-m3-surface-container p-1.5 text-m3-on-surface shadow-m3-2 outline-hidden " +
-                "not-open:hidden opacity-0 transition-[opacity,translate] duration-150 open:opacity-100 starting:open:opacity-0 " +
-                "data-[side=bottom]:starting:open:-translate-y-1 data-[side=top]:starting:open:translate-y-1 motion-reduce:transition-none"),
+                "not-open:hidden opacity-0 transition-[opacity,translate,scale] duration-200 ease-m3-fast-spatial open:opacity-100 open:scale-100 starting:open:opacity-0 starting:open:scale-95 " +
+                "data-[side=bottom]:starting:open:-translate-y-1.5 data-[side=top]:starting:open:translate-y-1.5 motion-reduce:transition-none"),
             .. Attributes,
         ],
     }.Render();
@@ -159,7 +215,7 @@ public sealed class MdSelectItem : Component
                 Attr("data-slot", "md-select-item"),
                 Class(
                     "group/md-select-item relative flex w-full cursor-pointer items-center gap-2 rounded-m3-sm py-2.5 ps-3 pe-9 text-sm outline-hidden select-none " +
-                    "transition-colors duration-100 hover:bg-m3-on-surface/10 data-[highlighted]:bg-m3-on-surface/10 data-[state=checked]:bg-m3-secondary-container data-[state=checked]:text-m3-on-secondary-container " +
+                    "transition-colors duration-150 ease-m3-fast-effects hover:bg-m3-on-surface/10 data-[highlighted]:bg-m3-on-surface/10 data-[state=checked]:bg-m3-secondary-container data-[state=checked]:text-m3-on-secondary-container " +
                     "data-[disabled]:pointer-events-none data-[disabled]:opacity-38"),
                 .. Attributes,
             ],

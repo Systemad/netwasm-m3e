@@ -75,9 +75,9 @@ public sealed class MdDialogContent : Component
             Class(
                 "m-auto w-full max-w-[calc(100%-2rem)] flex-col gap-4 rounded-m3-xl bg-m3-surface-container-high p-6 text-m3-on-surface shadow-m3-3 outline-hidden " +
                 "not-open:hidden open:flex sm:max-w-[28rem] " +
-                "scale-95 opacity-0 transition-[opacity,scale,display,overlay] transition-discrete duration-250 ease-m3-default-spatial " +
+                "scale-95 opacity-0 transition-[opacity,scale,display,overlay] transition-discrete duration-350 ease-m3-default-spatial " +
                 "open:scale-100 open:opacity-100 starting:open:scale-95 starting:open:opacity-0 " +
-                "backdrop:bg-black/45 backdrop:opacity-0 backdrop:transition-[opacity,display,overlay] backdrop:transition-discrete backdrop:duration-200 " +
+                "backdrop:bg-black/45 backdrop:opacity-0 backdrop:transition-[opacity,display,overlay] backdrop:transition-discrete backdrop:duration-200 backdrop:ease-m3-default-effects " +
                 "open:backdrop:opacity-100 starting:open:backdrop:opacity-0 " +
                 "motion-reduce:transition-none motion-reduce:backdrop:transition-none"),
             .. Attributes,

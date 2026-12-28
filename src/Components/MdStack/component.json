@@ -1,0 +1,18 @@
+{
+  "name": "mdstack",
+  "title": "MdStack",
+  "description": "1D flex layout primitives (MdStack, MdHStack, MdVStack, MdStackItem, MdSpacer) with typed gap scale, alignment, justification, and wrapping.",
+  "files": [
+    "MdStack.nwui",
+    "MdHStack.nwui",
+    "MdVStack.nwui",
+    "MdStackItem.nwui",
+    "MdSpacer.nwui"
+  ],
+  "dependencies": {
+    "nuget": [
+      "NwUi"
+    ]
+  },
+  "registryDependencies": []
+}

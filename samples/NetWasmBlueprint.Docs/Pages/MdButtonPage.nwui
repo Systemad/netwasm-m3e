@@ -135,6 +135,38 @@
         </div>
     </Example>
 
+    <Example Title="Full-width & link buttons (Href)" Source="@FullWidthAndLinkSource">
+        <div class="flex w-full max-w-md flex-col gap-3">
+            <MdButton Variant="filled" FullWidth="@(true)" data-testid="m3-btn-full-width">
+                <Icon Of="@Lucide.Plus" />
+                <span>Full-width primary action</span>
+            </MdButton>
+            <div class="flex flex-wrap items-center gap-3">
+                <MdButton Variant="tonal" Href="#mdbutton" data-testid="m3-btn-link">
+                    <span>Link button</span>
+                    <Icon Of="@Lucide.ArrowRight" />
+                </MdButton>
+                <MdButton Variant="outlined" Href="#mdbutton" Disabled="@(true)" data-testid="m3-btn-link-disabled">
+                    <span>Disabled link</span>
+                </MdButton>
+            </div>
+        </div>
+    </Example>
+
+    <Example Title="Loading label & positions (start, end, center)" Source="@LoadingPositionSource">
+        <div class="flex flex-wrap items-center gap-3">
+            <MdButton Variant="filled" Loading="@(true)" LoadingIndicator="circular" LoadingPosition="start" LoadingLabel="Saving..." data-testid="m3-btn-loading-start">
+                <span>Save changes</span>
+            </MdButton>
+            <MdButton Variant="tonal" Loading="@(true)" LoadingIndicator="circular" LoadingPosition="end" LoadingLabel="Uploading..." data-testid="m3-btn-loading-end">
+                <span>Upload file</span>
+            </MdButton>
+            <MdButton Variant="outlined" Loading="@(true)" LoadingIndicator="circular" LoadingPosition="center" data-testid="m3-btn-loading-center">
+                <span>Fixed width label</span>
+            </MdButton>
+        </div>
+    </Example>
+
     <ApiTable Title="MdButton Props" Rows="@Props" />
 </DocPage>
 
@@ -151,6 +183,10 @@
         new("Disabled", "bool", "false", "Disables clicks and dims surface."),
         new("Loading", "bool", "false", "Shows an inline M3E loading indicator, sets aria-busy=\"true\", and blocks clicks."),
         new("LoadingIndicator", "string", "\"morph\"", "Indicator style when Loading is true: morph, circular, or wavy."),
+        new("LoadingLabel", "string?", "null", "Optional text shown in place of ChildContent while Loading is true."),
+        new("LoadingPosition", "string", "\"start\"", "Loader placement while Loading is true: start, end, or center (keeps width fixed)."),
+        new("FullWidth", "bool", "false", "Spans 100% of the parent container width."),
+        new("Href", "string?", "null", "When non-empty, renders a semantic anchor (<a>) styled as a button."),
         new("Type", "string", "\"button\"", "HTML button type attribute."),
         new("OnClick", "Action?", "null", "Click callback."),
     ];
@@ -254,5 +290,17 @@
     private const string ToggleSource = """
         <MdButton Variant="filled" Toggle="@(true)" Selected="@favorite">Favorite</MdButton>
         <MdButton Variant="tonal" Shape="square" Toggle="@(true)" DefaultSelected="@(true)">Square toggle</MdButton>
+        """;
+
+    private const string FullWidthAndLinkSource = """
+        <MdButton Variant="filled" FullWidth="@(true)">Full-width primary action</MdButton>
+        <MdButton Variant="tonal" Href="#mdbutton">Link button</MdButton>
+        <MdButton Variant="outlined" Href="#mdbutton" Disabled="@(true)">Disabled link</MdButton>
+        """;
+
+    private const string LoadingPositionSource = """
+        <MdButton Variant="filled" Loading="@(true)" LoadingIndicator="circular" LoadingPosition="start" LoadingLabel="Saving...">Save changes</MdButton>
+        <MdButton Variant="tonal" Loading="@(true)" LoadingIndicator="circular" LoadingPosition="end" LoadingLabel="Uploading...">Upload file</MdButton>
+        <MdButton Variant="outlined" Loading="@(true)" LoadingIndicator="circular" LoadingPosition="center">Fixed width label</MdButton>
         """;
 }

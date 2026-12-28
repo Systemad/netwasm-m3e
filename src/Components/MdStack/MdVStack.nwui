@@ -1,0 +1,18 @@
+@namespace NetWasmBlueprint
+@* Vertical flex stack shorthand (MdStack with Direction="vertical" and Align="stretch" by default). *@
+<div data-slot="md-vstack"
+     class="@(MdStack.Classes(MdStack.Directions.Vertical, Gap.Value, Align.Value, Justify.Value, Wrap.Value, FullWidth.Value, Inline.Value, Padding.Value))"
+     @attributes="Attributes">@render(ChildContent)</div>
+
+@prop string Gap = "md";
+@prop string Align = "stretch";
+@prop string Justify = "start";
+@prop bool Wrap = false;
+@prop bool FullWidth = false;
+@prop bool Inline = false;
+@prop string? Padding;
+
+@code {
+    /// <summary>Vertical stack children.</summary>
+    public Slot? ChildContent { get; set; }
+}

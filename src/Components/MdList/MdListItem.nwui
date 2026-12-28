@@ -60,7 +60,7 @@
     {
         var baseCls =
             "flex min-h-14 w-full items-center gap-4 px-4 py-2.5 " +
-            "transition-[background-color,border-radius,color] duration-200 ease-m3-fast-spatial motion-reduce:transition-none";
+            "transition-[background-color,border-radius,color] duration-350 ease-m3-fast-spatial motion-reduce:transition-none";
 
         var segCls = segmented
             ? (selected
