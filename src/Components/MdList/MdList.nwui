@@ -1,4 +1,4 @@
-@namespace NetWasmBlueprint
+@namespace NetWasm.M3E
 @* Material Design 3 Expressive list container supporting standard and segmented (separated card) action/selection lists. *@
 <div role="list"
      data-slot="md-list"
@@ -16,7 +16,7 @@
         public const string Segmented = "segmented";
     }
 
-    internal static readonly Context<MdList?> Current = new("NetWasmBlueprint.MdList", null);
+    internal static readonly Context<MdList?> Current = new("NetWasm.M3E.MdList", null);
 
     /// <summary><see cref="MdListItem"/> and decorative <see cref="MdDivider"/> children.</summary>
     public Slot? ChildContent { get; set; }

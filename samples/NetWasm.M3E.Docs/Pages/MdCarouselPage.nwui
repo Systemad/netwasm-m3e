@@ -1,0 +1,110 @@
+@namespace NetWasm.M3E.Docs.Pages
+@using NetWasm.M3E
+@using NetWasm.M3E.Docs.Shared
+<DocPage RegistryName="mdcarousel" Title="Carousel">
+    <Example Title="Multi-browse dynamic morphing (M3 Expressive)" Source="@MultiBrowseSource">
+        <div class="flex w-full flex-col gap-4">
+            <MdCarousel Mode="multi-browse"
+                        Loop="@(true)"
+                        ShowArrows="@(true)"
+                        ShowIndicators="@(new Prop<bool>(() => showIndicators.Value))"
+                        Label="Multi-browse destinations"
+                        data-testid="md-carousel">
+                <MdCarouselItem Title="Valley" Subtitle="Wander beyond the ridge">
+                    <div class="h-56 w-full bg-gradient-to-br from-m3-primary to-m3-secondary"></div>
+                </MdCarouselItem>
+                <MdCarouselItem Title="Lakeside" Subtitle="Make time for the view">
+                    <div class="h-56 w-full bg-gradient-to-br from-m3-tertiary to-m3-primary"></div>
+                </MdCarouselItem>
+                <MdCarouselItem Title="Alpine lake" Subtitle="Find your quiet corner">
+                    <div class="h-56 w-full bg-gradient-to-br from-m3-secondary to-m3-tertiary"></div>
+                </MdCarouselItem>
+                <MdCarouselItem Title="Forest trail" Subtitle="Follow the sunlit path">
+                    <div class="h-56 w-full bg-gradient-to-br from-m3-primary-container to-m3-tertiary"></div>
+                </MdCarouselItem>
+                <MdCarouselItem Title="Coastline" Subtitle="Watch the evening tide">
+                    <div class="h-56 w-full bg-gradient-to-br from-m3-tertiary-container to-m3-primary"></div>
+                </MdCarouselItem>
+            </MdCarousel>
+            <div class="flex items-center justify-center gap-3">
+                <MdSwitch Checked="@showIndicators" aria-label="Show carousel indicators" />
+                <span class="text-xs text-m3-on-surface-variant">Show dot indicators (click any peeking card or arrows to morph!)</span>
+            </div>
+        </div>
+    </Example>
+
+    <Example Title="Hero dynamic morphing (auto-play 3.5s, no indicators)" Source="@HeroSource">
+        <div class="w-full">
+            <MdCarousel Mode="hero" Loop="@(true)" ShowIndicators="@(false)" AutoPlayMs="@(3500)" Label="Hero destinations">
+                <MdCarouselItem Title="Expressive Color" Subtitle="9 official M3 dynamic schemes in pure OKLCH">
+                    <div class="h-52 w-full bg-gradient-to-tr from-m3-primary to-m3-tertiary"></div>
+                </MdCarouselItem>
+                <MdCarouselItem Title="Spring Motion" Subtitle="Spatial and effects spring curves">
+                    <div class="h-52 w-full bg-gradient-to-tr from-m3-secondary to-m3-primary"></div>
+                </MdCarouselItem>
+                <MdCarouselItem Title="Zero Custom JS" Subtitle="Pure NetWasm.UI reactive signals + CSS springs">
+                    <div class="h-52 w-full bg-gradient-to-tr from-m3-tertiary to-m3-secondary"></div>
+                </MdCarouselItem>
+                <MdCarouselItem Title="RTL Ready" Subtitle="CSS logical properties throughout">
+                    <div class="h-52 w-full bg-gradient-to-tr from-m3-primary-container to-m3-secondary"></div>
+                </MdCarouselItem>
+            </MdCarousel>
+        </div>
+    </Example>
+
+    <Example Title="Paged single-slide carousel" Source="@PagedSource">
+        <div class="w-full max-w-xl">
+            <MdCarousel Mode="paged" Loop="@(true)" Label="Paged highlights">
+                <MdCarouselItem Title="Slide 1" Subtitle="Full-width paged mode with smooth translateX track">
+                    <div class="h-44 w-full bg-gradient-to-br from-m3-primary to-m3-secondary-container"></div>
+                </MdCarouselItem>
+                <MdCarouselItem Title="Slide 2" Subtitle="Supports Loop, ShowArrows, ShowIndicators, and AutoPlayMs">
+                    <div class="h-44 w-full bg-gradient-to-br from-m3-tertiary to-m3-primary-container"></div>
+                </MdCarouselItem>
+            </MdCarousel>
+        </div>
+    </Example>
+
+    <ApiTable Title="MdCarousel & MdCarouselItem Props" Rows="@Props" />
+</DocPage>
+
+@code {
+    private readonly Signal<bool> showIndicators = new(true);
+
+    private static readonly ApiTable.ApiRow[] Props =
+    [
+        new("Mode", "string", "\"multi-browse\"", "Layout mode: multi-browse (dynamic focal + medium + sliver morph), hero (wide focal + previews), or paged."),
+        new("ActiveIndex", "Signal<int>?", "null", "Controlled 0-based active slide index."),
+        new("DefaultIndex", "int", "0", "Initial slide index when uncontrolled."),
+        new("ShowArrows", "bool", "true", "Displays RTL-aware previous/next navigation buttons."),
+        new("ShowIndicators", "bool", "true", "Displays M3E morphing pill dot indicators (set false to hide)."),
+        new("Loop", "bool", "true", "Enables infinite wrap-around from last slide back to first."),
+        new("AutoPlayMs", "int", "0", "Auto-advance delay in milliseconds (0 disables; pauses on hover)."),
+        new("OnIndexChange", "Action<int>?", "null", "Callback invoked when active slide changes."),
+        new("Item.Title / Subtitle", "string", "\"\"", "Bottom overlay title and subtitle (automatically fades in on focal slides)."),
+        new("Item.Scrim", "bool", "true", "Applies a dark bottom gradient scrim behind Title/Subtitle."),
+    ];
+
+    private const string MultiBrowseSource = """
+        <MdCarousel Mode="multi-browse" Loop="@(true)" ShowIndicators="@(showIndicators.Value)">
+            <MdCarouselItem Title="Valley" Subtitle="Wander beyond the ridge">...</MdCarouselItem>
+            <MdCarouselItem Title="Lakeside" Subtitle="Make time for the view">...</MdCarouselItem>
+            <MdCarouselItem Title="Alpine lake" Subtitle="Find your quiet corner">...</MdCarouselItem>
+            <MdCarouselItem Title="Forest trail" Subtitle="Follow the sunlit path">...</MdCarouselItem>
+        </MdCarousel>
+        """;
+
+    private const string HeroSource = """
+        <MdCarousel Mode="hero" Loop="@(true)" ShowIndicators="@(false)" AutoPlayMs="@(3500)">
+            <MdCarouselItem Title="Expressive Color" Subtitle="9 official M3 schemes">...</MdCarouselItem>
+            <MdCarouselItem Title="Spring Motion" Subtitle="Spatial & effects curves">...</MdCarouselItem>
+        </MdCarousel>
+        """;
+
+    private const string PagedSource = """
+        <MdCarousel Mode="paged" Loop="@(true)">
+            <MdCarouselItem Title="Slide 1" Subtitle="Full-width slide">...</MdCarouselItem>
+            <MdCarouselItem Title="Slide 2" Subtitle="Smooth track">...</MdCarouselItem>
+        </MdCarousel>
+        """;
+}

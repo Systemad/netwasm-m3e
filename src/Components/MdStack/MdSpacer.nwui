@@ -1,4 +1,4 @@
-@namespace NetWasmBlueprint
+@namespace NetWasm.M3E
 @* Flexible empty spacer (flex-1) that pushes sibling items apart inside MdStack, MdHStack, or MdVStack. *@
 <div aria-hidden="true"
      data-slot="md-spacer"

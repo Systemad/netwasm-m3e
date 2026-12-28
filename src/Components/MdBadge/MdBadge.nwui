@@ -1,4 +1,4 @@
-@namespace NetWasmBlueprint
+@namespace NetWasm.M3E
 @* Material Design 3 small (6dp dot) and large (16dp count/label pill) badge in error, primary, secondary, or tertiary roles. *@
 <span data-slot="md-badge"
       data-variant="@(NormalizeVariant(Variant.Value))"

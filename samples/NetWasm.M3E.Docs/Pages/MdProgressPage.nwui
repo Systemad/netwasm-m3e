@@ -1,0 +1,139 @@
+@namespace NetWasm.M3E.Docs.Pages
+@using System
+@using NetWasm.M3E
+@using NetWasm.M3E.Docs.Shared
+<DocPage RegistryName="mdprogress" Title="Progress">
+    <Example Title="Linear determinate (wavy & flat)" Source="@LinearSource">
+        <div class="flex w-full max-w-lg flex-col gap-6">
+            <MdProgress Variant="wavy" Value="@(new Prop<double?>(() => progress.Value))" aria-label="Wavy progress" data-testid="m3-progress-wavy" />
+            <MdProgress Variant="flat" Value="@(new Prop<double?>(() => progress.Value))" aria-label="Flat progress" data-testid="m3-progress-flat" />
+            <div class="flex items-center gap-3">
+                <div class="flex-1">
+                    <MdSlider Value="@progress" ShowValue="@(true)" AriaLabel="Progress value" />
+                </div>
+                <MdButton Variant="tonal" Size="xs" OnClick="@ToggleRun">
+                    @(running.Value ? "Stop" : "Run progress")
+                </MdButton>
+            </div>
+        </div>
+    </Example>
+
+    <Example Title="Linear indeterminate (M3 two-segment easing)" Source="@IndeterminateSource">
+        <div class="flex w-full max-w-lg flex-col gap-6">
+            <MdProgress Variant="flat" aria-label="Flat indeterminate progress" data-testid="m3-progress-indeterminate" />
+            <MdProgress Variant="wavy" aria-label="Wavy indeterminate progress" data-testid="m3-progress-wavy-indeterminate" />
+        </div>
+    </Example>
+
+    <Example Title="Circular (flat, wavy & center readout)" Source="@CircularSource">
+        <div class="flex flex-wrap items-center gap-8">
+            <MdProgress Shape="circular" Variant="flat" Size="@(56)" Value="@(new Prop<double?>(() => progress.Value))" aria-label="Circular flat determinate">
+                @((int)Math.Round(progress.Value))
+            </MdProgress>
+            <MdProgress Shape="circular" Variant="wavy" Size="@(56)" Value="@(new Prop<double?>(() => progress.Value))" aria-label="Circular wavy determinate" data-testid="m3-progress-circular-wavy">
+                @((int)Math.Round(progress.Value))
+            </MdProgress>
+            <MdProgress Shape="circular" Variant="flat" Size="@(48)" aria-label="Circular flat indeterminate" />
+            <MdProgress Shape="circular" Variant="wavy" Size="@(48)" aria-label="Circular wavy indeterminate" />
+        </div>
+    </Example>
+
+    <Example Title="Changing thickness (4px – 12px)" Source="@ThicknessSource">
+        <div class="flex w-full max-w-lg flex-col gap-6">
+            <MdSlider Value="@thickness" Min="@(4)" Max="@(12)" Step="@(1)" ShowValue="@(true)" AriaLabel="Indicator thickness" />
+            <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                <div class="flex flex-col gap-2">
+                    <span class="text-xs font-medium text-m3-on-surface-variant">Linear flat</span>
+                    <MdProgress Variant="flat" Value="@(50)" Thickness="@(new Prop<int>(() => (int)Math.Round(thickness.Value)))" aria-label="Linear flat thickness preview" />
+                </div>
+                <div class="flex flex-col gap-2">
+                    <span class="text-xs font-medium text-m3-on-surface-variant">Linear wavy</span>
+                    <MdProgress Variant="wavy" Value="@(50)" Thickness="@(new Prop<int>(() => (int)Math.Round(thickness.Value)))" aria-label="Linear wavy thickness preview" />
+                </div>
+                <div class="flex flex-col gap-2">
+                    <span class="text-xs font-medium text-m3-on-surface-variant">Circular flat</span>
+                    <MdProgress Shape="circular" Variant="flat" Size="@(56)" Value="@(50)" Thickness="@(new Prop<int>(() => (int)Math.Round(thickness.Value)))" aria-label="Circular flat thickness preview">
+                        50
+                    </MdProgress>
+                </div>
+                <div class="flex flex-col gap-2">
+                    <span class="text-xs font-medium text-m3-on-surface-variant">Circular wavy</span>
+                    <MdProgress Shape="circular" Variant="wavy" Size="@(56)" Value="@(50)" Thickness="@(new Prop<int>(() => (int)Math.Round(thickness.Value)))" aria-label="Circular wavy thickness preview">
+                        50
+                    </MdProgress>
+                </div>
+            </div>
+        </div>
+    </Example>
+
+    <ApiTable Title="MdProgress Props" Rows="@Props" />
+</DocPage>
+
+@code {
+    private static readonly ApiTable.ApiRow[] Props =
+    [
+        new("Value", "double?", "null", "Determinate progress value (0..Max). Omit for indeterminate."),
+        new("Max", "double", "100", "Maximum value for determinate progress."),
+        new("Shape", "string", "\"linear\"", "Indicator shape: linear or circular."),
+        new("Variant", "string", "\"flat\"", "Appearance: flat or wavy (animated M3E sine wave / rounded-star ring, flattens at <=10% and >=95%)."),
+        new("Thickness", "int", "4", "Stroke/track thickness in pixels (clamped 2..12)."),
+        new("Size", "int", "48", "Circular diameter in pixels (clamped 24..128)."),
+        new("ChildContent", "Slot?", "null", "Optional centered label inside circular progress (e.g. percentage readout)."),
+    ];
+
+    private readonly Signal<double> progress = new(62);
+    private readonly Signal<double> thickness = new(6);
+    private readonly Signal<bool> running = new(false);
+
+    partial void OnInit()
+    {
+        _ = new Effect(() =>
+        {
+            if (!running.Value) return;
+            SetInterval(() =>
+            {
+                if (progress.Value >= 100)
+                {
+                    running.Value = false;
+                    return;
+                }
+                progress.Value = Math.Min(100, progress.Value + 0.5);
+            }, 25);
+        });
+    }
+
+    private void ToggleRun()
+    {
+        if (running.Value)
+        {
+            running.Value = false;
+            return;
+        }
+
+        progress.Value = 0;
+        running.Value = true;
+    }
+
+    private const string LinearSource = """
+        <MdProgress Variant="wavy" Value="@progress" aria-label="Wavy progress" />
+        <MdProgress Variant="flat" Value="@progress" aria-label="Flat progress" />
+        """;
+
+    private const string IndeterminateSource = """
+        <MdProgress Variant="flat" aria-label="Flat indeterminate progress" />
+        <MdProgress Variant="wavy" aria-label="Wavy indeterminate progress" />
+        """;
+
+    private const string CircularSource = """
+        <MdProgress Shape="circular" Variant="flat" Size="@(56)" Value="@progress" aria-label="Circular flat">62</MdProgress>
+        <MdProgress Shape="circular" Variant="wavy" Size="@(56)" Value="@progress" aria-label="Circular wavy">62</MdProgress>
+        <MdProgress Shape="circular" Variant="flat" aria-label="Circular flat indeterminate" />
+        <MdProgress Shape="circular" Variant="wavy" aria-label="Circular wavy indeterminate" />
+        """;
+
+    private const string ThicknessSource = """
+        <MdProgress Variant="flat" Value="@(50)" Thickness="@(8)" aria-label="Thick flat linear" />
+        <MdProgress Variant="wavy" Value="@(50)" Thickness="@(8)" aria-label="Thick wavy linear" />
+        <MdProgress Shape="circular" Variant="wavy" Size="@(56)" Value="@(50)" Thickness="@(8)" aria-label="Thick circular wavy">50</MdProgress>
+        """;
+}

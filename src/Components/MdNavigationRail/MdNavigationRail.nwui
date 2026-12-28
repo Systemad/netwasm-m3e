@@ -1,4 +1,4 @@
-@namespace NetWasmBlueprint
+@namespace NetWasm.M3E
 @using System
 @* Material Design 3 Expressive navigation rail supporting collapsed (80dp) and expanded (224dp) modes with header/FAB and footer slots. *@
 <nav data-slot="md-navigation-rail"
@@ -27,7 +27,7 @@
 @prop string Label = "Navigation rail";
 
 @code {
-    internal static readonly Context<MdNavigationRail?> Current = new("NetWasmBlueprint.MdNavigationRail", null);
+    internal static readonly Context<MdNavigationRail?> Current = new("NetWasm.M3E.MdNavigationRail", null);
 
     /// <summary>Controlled active destination value signal.</summary>
     public Signal<string?>? Value { get; set; }

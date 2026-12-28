@@ -1,4 +1,4 @@
-@namespace NetWasmBlueprint
+@namespace NetWasm.M3E
 @* Tab panel content shown when its Value matches the parent MdTabs selection. *@
 <div class="contents">
     @if (IsSelected()) {

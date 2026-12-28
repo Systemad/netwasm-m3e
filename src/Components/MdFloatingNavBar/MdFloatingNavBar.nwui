@@ -1,4 +1,4 @@
-@namespace NetWasmBlueprint
+@namespace NetWasm.M3E
 @using System
 @* Material Design 3 Expressive floating pill navigation bar for mobile with traveling indicator pill, standard/vibrant tones, icon-only or active-expanding labels, and optional detached companion slot. *@
 <div data-slot="md-floating-nav-wrapper"

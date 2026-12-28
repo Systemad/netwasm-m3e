@@ -1,4 +1,4 @@
-@namespace NetWasmBlueprint
+@namespace NetWasm.M3E
 @* Individual Material Design 3 tab button with primary (rounded pill indicator) or secondary (full-width indicator) active bar and optional Icon slot. *@
 <button @ref="tabEl"
         type="button"

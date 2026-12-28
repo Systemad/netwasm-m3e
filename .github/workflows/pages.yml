@@ -1,13 +1,14 @@
 name: Pages
 
-# Publishes the Docs showcase and CLI registry (/r/) to https://systemad.github.io/netwasmblueprint/.
+# Publishes the Docs showcase and CLI registry (/r/) to https://systemad.github.io/netwasm-m3e/.
 # Requires Settings > Pages > Source = GitHub Actions.
 on:
   push:
     branches: [main]
     paths:
       - "src/**"
-      - "samples/NetWasmBlueprint.Docs/**"
+      - "samples/NetWasm.M3E.Docs/**"
+      - "tools/**"
       - "Directory.Build.props"
       - "global.json"
       - "dotnet-tools.json"
@@ -45,16 +46,20 @@ jobs:
         run: dotnet tool restore
 
       - name: Publish Docs showcase
-        run: dotnet publish samples/NetWasmBlueprint.Docs/NetWasmBlueprint.Docs.csproj -c Release -p:NetWasmOptimization=Oz
+        run: dotnet publish samples/NetWasm.M3E.Docs/NetWasm.M3E.Docs.csproj -c Release -p:NetWasmOptimization=Oz
 
       - name: Prepare site and CLI registry
         run: |
           mkdir -p _site
-          rsync -a --exclude '*.dll' --exclude '*.pdb' samples/NetWasmBlueprint.Docs/bin/Release/net10.0-netwasm/publish/ _site/
+          rsync -a --exclude '*.dll' --exclude '*.pdb' samples/NetWasm.M3E.Docs/bin/Release/net10.0-netwasm/publish/ _site/
           dotnet nwui registry build src/Components _site/r
-          sed -i 's#<base href="/" />#<base href="/netwasmblueprint/" />#' _site/index.html
-          grep -q '<base href="/netwasmblueprint/" />' _site/index.html
+          dotnet run --project tools/NetWasm.M3E.LlmsGen/NetWasm.M3E.LlmsGen.csproj -- --out _site
+          sed -i 's#<base href="/" />#<base href="/netwasm-m3e/" />#' _site/index.html
+          grep -q '<base href="/netwasm-m3e/" />' _site/index.html
           test -f _site/r/index.json
+          test -f _site/guide.md
+          test -f _site/llms.txt
+          test -f _site/llms-full.txt
           cp _site/index.html _site/404.html
           touch _site/.nojekyll
 

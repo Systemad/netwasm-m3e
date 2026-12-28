@@ -1,4 +1,4 @@
-@namespace NetWasmBlueprint
+@namespace NetWasm.M3E
 @* Table header cell (<th/>) with logical start alignment. *@
 <th data-slot="md-table-head"
     scope="@(Scope.Value)"

@@ -1,4 +1,4 @@
-@namespace NetWasmBlueprint
+@namespace NetWasm.M3E
 @using System
 @* Individual crumb inside an MdBreadcrumb. Renders an anchor when Href is set, or current-page text when Current is true. *@
 <li data-slot="md-breadcrumb-item"

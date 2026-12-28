@@ -1,7 +1,7 @@
 using System;
 using System.Text;
 
-namespace NetWasmBlueprint;
+namespace NetWasm.M3E;
 
 /// <summary>
 /// Pure C# Material Design 3 Expressive dynamic color engine using OKLCH.

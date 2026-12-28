@@ -1,0 +1,99 @@
+@namespace NetWasm.M3E.Docs.Pages
+@using NetWasm.M3E
+@using NetWasm.M3E.Docs.Shared
+<DocPage RegistryName="mdsurface" Title="Surface">
+    <Example Title="M3 Surface Container hierarchy" Source="@HierarchySource">
+        <div class="flex w-full max-w-lg flex-col gap-2">
+            <MdSurface Tone="lowest" Shape="xs" Outlined="@(true)" data-testid="md-surface-lowest">
+                <span class="text-sm font-medium">Surface Container Lowest</span>
+            </MdSurface>
+            <MdSurface Tone="low" Shape="xs">
+                <span class="text-sm font-medium">Surface Container Low</span>
+            </MdSurface>
+            <MdSurface Tone="default" Shape="xs" Padding="lg">
+                <span class="text-sm font-medium">Surface Container (default)</span>
+            </MdSurface>
+            <MdSurface Tone="high" Shape="xs">
+                <span class="text-sm font-medium">Surface Container High</span>
+            </MdSurface>
+            <MdSurface Tone="highest" Shape="xs">
+                <span class="text-sm font-medium">Surface Container Highest</span>
+            </MdSurface>
+        </div>
+    </Example>
+
+    <Example Title="Elevation, outline & accent containers" Source="@ElevationSource">
+        <MdGrid Cols="@(1)" Sm="@(2)" Md="@(3)" Gap="md" class="w-full">
+            <MdSurface Tone="low" Elevation="@(1)" Shape="lg">
+                <p class="text-sm font-semibold">Elevation 1</p>
+                <p class="mt-1 text-xs text-m3-on-surface-variant">Subtle resting shadow on low surface.</p>
+            </MdSurface>
+            <MdSurface Tone="default" Elevation="@(2)" Shape="lg">
+                <p class="text-sm font-semibold">Elevation 2</p>
+                <p class="mt-1 text-xs text-m3-on-surface-variant">Medium lift for floating panels.</p>
+            </MdSurface>
+            <MdSurface Tone="high" Elevation="@(3)" Shape="lg">
+                <p class="text-sm font-semibold">Elevation 3</p>
+                <p class="mt-1 text-xs text-m3-on-surface-variant">High elevation for prominent regions.</p>
+            </MdSurface>
+            <MdSurface Tone="primary" Shape="lg">
+                <p class="text-sm font-semibold">Primary container</p>
+                <p class="mt-1 text-xs opacity-85">Highlighted callout surface.</p>
+            </MdSurface>
+            <MdSurface Tone="secondary" Shape="lg">
+                <p class="text-sm font-semibold">Secondary container</p>
+                <p class="mt-1 text-xs opacity-85">Supporting tonal group.</p>
+            </MdSurface>
+            <MdSurface Tone="tertiary" Shape="lg">
+                <p class="text-sm font-semibold">Tertiary container</p>
+                <p class="mt-1 text-xs opacity-85">Expressive accent region.</p>
+            </MdSurface>
+        </MdGrid>
+    </Example>
+
+    <Example Title="Expand fill inside a flex container" Source="@ExpandSource">
+        <div class="flex h-36 w-full gap-3">
+            <MdSurface Tone="low" Outlined="@(true)" class="w-36 shrink-0">
+                <p class="text-xs font-semibold">Fixed pane</p>
+            </MdSurface>
+            <MdSurface Tone="high" Expand="@(true)" Shape="lg" data-testid="md-surface-expand">
+                <p class="text-sm font-semibold">Expanded surface</p>
+                <p class="mt-1 text-xs text-m3-on-surface-variant">Fills remaining width and height with Expand="@(true)".</p>
+            </MdSurface>
+        </div>
+    </Example>
+
+    <ApiTable Title="MdSurface Props" Rows="@Props" />
+</DocPage>
+
+@code {
+    private static readonly ApiTable.ApiRow[] Props =
+    [
+        new("Tone", "string", "\"default\"", "Tonal role: surface, lowest, low, default, high, highest, primary, secondary, tertiary."),
+        new("Elevation", "int", "0", "M3 shadow elevation level (0..3)."),
+        new("Shape", "string", "\"md\"", "M3 corner token: none, xs, sm, md, lg, xl, full."),
+        new("Padding", "string", "\"default\"", "Inner spacing: none, sm, default, lg."),
+        new("Outlined", "bool", "false", "Adds a 1px M3 outline-variant border."),
+        new("Expand", "bool", "false", "Fills available parent space (flex-1 h-full w-full)."),
+    ];
+
+    private const string HierarchySource = """
+        <MdSurface Tone="lowest" Shape="xs" Outlined="@(true)">Surface Container Lowest</MdSurface>
+        <MdSurface Tone="low" Shape="xs">Surface Container Low</MdSurface>
+        <MdSurface Tone="default" Shape="xs" Padding="lg">Surface Container</MdSurface>
+        <MdSurface Tone="high" Shape="xs">Surface Container High</MdSurface>
+        <MdSurface Tone="highest" Shape="xs">Surface Container Highest</MdSurface>
+        """;
+
+    private const string ElevationSource = """
+        <MdSurface Tone="low" Elevation="1" Shape="lg">Elevation 1</MdSurface>
+        <MdSurface Tone="primary" Shape="lg">Primary container</MdSurface>
+        """;
+
+    private const string ExpandSource = """
+        <div class="flex h-36 gap-3">
+            <MdSurface Tone="low" Outlined="@(true)" class="w-36 shrink-0">Fixed pane</MdSurface>
+            <MdSurface Tone="high" Expand="@(true)" Shape="lg">Expanded surface</MdSurface>
+        </div>
+        """;
+}

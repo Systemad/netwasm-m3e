@@ -1,4 +1,4 @@
-@namespace NetWasmBlueprint
+@namespace NetWasm.M3E
 @* Table row (<tr/>) with M3 hover state layer and optional selected highlight. *@
 <tr data-slot="md-table-row"
     data-selected="@(Selected.Value ? "true" : "false")"

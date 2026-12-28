@@ -1,0 +1,53 @@
+@namespace NetWasm.M3E.Docs.Pages
+@using NetWasm.M3E
+@using NetWasm.M3E.Docs.Shared
+<DocPage RegistryName="mdskeleton" Title="Skeleton">
+    <Example Title="Profile & card placeholders" Source="@Source">
+        <div class="grid w-full gap-6 md:grid-cols-2">
+            <div class="flex items-center gap-4">
+                <MdSkeleton Shape="full" class="size-12 shrink-0" />
+                <div class="flex flex-1 flex-col gap-2">
+                    <MdSkeleton Shape="sm" class="h-4 w-3/4" />
+                    <MdSkeleton Shape="sm" class="h-3 w-1/2" />
+                </div>
+            </div>
+            <div class="flex flex-col gap-3 rounded-m3-lg border border-m3-outline-variant p-4">
+                <MdSkeleton Shape="lg" class="h-24 w-full" />
+                <MdSkeleton Shape="sm" class="h-4 w-2/3" />
+                <MdSkeleton Shape="sm" class="h-3 w-full" />
+            </div>
+        </div>
+    </Example>
+
+    <Example Title="Shape tokens (xs, sm, md, lg, xl, full)" Source="@ShapesSource">
+        <div class="flex flex-wrap items-center gap-4">
+            <MdSkeleton Shape="xs" class="size-12" />
+            <MdSkeleton Shape="sm" class="size-12" />
+            <MdSkeleton Shape="md" class="size-12" />
+            <MdSkeleton Shape="lg" class="size-12" />
+            <MdSkeleton Shape="xl" class="size-12" />
+            <MdSkeleton Shape="full" class="size-12" />
+        </div>
+    </Example>
+
+    <ApiTable Title="MdSkeleton Props" Rows="@Props" />
+</DocPage>
+
+@code {
+    private static readonly ApiTable.ApiRow[] Props =
+    [
+        new("Shape", "string", "\"md\"", "Corner radius token: none, xs, sm, md, lg, xl, or full."),
+    ];
+
+    private const string Source = """
+        <MdSkeleton Shape="full" class="size-12" />
+        <MdSkeleton Shape="lg" class="h-24 w-full" />
+        """;
+
+    private const string ShapesSource = """
+        <MdSkeleton Shape="xs" class="size-12" />
+        <MdSkeleton Shape="md" class="size-12" />
+        <MdSkeleton Shape="xl" class="size-12" />
+        <MdSkeleton Shape="full" class="size-12" />
+        """;
+}

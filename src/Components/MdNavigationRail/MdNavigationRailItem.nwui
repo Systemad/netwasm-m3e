@@ -1,4 +1,4 @@
-@namespace NetWasmBlueprint
+@namespace NetWasm.M3E
 @using System
 @* Single destination inside an MdNavigationRail, adapting between collapsed vertical pill and expanded full-row pill. *@
 <button type="button"

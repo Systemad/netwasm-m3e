@@ -1,4 +1,4 @@
-@namespace NetWasmBlueprint
+@namespace NetWasm.M3E
 @* Centers its child content both horizontally and vertically using flex layout. *@
 <div data-slot="md-center"
      class="@(Classes(Inline.Value, FullWidth.Value, FullHeight.Value, Padding.Value))"

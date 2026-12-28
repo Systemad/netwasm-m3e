@@ -1,4 +1,4 @@
-@namespace NetWasmBlueprint
+@namespace NetWasm.M3E
 @* Single step inside an MdStepper showing index/check badge, title, optional description, and active panel content. *@
 <li data-slot="md-step"
     data-state="@(StateName())"
@@ -30,10 +30,17 @@
             }
         </span>
     </button>
-    @if (IsActive() && ChildContent is not null)
+    @if (ChildContent is not null)
     {
-        <div data-slot="md-step-content" class="ms-10 mt-2 rounded-m3-md border border-m3-outline-variant bg-m3-surface-container-low p-4 text-sm text-m3-on-surface animate-[m3-accordion-in_350ms_var(--m3-ease-default-spatial)] motion-reduce:animate-none">
-            @render(ChildContent)
+        <div data-slot="md-step-panel"
+             data-state="@(IsActive() ? "open" : "closed")"
+             aria-hidden="@(IsActive() ? null : "true")"
+             class="@("ms-10 grid transition-[grid-template-rows,opacity] duration-250 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none " + (IsActive() ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0 pointer-events-none"))">
+            <div class="overflow-hidden">
+                <div data-slot="md-step-content" class="mt-2 rounded-m3-md border border-m3-outline-variant bg-m3-surface-container-low p-4 text-sm text-m3-on-surface">
+                    @render(ChildContent)
+                </div>
+            </div>
         </div>
     }
 </li>
@@ -72,9 +79,9 @@
     private string IndicatorClasses()
     {
         if (IsCompleted())
-            return "inline-flex size-7 shrink-0 items-center justify-center rounded-m3-full bg-m3-primary text-xs font-semibold text-m3-on-primary transition-[background-color,color,transform,scale,box-shadow] duration-350 ease-m3-fast-spatial motion-reduce:transition-none";
+            return "inline-flex size-7 shrink-0 items-center justify-center rounded-m3-full bg-m3-primary text-xs font-semibold text-m3-on-primary transition-[background-color,color,box-shadow] duration-200 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none";
         if (IsActive())
-            return "inline-flex size-7 shrink-0 items-center justify-center rounded-m3-full bg-m3-primary-container text-xs font-semibold text-m3-on-primary-container ring-2 ring-m3-primary scale-105 transition-[background-color,color,transform,scale,box-shadow] duration-350 ease-m3-fast-spatial motion-reduce:transition-none";
-        return "inline-flex size-7 shrink-0 items-center justify-center rounded-m3-full bg-m3-surface-container-highest text-xs font-medium text-m3-on-surface-variant transition-[background-color,color,transform,scale,box-shadow] duration-350 ease-m3-fast-spatial motion-reduce:transition-none";
+            return "inline-flex size-7 shrink-0 items-center justify-center rounded-m3-full bg-m3-primary-container text-xs font-semibold text-m3-on-primary-container ring-2 ring-m3-primary transition-[background-color,color,box-shadow] duration-200 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none";
+        return "inline-flex size-7 shrink-0 items-center justify-center rounded-m3-full bg-m3-surface-container-highest text-xs font-medium text-m3-on-surface-variant transition-[background-color,color,box-shadow] duration-200 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none";
     }
 }

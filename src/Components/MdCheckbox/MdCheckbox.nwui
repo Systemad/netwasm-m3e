@@ -1,4 +1,4 @@
-@namespace NetWasmBlueprint
+@namespace NetWasm.M3E
 @using System
 @* Material Design 3 checkbox supporting checked, unchecked, and indeterminate states with 18dp box and 40dp state layer. *@
 <button type="button"

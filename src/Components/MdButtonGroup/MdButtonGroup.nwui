@@ -1,4 +1,4 @@
-@namespace NetWasmBlueprint
+@namespace NetWasm.M3E
 @using System
 @* Material Design 3 Expressive button group supporting connected (segmented) and standard layouts with shape morphing on selection. *@
 <div role="radiogroup"
@@ -22,7 +22,7 @@
         public const string Standard = "standard";
     }
 
-    internal static readonly Context<MdButtonGroup?> Current = new("NetWasmBlueprint.MdButtonGroup", null);
+    internal static readonly Context<MdButtonGroup?> Current = new("NetWasm.M3E.MdButtonGroup", null);
 
     /// <summary>Controlled selected value signal.</summary>
     public Signal<string?>? Value { get; set; }

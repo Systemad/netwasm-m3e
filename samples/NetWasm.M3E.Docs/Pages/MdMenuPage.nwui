@@ -1,0 +1,74 @@
+@namespace NetWasm.M3E.Docs.Pages
+@using NetWasm.M3E
+@using NetWasm.M3E.Docs.Shared
+@using NwUi.Icons
+<DocPage RegistryName="mdmenu" Title="Menu">
+    <Example Title="Standard & vibrant menus (NwUi.Primitives)" Source="@BasicSource">
+        <MdMenu data-testid="md-menu-standard">
+            <MdMenuTrigger Variant="tonal" data-testid="md-menu-trigger">Actions</MdMenuTrigger>
+            <MdMenuContent data-testid="md-menu-content">
+                <MdMenuLabel>Document</MdMenuLabel>
+                <MdMenuItem OnSelect="@(_ => lastAction.Value = "Edit")"><Icon Of="@Lucide.Pencil" /><span>Edit</span></MdMenuItem>
+                <MdMenuItem OnSelect="@(_ => lastAction.Value = "Share")"><Icon Of="@Lucide.Share2" /><span>Share</span></MdMenuItem>
+                <MdMenuSeparator />
+                <MdMenuItem OnSelect="@(_ => lastAction.Value = "Download")"><Icon Of="@Lucide.Download" /><span>Download</span></MdMenuItem>
+            </MdMenuContent>
+        </MdMenu>
+
+        <MdMenu>
+            <MdMenuTrigger Variant="outlined">Vibrant menu</MdMenuTrigger>
+            <MdMenuContent Variant="vibrant">
+                <MdMenuItem OnSelect="@(_ => lastAction.Value = "Expressive")"><Icon Of="@Lucide.Sparkles" /><span>Expressive</span></MdMenuItem>
+                <MdMenuItem OnSelect="@(_ => lastAction.Value = "Bookmark")"><Icon Of="@Lucide.Bookmark" /><span>Save preset</span></MdMenuItem>
+            </MdMenuContent>
+        </MdMenu>
+        <span class="text-sm text-m3-on-surface-variant" data-testid="md-menu-status">Last action: @(lastAction.Value)</span>
+    </Example>
+
+    <ApiTable Title="MdMenu Props" Rows="@Props" />
+</DocPage>
+
+@code {
+    private readonly Signal<string> lastAction = new("None");
+
+    private static readonly ApiTable.ApiRow[] Props =
+    [
+        new("Open", "Signal<bool>?", "null", "Controlled open state signal."),
+        new("DefaultOpen", "bool", "false", "Initial open state when uncontrolled."),
+        new("Content.Variant", "string", "\"standard\"", "Surface tone: standard (surface-container) or vibrant (tertiary-container)."),
+        new("Content.Side / Align", "string", "\"bottom\" / \"start\"", "Popover placement relative to trigger."),
+        new("Item.OnSelect", "Action<MenuSelectEventArgs>?", "null", "Callback when item is chosen."),
+    ];
+
+    private const string BasicSource = """
+        <MdMenu>
+            <MdMenuTrigger Variant="tonal">Actions</MdMenuTrigger>
+            <MdMenuContent>
+                <MdMenuLabel>Document</MdMenuLabel>
+                <MdMenuItem OnSelect="@(_ => lastAction.Value = "Edit")">
+                    <Icon Of="@Lucide.Pencil" /><span>Edit</span>
+                </MdMenuItem>
+                <MdMenuItem OnSelect="@(_ => lastAction.Value = "Share")">
+                    <Icon Of="@Lucide.Share2" /><span>Share</span>
+                </MdMenuItem>
+                <MdMenuSeparator />
+                <MdMenuItem OnSelect="@(_ => lastAction.Value = "Download")">
+                    <Icon Of="@Lucide.Download" /><span>Download</span>
+                </MdMenuItem>
+            </MdMenuContent>
+        </MdMenu>
+
+        <MdMenu>
+            <MdMenuTrigger Variant="outlined">Vibrant menu</MdMenuTrigger>
+            <MdMenuContent Variant="vibrant">
+                <MdMenuItem OnSelect="@(_ => lastAction.Value = "Expressive")">
+                    <Icon Of="@Lucide.Sparkles" /><span>Expressive</span>
+                </MdMenuItem>
+                <MdMenuItem OnSelect="@(_ => lastAction.Value = "Save preset")">
+                    <Icon Of="@Lucide.Bookmark" /><span>Save preset</span>
+                </MdMenuItem>
+            </MdMenuContent>
+        </MdMenu>
+        <span>Last action: @(lastAction.Value)</span>
+        """;
+}

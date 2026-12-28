@@ -1,0 +1,54 @@
+@namespace NetWasm.M3E.Docs.Pages
+@using NetWasm.M3E
+@using NetWasm.M3E.Docs.Shared
+<DocPage RegistryName="mdwrap" Title="Wrap">
+    <Example Title="Wrapping chip cluster" Source="@ChipWrapSource">
+        <MdWrap Gap="sm" FullWidth="@(true)" data-testid="md-wrap-demo">
+            <MdChip Variant="filter" DefaultSelected="@(true)">Material 3</MdChip>
+            <MdChip Variant="filter" DefaultSelected="@(true)">Expressive</MdChip>
+            <MdChip Variant="filter">Dynamic Color</MdChip>
+            <MdChip Variant="filter">RTL Ready</MdChip>
+            <MdChip Variant="filter">Zero JS</MdChip>
+            <MdChip Variant="filter">Tailwind v4</MdChip>
+            <MdChip Variant="filter">WebAssembly</MdChip>
+        </MdWrap>
+    </Example>
+
+    <Example Title="Centered wrap with larger gap" Source="@CenteredWrapSource">
+        <MdWrap Gap="md" Justify="center" FullWidth="@(true)">
+            <MdButton Variant="filled" Size="sm">Save</MdButton>
+            <MdButton Variant="tonal" Size="sm">Duplicate</MdButton>
+            <MdButton Variant="outlined" Size="sm">Export</MdButton>
+            <MdButton Variant="text" Size="sm">Cancel</MdButton>
+        </MdWrap>
+    </Example>
+
+    <ApiTable Title="MdWrap Props" Rows="@Props" />
+</DocPage>
+
+@code {
+    private static readonly ApiTable.ApiRow[] Props =
+    [
+        new("Gap", "string", "\"sm\"", "Spacing between wrapped items: none, xs, sm, md, lg, xl."),
+        new("Align", "string", "\"center\"", "Cross-axis alignment: start, center, end, stretch, baseline."),
+        new("Justify", "string", "\"start\"", "Main-axis justification: start, center, end, between, around, evenly."),
+        new("FullWidth", "bool", "false", "Applies w-full."),
+        new("Padding", "string?", "null", "Optional M3 4dp padding: none, xs, sm, md, lg, xl."),
+    ];
+
+    private const string ChipWrapSource = """
+        <MdWrap Gap="sm" FullWidth="@(true)">
+            <MdChip Variant="filter" DefaultSelected="@(true)">Material 3</MdChip>
+            <MdChip Variant="filter">Dynamic Color</MdChip>
+            <MdChip Variant="filter">RTL Ready</MdChip>
+        </MdWrap>
+        """;
+
+    private const string CenteredWrapSource = """
+        <MdWrap Gap="md" Justify="center" FullWidth="@(true)">
+            <MdButton Variant="filled" Size="sm">Save</MdButton>
+            <MdButton Variant="tonal" Size="sm">Duplicate</MdButton>
+            <MdButton Variant="outlined" Size="sm">Export</MdButton>
+        </MdWrap>
+        """;
+}

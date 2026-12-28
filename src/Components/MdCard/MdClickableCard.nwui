@@ -1,4 +1,4 @@
-@namespace NetWasmBlueprint
+@namespace NetWasm.M3E
 @using System
 @* Semantic Material Design 3 clickable card rendering a keyboard-accessible button or anchor with per-variant M3 state layers, optional Image/Media header, focus ring, selected state, and disabled support. *@
 <div class="contents">

@@ -1,4 +1,4 @@
-@namespace NetWasmBlueprint
+@namespace NetWasm.M3E
 @* Unified 1D flex layout stack supporting vertical or horizontal flow, typed gap scale, alignment, justification, and wrapping. *@
 <div data-slot="md-stack"
      data-direction="@(NormalizeDirection(Direction.Value))"

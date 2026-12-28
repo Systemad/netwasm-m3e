@@ -1,4 +1,4 @@
-@namespace NetWasmBlueprint
+@namespace NetWasm.M3E
 @using System
 @* Responsive typed CSS grid container with breakpoint columns (Cols, Sm, Md, Lg, Xl), AutoFit/MinChildWidth auto-responsive grids, spacing presets, Align, and Justify. *@
 <div data-slot="md-grid"

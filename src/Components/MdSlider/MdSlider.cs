@@ -4,7 +4,7 @@ using NetWasm.UI;
 using NetWasm.UI.Reactive;
 using static NetWasm.UI.Html;
 
-namespace NetWasmBlueprint;
+namespace NetWasm.M3E;
 
 /// <summary>
 /// Material Design 3 Expressive range slider featuring 5 track sizes (xs–xl), discrete tick marks,
@@ -95,6 +95,13 @@ public sealed class MdSlider : Component
     {
         var active = Value ?? new Signal<double>(DefaultValue);
         int Pct() => ComputePercent(active.Value, Min.Value, Max.Value);
+        double PctD()
+        {
+            var min = Min.Value;
+            var max = Max.Value;
+            if (max <= min) return 0;
+            return ((Math.Clamp(active.Value, min, max) - min) / (max - min)) * 100.0;
+        }
         bool IsVertical() => NormalizeOrientation(Orientation.Value) == "vertical";
 
         void Apply(DomEvent e)
@@ -142,16 +149,16 @@ public sealed class MdSlider : Component
 
         string ActiveStyleH()
         {
-            var pct = Pct();
+            var pct = PctD();
             if (Centered.Value)
             {
                 if (pct >= 50)
                 {
-                    return "inset-inline-start:50%;width:max(0px,calc(" + (pct - 50).ToString() + "% - 8px))";
+                    return "inset-inline-start:50%;width:max(0px,calc(" + FmtNum(pct - 50) + "% - 8px))";
                 }
-                return "inset-inline-start:calc(" + pct.ToString() + "% + 8px);width:max(0px,calc(" + (50 - pct).ToString() + "% - 8px))";
+                return "inset-inline-start:calc(" + FmtNum(pct) + "% + 8px);width:max(0px,calc(" + FmtNum(50 - pct) + "% - 8px))";
             }
-            return "inset-inline-start:0;width:max(0px,calc(" + pct.ToString() + "% - 8px))";
+            return "inset-inline-start:0;width:max(0px,calc(" + FmtNum(pct) + "% - 8px))";
         }
 
         string ActiveRadiusH() => Centered.Value
@@ -160,7 +167,7 @@ public sealed class MdSlider : Component
 
         string InactiveStyleH() => Centered.Value
             ? "inset-inline-start:0;inset-inline-end:0"
-            : "inset-inline-start:min(100%,calc(" + Pct().ToString() + "% + 8px));inset-inline-end:0";
+            : "inset-inline-start:min(100%,calc(" + FmtNum(PctD()) + "% + 8px));inset-inline-end:0";
 
         string InactiveRadiusH() => Centered.Value
             ? "rounded-m3-full"
@@ -216,7 +223,7 @@ public sealed class MdSlider : Component
                 Div(
                     Attr("data-slot", "md-slider-handle"),
                     Attr("class", () => "absolute top-1/2 w-1 -translate-y-1/2 rounded-m3-full bg-m3-primary transition-[width,box-shadow] duration-150 ease-m3-fast-effects motion-reduce:transition-none group-active/md-sl:w-0.5 group-has-[:focus-visible]/md-sl:ring-4 group-has-[:focus-visible]/md-sl:ring-m3-primary/35 " + ControlHeightH()),
-                    Style(() => "inset-inline-start:calc(" + Pct().ToString() + "% - 2px)"))),
+                    Style(() => "inset-inline-start:calc(" + FmtNum(PctD()) + "% - 2px)"))),
             Input(
                 Type("range"),
                 Attr("data-slot", "md-slider-input"),
@@ -239,16 +246,16 @@ public sealed class MdSlider : Component
                 Div(
                     Attr("data-slot", "md-slider-inactive"),
                     Attr("class", () => "absolute inset-x-0 mx-auto rounded-t-m3-full rounded-b-m3-xs bg-m3-secondary-container " + TrackThicknessV()),
-                    Style(() => "top:0;bottom:min(100%,calc(" + Pct().ToString() + "% + 8px))"),
+                    Style(() => "top:0;bottom:min(100%,calc(" + FmtNum(PctD()) + "% + 8px))"),
                     Span(Class("absolute inset-x-0 top-1.5 mx-auto size-1 rounded-m3-full bg-m3-primary"))),
                 Div(
                     Attr("data-slot", "md-slider-active"),
                     Attr("class", () => "absolute inset-x-0 bottom-0 mx-auto rounded-b-m3-full rounded-t-m3-xs bg-m3-primary " + TrackThicknessV()),
-                    Style(() => "height:max(0px,calc(" + Pct().ToString() + "% - 8px))")),
+                    Style(() => "height:max(0px,calc(" + FmtNum(PctD()) + "% - 8px))")),
                 Div(
                     Attr("data-slot", "md-slider-handle"),
                     Attr("class", () => "absolute inset-x-0 mx-auto h-1 rounded-m3-full bg-m3-primary transition-[height,box-shadow] duration-150 ease-m3-fast-effects motion-reduce:transition-none group-active/md-sl:h-0.5 group-has-[:focus-visible]/md-sl:ring-4 group-has-[:focus-visible]/md-sl:ring-m3-primary/35 " + ControlWidthV()),
-                    Style(() => "bottom:calc(" + Pct().ToString() + "% - 2px)"))),
+                    Style(() => "bottom:calc(" + FmtNum(PctD()) + "% - 2px)"))),
             Input(
                 Type("range"),
                 Attr("data-slot", "md-slider-input"),
@@ -282,8 +289,14 @@ public sealed class MdSlider : Component
                 () => ShowValue.Value,
                 () => Span(
                     Attr("data-slot", "md-slider-value"),
-                    Class("min-w-9 shrink-0 text-center text-sm font-medium text-m3-on-surface-variant tabular-nums"),
-                    Text(() => FmtNum(Math.Clamp(active.Value, Min.Value, Max.Value))))));
+                    Class("w-11 shrink-0 text-center text-sm font-medium text-m3-on-surface-variant tabular-nums"),
+                    Text(() =>
+                    {
+                        var v = Math.Clamp(active.Value, Min.Value, Max.Value);
+                        return Step.Value >= 1.0
+                            ? ((int)Math.Round(v)).ToString(System.Globalization.CultureInfo.InvariantCulture)
+                            : FmtNum(v);
+                    }))));
     }
 
     private static string FmtNum(double v) =>

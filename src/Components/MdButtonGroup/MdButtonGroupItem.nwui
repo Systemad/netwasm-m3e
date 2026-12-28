@@ -1,4 +1,4 @@
-@namespace NetWasmBlueprint
+@namespace NetWasm.M3E
 @* An individual selectable button inside an MdButtonGroup with M3 Expressive connected/standard corner morphing. *@
 <button type="button"
         role="radio"

@@ -1,4 +1,4 @@
-@namespace NetWasmBlueprint
+@namespace NetWasm.M3E
 @using System
 @* Material Design 3 Expressive binary switch (52x32 track, 16px/24px/28px spring-animated handle, optional selected/unselected icons, 40px state layer). *@
 <button type="button"
@@ -85,10 +85,10 @@
             ? "border-m3-primary bg-m3-primary"
             : "border-m3-outline bg-m3-surface-container-highest");
 
-    /// <summary>Computes the sliding handle wrapper classes with fast-spatial spring physics and RTL mirroring.</summary>
+    /// <summary>Computes the sliding handle wrapper classes with crisp deceleration and RTL mirroring.</summary>
     public static string ThumbWrapperClasses(bool isChecked) =>
         "pointer-events-none relative flex size-7 items-center justify-center " +
-        "transition-transform duration-350 ease-m3-fast-spatial motion-reduce:transition-none " +
+        "transition-[transform,translate] duration-250 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none " +
         (isChecked
             ? "translate-x-5 rtl:-translate-x-5"
             : "translate-x-0");
@@ -105,7 +105,7 @@
         var mode = NormalizeIcons(icons);
         var baseClasses =
             "relative inline-flex items-center justify-center rounded-m3-full " +
-            "transition-[width,height,background-color,color] duration-350 ease-m3-fast-spatial motion-reduce:transition-none " +
+            "transition-[width,height,background-color,color] duration-150 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none " +
             "group-active/md-switch:size-7";
 
         if (isChecked)

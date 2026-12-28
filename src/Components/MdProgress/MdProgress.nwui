@@ -1,4 +1,4 @@
-@namespace NetWasmBlueprint
+@namespace NetWasm.M3E
 @using System
 @using System.Text
 @* Material Design 3 Expressive progress indicator supporting linear and circular shapes, 1:1 pixel flat and wavy variants, customizable thickness, center slot content, and M3 two-segment indeterminate motion. *@
@@ -101,12 +101,12 @@
                 <div class="relative flex h-full w-full items-center overflow-hidden">
                     <div class="w-full rounded-m3-full bg-m3-secondary-container" style="@(LinearTrackStyle())"></div>
                     <div data-slot="md-progress-active"
-                         class="absolute inset-y-0 flex items-center overflow-hidden bg-m3-surface motion-safe:animate-[m3-progress-indeterminate-primary_2.1s_linear_infinite]">
+                         class="absolute inset-y-0 flex items-center overflow-hidden rounded-m3-full bg-m3-surface motion-safe:animate-[m3-progress-indeterminate-primary_2.6s_linear_infinite] motion-reduce:start-0 motion-reduce:w-1/2">
                         <svg width="1200"
                              height="@(LinearWavyHeight())"
                              viewBox="@(LinearWavyViewBox())"
                              aria-hidden="true"
-                             class="block shrink-0 text-m3-primary motion-safe:animate-[m3-wave-slide-24_0.8s_linear_infinite]">
+                             class="block shrink-0 text-m3-primary motion-safe:animate-[m3-wave-slide-24_1.6s_linear_infinite]">
                             <path d="@(LinearWavePath(24))"
                                   fill="none"
                                   stroke="currentColor"
@@ -114,12 +114,12 @@
                                   stroke-linecap="round"></path>
                         </svg>
                     </div>
-                    <div class="absolute inset-y-0 flex items-center overflow-hidden bg-m3-surface motion-safe:animate-[m3-progress-indeterminate-secondary_2.1s_linear_1.15s_infinite_backwards]">
+                    <div class="absolute inset-y-0 flex items-center overflow-hidden rounded-m3-full bg-m3-surface motion-safe:animate-[m3-progress-indeterminate-secondary_2.6s_linear_1.35s_infinite_backwards]">
                         <svg width="1200"
                              height="@(LinearWavyHeight())"
                              viewBox="@(LinearWavyViewBox())"
                              aria-hidden="true"
-                             class="block shrink-0 text-m3-primary motion-safe:animate-[m3-wave-slide-24_0.8s_linear_infinite]">
+                             class="block shrink-0 text-m3-primary motion-safe:animate-[m3-wave-slide-24_1.6s_linear_infinite]">
                             <path d="@(LinearWavePath(24))"
                                   fill="none"
                                   stroke="currentColor"
@@ -132,7 +132,7 @@
                 <div class="flex h-full w-full items-center gap-1.5">
                     @if ((ComputePercent(Value.Value, Max.Value) ?? 0) > 0) {
                         <div data-slot="md-progress-active"
-                             class="relative flex h-full shrink-0 items-center overflow-hidden"
+                             class="relative flex h-full shrink-0 items-center overflow-hidden rounded-m3-full"
                              style="@(ActiveWidthStyle())">
                             @if (ShouldFlattenLinearWave()) {
                                 <div class="w-full rounded-m3-full bg-m3-primary" style="@(LinearTrackStyle())"></div>
@@ -141,7 +141,7 @@
                                      height="@(LinearWavyHeight())"
                                      viewBox="@(LinearWavyViewBox())"
                                      aria-hidden="true"
-                                     class="block shrink-0 text-m3-primary motion-safe:animate-[m3-wave-slide-40_1s_linear_infinite]">
+                                     class="block shrink-0 text-m3-primary motion-safe:animate-[m3-wave-slide-40_1.6s_linear_infinite]">
                                     <path d="@(LinearWavePath(40))"
                                           fill="none"
                                           stroke="currentColor"
@@ -164,8 +164,8 @@
             @if (Value.Value is null) {
                 <div class="relative h-full w-full overflow-hidden rounded-m3-full bg-m3-secondary-container">
                     <div data-slot="md-progress-active"
-                         class="absolute inset-y-0 rounded-m3-full bg-m3-primary motion-safe:animate-[m3-progress-indeterminate-primary_2.1s_linear_infinite] motion-reduce:start-0 motion-reduce:w-1/2"></div>
-                    <div class="absolute inset-y-0 rounded-m3-full bg-m3-primary motion-safe:animate-[m3-progress-indeterminate-secondary_2.1s_linear_1.15s_infinite_backwards]"></div>
+                         class="absolute inset-y-0 rounded-m3-full bg-m3-primary motion-safe:animate-[m3-progress-indeterminate-primary_2.6s_linear_infinite] motion-reduce:start-0 motion-reduce:w-1/2"></div>
+                    <div class="absolute inset-y-0 rounded-m3-full bg-m3-primary motion-safe:animate-[m3-progress-indeterminate-secondary_2.6s_linear_1.35s_infinite_backwards]"></div>
                 </div>
             } else {
                 <div class="flex h-full w-full items-center gap-1.5">

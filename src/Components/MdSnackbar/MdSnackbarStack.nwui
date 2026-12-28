@@ -1,0 +1,148 @@
+@namespace NetWasm.M3E
+@using System
+@using System.Globalization
+@* Renders multiple MdSnackbar notifications driven by an MdSnackbarQueue in either vertical "stack" or overlapping "overlap" deck layout. *@
+<div data-slot="md-snackbar-stack"
+     data-layout="@(NormalizeLayout(Layout.Value))"
+     data-position="@(Inline.Value ? "inline" : NormalizePosition(Position.Value))"
+     data-expanded="@(expanded.Value ? "true" : "false")"
+     class="@(Classes(Inline.Value, Position.Value, Layout.Value))"
+     @onmouseenter="() => expanded.Value = true"
+     @onmouseleave="() => expanded.Value = false"
+     @onfocusin="() => expanded.Value = true"
+     @onfocusout="() => expanded.Value = false"
+     @attributes="Attributes">
+    @foreach (var entry in IndexedItems())
+    {
+        <div @key="entry.Item.Id"
+             data-slot="md-snackbar-stack-item"
+             class="pointer-events-auto relative w-full max-w-md transition-[margin-top,transform,opacity] duration-250 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none"
+             style="@(ItemStyle(entry.Index, entry.Count))">
+            <MdSnackbar Message="@(entry.Item.Message)"
+                        ActionLabel="@(entry.Item.ActionLabel)"
+                        ShowClose="@(entry.Item.ShowClose)"
+                        OnAction="@(() => { entry.Item.OnAction?.Invoke(); Queue?.Dismiss(entry.Item.Id); })"
+                        OnDismiss="@(() => Queue?.Dismiss(entry.Item.Id))" />
+        </div>
+    }
+</div>
+
+@prop string Position = "bottom-end";
+@prop string Layout = "stack";
+@prop bool Inline = false;
+
+@code {
+    /// <summary>Supported stacking <see cref="Layout"/> modes.</summary>
+    public static class Layouts
+    {
+        /// <summary>Vertical list with spacing between each snackbar.</summary>
+        public const string Stack = "stack";
+        /// <summary>Overlapping card deck stacked on top of each other; fans out smoothly on hover or focus.</summary>
+        public const string Overlap = "overlap";
+    }
+
+    /// <summary>Supported viewport <see cref="Position"/> presets when <see cref="Inline"/> is false.</summary>
+    public static class Positions
+    {
+        public const string BottomEnd = "bottom-end";
+        public const string BottomCenter = "bottom-center";
+        public const string BottomStart = "bottom-start";
+        public const string TopEnd = "top-end";
+        public const string TopCenter = "top-center";
+    }
+
+    /// <summary>Reactive snackbar queue supplying stacked items.</summary>
+    public MdSnackbarQueue? Queue { get; set; }
+
+    private readonly Signal<bool> expanded = new(false);
+
+    private readonly struct IndexedSnackbar
+    {
+        public MdSnackbarItem Item { get; }
+        public int Index { get; }
+        public int Count { get; }
+
+        public IndexedSnackbar(MdSnackbarItem item, int index, int count)
+        {
+            Item = item;
+            Index = index;
+            Count = count;
+        }
+    }
+
+    private IndexedSnackbar[] IndexedItems()
+    {
+        if (Queue is null) return Array.Empty<IndexedSnackbar>();
+        var items = Queue.Items.Value;
+        var count = items.Count;
+        if (count == 0) return Array.Empty<IndexedSnackbar>();
+        var result = new IndexedSnackbar[count];
+        for (var i = 0; i < count; i++)
+        {
+            result[i] = new IndexedSnackbar(items[i], i, count);
+        }
+        return result;
+    }
+
+    /// <summary>Normalizes stacking layout mode.</summary>
+    public static string NormalizeLayout(string? layout) => layout switch
+    {
+        "overlap" => Layouts.Overlap,
+        _ => Layouts.Stack,
+    };
+
+    /// <summary>Normalizes viewport position preset.</summary>
+    public static string NormalizePosition(string? pos) => pos switch
+    {
+        "bottom-center" => Positions.BottomCenter,
+        "bottom-start" => Positions.BottomStart,
+        "top-end" => Positions.TopEnd,
+        "top-center" => Positions.TopCenter,
+        _ => Positions.BottomEnd,
+    };
+
+    private string ItemStyle(int index, int count)
+    {
+        var isOverlap = NormalizeLayout(Layout.Value) == Layouts.Overlap;
+        if (!isOverlap)
+        {
+            return index > 0 ? "margin-top:8px;" : "";
+        }
+
+        // Newest item (index == count - 1) sits in front with depth = 0.
+        var depth = (count - 1) - index;
+        var zIndex = index + 1;
+        if (expanded.Value)
+        {
+            var mt = index > 0 ? "8px" : "0px";
+            return $"z-index:{zIndex};margin-top:{mt};transform:scale(1);opacity:1;";
+        }
+
+        var marginTop = index > 0 ? "-38px" : "0px";
+        var scale = Math.Max(0.84, 1.0 - (depth * 0.05));
+        var opacity = Math.Max(0.55, 1.0 - (depth * 0.12));
+        return string.Format(
+            CultureInfo.InvariantCulture,
+            "z-index:{0};margin-top:{1};transform:scale({2:0.##});opacity:{3:0.##};transform-origin:bottom center;",
+            zIndex, marginTop, scale, opacity);
+    }
+
+    /// <summary>Computes container classes for inline or viewport-fixed snackbar stacks.</summary>
+    public static string Classes(bool inline = false, string? position = "bottom-end", string? layout = "stack")
+    {
+        if (inline)
+        {
+            return "flex w-full max-w-md flex-col";
+        }
+
+        var posCls = NormalizePosition(position) switch
+        {
+            Positions.BottomCenter => "bottom-4 start-1/2 -translate-x-1/2 rtl:translate-x-1/2 items-center",
+            Positions.BottomStart => "bottom-4 start-4 items-start",
+            Positions.TopEnd => "top-20 end-4 items-end",
+            Positions.TopCenter => "top-20 start-1/2 -translate-x-1/2 rtl:translate-x-1/2 items-center",
+            _ => "bottom-4 end-4 items-end",
+        };
+        return $"pointer-events-none fixed z-50 flex w-[calc(100vw-2rem)] max-w-md flex-col {posCls}";
+    }
+}

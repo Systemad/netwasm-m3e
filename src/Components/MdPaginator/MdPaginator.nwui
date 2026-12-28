@@ -1,4 +1,4 @@
-@namespace NetWasmBlueprint
+@namespace NetWasm.M3E
 @using System
 @* Material Design 3 paginator with item range readout and first/previous/next/last controls. *@
 <nav data-slot="md-paginator"

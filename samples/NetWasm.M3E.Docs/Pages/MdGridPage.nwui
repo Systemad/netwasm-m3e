@@ -1,0 +1,127 @@
+@namespace NetWasm.M3E.Docs.Pages
+@using NetWasm.M3E
+@using NetWasm.M3E.Docs.Shared
+<DocPage RegistryName="mdgrid" Title="Grid">
+    <Example Title="Responsive columns" Source="@ResponsiveSource">
+        <MdGrid Cols="@(1)" Sm="@(2)" Md="@(3)" Xl="@(4)" Gap="md" data-testid="md-grid-responsive">
+            <MdSurface Tone="low" Outlined="@(true)">Column 1</MdSurface>
+            <MdSurface Tone="low" Outlined="@(true)">Column 2</MdSurface>
+            <MdSurface Tone="low" Outlined="@(true)">Column 3</MdSurface>
+            <MdSurface Tone="low" Outlined="@(true)">Column 4</MdSurface>
+            <MdSurface Tone="low" Outlined="@(true)">Column 5</MdSurface>
+            <MdSurface Tone="low" Outlined="@(true)">Column 6</MdSurface>
+        </MdGrid>
+    </Example>
+
+    <Example Title="Auto-fit responsive card grid (AutoFit + MinChildWidth)" Source="@AutoFitSource">
+        <MdGrid AutoFit="@(true)" MinChildWidth="180px" Gap="md" data-testid="md-grid-autofit">
+            <MdCard Variant="elevated" Shape="lg">
+                <h3 class="text-sm font-semibold">Card 1</h3>
+                <p class="text-xs text-m3-on-surface-variant">Reflows automatically without breakpoints.</p>
+            </MdCard>
+            <MdCard Variant="elevated" Shape="lg">
+                <h3 class="text-sm font-semibold">Card 2</h3>
+                <p class="text-xs text-m3-on-surface-variant">Min width 180px per track.</p>
+            </MdCard>
+            <MdCard Variant="elevated" Shape="lg">
+                <h3 class="text-sm font-semibold">Card 3</h3>
+                <p class="text-xs text-m3-on-surface-variant">Safely clamps to 100% on narrow mobile.</p>
+            </MdCard>
+            <MdCard Variant="elevated" Shape="lg">
+                <h3 class="text-sm font-semibold">Card 4</h3>
+                <p class="text-xs text-m3-on-surface-variant">Equal-width fractional tracks.</p>
+            </MdCard>
+        </MdGrid>
+    </Example>
+
+    <Example Title="Asymmetric spans & full-width header" Source="@SpansSource">
+        <MdGrid Cols="@(1)" Md="@(12)" Gap="md" data-testid="md-grid-spans">
+            <MdGridItem Full="@(true)">
+                <MdSurface Tone="primary">Full-width header (Full="true")</MdSurface>
+            </MdGridItem>
+            <MdGridItem MdColSpan="@(8)">
+                <MdSurface Tone="default" Expand="@(true)">Main content (MdColSpan="8")</MdSurface>
+            </MdGridItem>
+            <MdGridItem MdColSpan="@(4)">
+                <MdSurface Tone="high" Expand="@(true)">Sidebar (MdColSpan="4")</MdSurface>
+            </MdGridItem>
+        </MdGrid>
+    </Example>
+
+    <Example Title="Item alignment & justification" Source="@JustifySource">
+        <MdGrid Cols="@(3)" Gap="md" Align="center" Justify="center">
+            <MdBadge Variant="primary" Label="Centered 1" />
+            <MdBadge Variant="secondary" Label="Centered 2" />
+            <MdBadge Variant="tertiary" Label="Centered 3" />
+        </MdGrid>
+    </Example>
+
+    <ApiTable Title="MdGrid Props" Rows="@GridProps" />
+    <ApiTable Title="MdGridItem Props" Rows="@ItemProps" />
+</DocPage>
+
+@code {
+    private static readonly ApiTable.ApiRow[] GridProps =
+    [
+        new("Cols", "int", "1", "Base column count (1..12)."),
+        new("Sm", "int?", "null", "Columns at sm breakpoint (1..12)."),
+        new("Md", "int?", "null", "Columns at md breakpoint (1..12)."),
+        new("Lg", "int?", "null", "Columns at lg breakpoint (1..12)."),
+        new("Xl", "int?", "null", "Columns at xl breakpoint (1..12)."),
+        new("AutoFit", "bool", "false", "Uses CSS repeat(auto-fit, minmax(min(100%, MinChildWidth), 1fr)) for breakpoint-free responsive grids."),
+        new("MinChildWidth", "string", "\"220px\"", "Minimum track width when AutoFit is true (e.g. \"180px\", \"16rem\")."),
+        new("Gap", "string", "\"md\"", "Grid gap: none, xs, sm, md, lg, xl."),
+        new("Align", "string", "\"stretch\"", "Cross-axis alignment: start, center, end, stretch."),
+        new("Justify", "string", "\"stretch\"", "Inline-axis item justification: start, center, end, stretch."),
+        new("Padding", "string?", "null", "Optional M3 4dp padding: none, xs, sm, md, lg, xl."),
+    ];
+
+    private static readonly ApiTable.ApiRow[] ItemProps =
+    [
+        new("ColSpan", "int?", "null", "Base column span (1..12)."),
+        new("SmColSpan", "int?", "null", "Column span at sm breakpoint (1..12)."),
+        new("MdColSpan", "int?", "null", "Column span at md breakpoint (1..12)."),
+        new("LgColSpan", "int?", "null", "Column span at lg breakpoint (1..12)."),
+        new("XlColSpan", "int?", "null", "Column span at xl breakpoint (1..12)."),
+        new("RowSpan", "int?", "null", "Row span (1..6)."),
+        new("Full", "bool", "false", "Spans all columns (col-span-full)."),
+    ];
+
+    private const string ResponsiveSource = """
+        <MdGrid Cols="@(1)" Sm="@(2)" Md="@(3)" Xl="@(4)" Gap="md">
+            <MdSurface Tone="low" Outlined="@(true)">Column 1</MdSurface>
+            <MdSurface Tone="low" Outlined="@(true)">Column 2</MdSurface>
+            <MdSurface Tone="low" Outlined="@(true)">Column 3</MdSurface>
+        </MdGrid>
+        """;
+
+    private const string AutoFitSource = """
+        <MdGrid AutoFit="@(true)" MinChildWidth="180px" Gap="md">
+            <MdCard Variant="elevated" Shape="lg">Card 1</MdCard>
+            <MdCard Variant="elevated" Shape="lg">Card 2</MdCard>
+            <MdCard Variant="elevated" Shape="lg">Card 3</MdCard>
+        </MdGrid>
+        """;
+
+    private const string SpansSource = """
+        <MdGrid Cols="@(1)" Md="@(12)" Gap="md">
+            <MdGridItem Full="@(true)">
+                <MdSurface Tone="primary">Full-width header</MdSurface>
+            </MdGridItem>
+            <MdGridItem MdColSpan="@(8)">
+                <MdSurface Tone="default" Expand="@(true)">Main content</MdSurface>
+            </MdGridItem>
+            <MdGridItem MdColSpan="@(4)">
+                <MdSurface Tone="high" Expand="@(true)">Sidebar</MdSurface>
+            </MdGridItem>
+        </MdGrid>
+        """;
+
+    private const string JustifySource = """
+        <MdGrid Cols="@(3)" Gap="md" Align="center" Justify="center">
+            <MdBadge Variant="primary" Label="Centered 1" />
+            <MdBadge Variant="secondary" Label="Centered 2" />
+            <MdBadge Variant="tertiary" Label="Centered 3" />
+        </MdGrid>
+        """;
+}

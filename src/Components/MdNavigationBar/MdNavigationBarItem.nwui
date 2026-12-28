@@ -1,4 +1,4 @@
-@namespace NetWasmBlueprint
+@namespace NetWasm.M3E
 @using System
 @* Single destination inside an MdNavigationBar with a 64x32dp M3 active indicator pill and optional badge slot. *@
 <button type="button"

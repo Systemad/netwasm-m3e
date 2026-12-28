@@ -1,4 +1,4 @@
-@namespace NetWasmBlueprint
+@namespace NetWasm.M3E
 @using System
 @* Material Design 3 radio group container managing single selection across MdRadio items. *@
 <div role="radiogroup"
@@ -12,7 +12,7 @@
 @prop bool Disabled = false;
 
 @code {
-    internal static readonly Context<MdRadioGroup?> Current = new("NetWasmBlueprint.MdRadioGroup", null);
+    internal static readonly Context<MdRadioGroup?> Current = new("NetWasm.M3E.MdRadioGroup", null);
 
     /// <summary>Controlled selected value signal.</summary>
     public Signal<string?>? Value { get; set; }

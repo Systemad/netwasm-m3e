@@ -1,0 +1,96 @@
+@namespace NetWasm.M3E.Docs.Pages
+@using NetWasm.M3E
+@using NetWasm.M3E.Docs.Shared
+<DocPage RegistryName="mdstack" Title="Stack">
+    <Example Title="MdVStack (vertical)" Source="@VStackSource">
+        <MdVStack Gap="sm" FullWidth="@(true)" data-testid="md-vstack-demo">
+            <MdSurface Tone="low" Outlined="@(true)">Row 1</MdSurface>
+            <MdSurface Tone="low" Outlined="@(true)">Row 2</MdSurface>
+            <MdSurface Tone="low" Outlined="@(true)">Row 3</MdSurface>
+        </MdVStack>
+    </Example>
+
+    <Example Title="MdHStack with MdSpacer & MdStackItem" Source="@HStackSource">
+        <MdSurface Tone="low" Outlined="@(true)" Expand="@(true)">
+            <MdHStack Gap="sm" FullWidth="@(true)" data-testid="md-hstack-demo">
+                <MdAvatar Fallback="NW" />
+                <MdStackItem Grow="@(true)">
+                    <p class="truncate text-sm font-medium">NetWasm M3E</p>
+                    <p class="truncate text-xs text-m3-on-surface-variant">MdStackItem Grow="true" fills leftover space</p>
+                </MdStackItem>
+                <MdButton Variant="tonal" Size="xs">Follow</MdButton>
+            </MdHStack>
+        </MdSurface>
+        <MdSurface Tone="low" Outlined="@(true)" Expand="@(true)">
+            <MdHStack Gap="sm" FullWidth="@(true)">
+                <MdBadge Variant="primary" Label="Start" />
+                <MdSpacer />
+                <MdBadge Variant="tertiary" Label="End (pushed by MdSpacer)" />
+            </MdHStack>
+        </MdSurface>
+    </Example>
+
+    <Example Title="Unified MdStack with Direction & Justify" Source="@StackSource">
+        <MdStack Direction="horizontal" Gap="md" Align="center" Justify="between" FullWidth="@(true)" Wrap="@(true)" data-testid="md-stack-demo">
+            <MdButton Variant="filled" Size="sm">Primary</MdButton>
+            <MdButton Variant="tonal" Size="sm">Secondary</MdButton>
+            <MdButton Variant="outlined" Size="sm">Tertiary</MdButton>
+        </MdStack>
+    </Example>
+
+    <ApiTable Title="MdStack / MdHStack / MdVStack Props" Rows="@StackProps" />
+    <ApiTable Title="MdStackItem Props" Rows="@ItemProps" />
+</DocPage>
+
+@code {
+    private static readonly ApiTable.ApiRow[] StackProps =
+    [
+        new("Direction", "string", "\"vertical\"", "MdStack only: vertical or horizontal."),
+        new("Gap", "string", "\"md\"", "Spacing between items: none, xs, sm, md, lg, xl."),
+        new("Align", "string", "\"stretch\" / \"center\"", "Cross-axis alignment: start, center, end, stretch, baseline. MdHStack defaults to center."),
+        new("Justify", "string", "\"start\"", "Main-axis justification: start, center, end, between, around, evenly."),
+        new("Wrap", "bool", "false", "Allows items to wrap onto multiple lines."),
+        new("FullWidth", "bool", "false", "Stretches stack to w-full."),
+        new("Inline", "bool", "false", "Uses inline-flex instead of flex."),
+        new("Padding", "string?", "null", "Optional M3 4dp padding: none, xs, sm, md, lg, xl."),
+    ];
+
+    private static readonly ApiTable.ApiRow[] ItemProps =
+    [
+        new("Grow", "bool", "false", "Applies min-w-0 flex-1 so the item fills remaining space."),
+        new("Shrink", "bool", "true", "Set false to apply shrink-0."),
+        new("AlignSelf", "string", "\"auto\"", "Overrides parent Align: auto, start, center, end, stretch, baseline."),
+    ];
+
+    private const string VStackSource = """
+        <MdVStack Gap="sm" FullWidth="@(true)">
+            <MdSurface Tone="low" Outlined="@(true)">Row 1</MdSurface>
+            <MdSurface Tone="low" Outlined="@(true)">Row 2</MdSurface>
+            <MdSurface Tone="low" Outlined="@(true)">Row 3</MdSurface>
+        </MdVStack>
+        """;
+
+    private const string HStackSource = """
+        <MdHStack Gap="sm" FullWidth="@(true)">
+            <MdAvatar Fallback="NW" />
+            <MdStackItem Grow="@(true)">
+                <p class="truncate text-sm font-medium">NetWasm M3E</p>
+            </MdStackItem>
+            <MdButton Variant="tonal" Size="xs">Follow</MdButton>
+        </MdHStack>
+
+        <MdHStack Gap="sm" FullWidth="@(true)">
+            <MdBadge Variant="primary" Label="Start" />
+            <MdSpacer />
+            <MdBadge Variant="tertiary" Label="End" />
+        </MdHStack>
+        """;
+
+    private const string StackSource = """
+        <MdStack Direction="horizontal" Gap="md" Align="center" Justify="between" FullWidth="@(true)" Wrap="@(true)">
+            <MdButton Variant="filled" Size="sm">Primary</MdButton>
+            <MdButton Variant="tonal" Size="sm">Secondary</MdButton>
+            <MdButton Variant="outlined" Size="sm">Tertiary</MdButton>
+        </MdStack>
+        """;
+}

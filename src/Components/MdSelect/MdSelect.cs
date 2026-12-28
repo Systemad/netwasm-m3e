@@ -4,7 +4,7 @@ using NetWasm.UI.Reactive;
 using static NetWasm.UI.Html;
 using P = NetWasm.UI.Primitives;
 
-namespace NetWasmBlueprint;
+namespace NetWasm.M3E;
 
 /// <summary>
 /// Material Design 3 Expressive select powered by <c>NwUi.Primitives</c> <c>Select</c> (keyboard navigation, typeahead, form integration).
@@ -28,7 +28,7 @@ public sealed class MdSelect : Component
     public Prop<bool> Error { get; set; } = false;
     public Prop<string?> SupportingText { get; set; }
 
-    internal static readonly Context<MdSelect?> Context = new("NetWasmBlueprint.MdSelect", null);
+    internal static readonly Context<MdSelect?> Context = new("NetWasm.M3E.MdSelect", null);
     private Signal<string?>? local;
     private Signal<string?> Active => Value ?? (local ??= new Signal<string?>(DefaultValue));
 

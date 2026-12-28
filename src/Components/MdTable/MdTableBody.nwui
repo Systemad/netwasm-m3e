@@ -1,4 +1,4 @@
-@namespace NetWasmBlueprint
+@namespace NetWasm.M3E
 @* Table body section (<tbody/>) with M3 outline-variant row dividers. *@
 <tbody data-slot="md-table-body"
        class="divide-y divide-m3-outline-variant/60"

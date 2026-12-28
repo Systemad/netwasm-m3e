@@ -4,7 +4,7 @@ using NetWasm.UI.Reactive;
 using static NetWasm.UI.Html;
 using P = NetWasm.UI.Primitives;
 
-namespace NetWasmBlueprint;
+namespace NetWasm.M3E;
 
 /// <summary>
 /// Material Design 3 Expressive confirmation and destructive alert dialog powered by <c>NwUi.Primitives</c> <c>AlertDialog</c>.

@@ -1,4 +1,4 @@
-@namespace NetWasmBlueprint
+@namespace NetWasm.M3E
 @using System
 @* Material Design 3 primary and secondary tab container. Compose with MdTabsList, MdTab, and MdTabPanel. *@
 <div data-slot="md-tabs"
@@ -27,7 +27,7 @@
         public const string Bottom = "bottom";
     }
 
-    internal static readonly Context<MdTabs?> Current = new("NetWasmBlueprint.MdTabs", null);
+    internal static readonly Context<MdTabs?> Current = new("NetWasm.M3E.MdTabs", null);
 
     /// <summary>Controlled active tab value signal.</summary>
     public Signal<string?>? Value { get; set; }

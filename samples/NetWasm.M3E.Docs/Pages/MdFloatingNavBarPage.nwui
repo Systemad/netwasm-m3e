@@ -1,0 +1,227 @@
+@namespace NetWasm.M3E.Docs.Pages
+@using NetWasm.M3E
+@using NetWasm.M3E.Docs.Shared
+@using NwUi.Icons
+<DocPage RegistryName="mdfloatingnavbar" Title="Floating Nav Bar">
+    <Example Title="Floating pill tabs (traveling indicator)" Source="@PixelSource">
+        <div class="flex w-full flex-col items-center gap-6">
+            <MdFloatingNavBar Value="@pixelTab" LabelMode="always" Label="Appearance tabs" data-testid="md-floating-nav-pixel">
+                <MdFloatingNavBarItem Value="style" Label="Style">
+                    <template slot="Icon"><Icon Of="@Lucide.Clock" /></template>
+                </MdFloatingNavBarItem>
+                <MdFloatingNavBarItem Value="colour" Label="Colour">
+                    <template slot="Icon"><Icon Of="@Lucide.Palette" /></template>
+                </MdFloatingNavBarItem>
+                <MdFloatingNavBarItem Value="size" Label="Size">
+                    <template slot="Icon"><Icon Of="@Lucide.Maximize2" /></template>
+                </MdFloatingNavBarItem>
+            </MdFloatingNavBar>
+
+            <MdFloatingNavBar DefaultValue="wallpaper" LabelMode="always" Label="Colour source tabs">
+                <MdFloatingNavBarItem Value="wallpaper" Label="Wallpaper colours" />
+                <MdFloatingNavBarItem Value="other" Label="Other colours" />
+            </MdFloatingNavBar>
+        </div>
+    </Example>
+
+    <Example Title="Essentials icon-only + detached Search companion" Source="@EssentialsSource">
+        <div class="flex w-full flex-col items-center gap-4">
+            @if (searchOpen.Value) {
+                <div class="flex w-full max-w-sm items-center gap-2 rounded-m3-full bg-m3-surface-container-high px-4 py-2 shadow-m3-2">
+                    <Icon Of="@Lucide.Search" class="size-4 text-m3-on-surface-variant" />
+                    <input type="text"
+                           placeholder="Search destinations..."
+                           aria-label="Search destinations"
+                           value="@(searchQuery.Value)"
+                           @oninput="e => searchQuery.Value = e.Value ?? string.Empty"
+                           class="w-full bg-transparent text-sm text-m3-on-surface outline-none placeholder:text-m3-on-surface-variant" />
+                    <MdIconButton Variant="standard" Size="xs" aria-label="Close search" OnClick="@(() => { searchOpen.Value = false; searchQuery.Value = string.Empty; })">
+                        <Icon Of="@Lucide.X" />
+                    </MdIconButton>
+                </div>
+            }
+            <MdFloatingNavBar Value="@essentialsTab" LabelMode="none" Label="Essentials dock" data-testid="md-floating-nav-essentials">
+                <MdFloatingNavBarItem Value="home" Label="Home">
+                    <template slot="Icon"><Icon Of="@Lucide.House" /></template>
+                </MdFloatingNavBarItem>
+                <MdFloatingNavBarItem Value="widgets" Label="Widgets" BadgeDot="@(true)">
+                    <template slot="Icon"><Icon Of="@Lucide.LayoutGrid" /></template>
+                </MdFloatingNavBarItem>
+                <MdFloatingNavBarItem Value="tools" Label="Tools">
+                    <template slot="Icon"><Icon Of="@Lucide.Wrench" /></template>
+                </MdFloatingNavBarItem>
+                <MdFloatingNavBarItem Value="settings" Label="Settings">
+                    <template slot="Icon"><Icon Of="@Lucide.Settings" /></template>
+                </MdFloatingNavBarItem>
+                <template slot="Companion">
+                    <MdFloatingNavBarAction Shape="round"
+                                            Variant="surface"
+                                            Toggleable="@(true)"
+                                            Selected="@(new Prop<bool>(() => searchOpen.Value))"
+                                            aria-label="Toggle search"
+                                            OnClick="@(() => searchOpen.Value = !searchOpen.Value)">
+                        <Icon Of="@Lucide.Search" />
+                    </MdFloatingNavBarAction>
+                </template>
+            </MdFloatingNavBar>
+            <p class="text-xs text-m3-on-surface-variant">Active: <strong class="text-m3-on-surface">@(essentialsTab.Value)</strong> · Companion: round, matching surface color (morphs to squircle when active)</p>
+        </div>
+    </Example>
+
+    <Example Title="Active-expanding labels & Vibrant tone" Source="@VibrantSource">
+        <div class="flex w-full flex-col items-center gap-6">
+            <MdFloatingNavBar Value="@expandingTab" LabelMode="active" Tone="standard" Label="Active expanding standard">
+                <MdFloatingNavBarItem Value="inbox" Label="Inbox" BadgeCount="@(3)">
+                    <template slot="Icon"><Icon Of="@Lucide.Inbox" /></template>
+                </MdFloatingNavBarItem>
+                <MdFloatingNavBarItem Value="starred" Label="Starred">
+                    <template slot="Icon"><Icon Of="@Lucide.Star" /></template>
+                </MdFloatingNavBarItem>
+                <MdFloatingNavBarItem Value="sent" Label="Sent">
+                    <template slot="Icon"><Icon Of="@Lucide.Send" /></template>
+                </MdFloatingNavBarItem>
+                <MdFloatingNavBarItem Value="archive" Label="Archive">
+                    <template slot="Icon"><Icon Of="@Lucide.Archive" /></template>
+                </MdFloatingNavBarItem>
+            </MdFloatingNavBar>
+
+            <MdFloatingNavBar Value="@vibrantTab" LabelMode="active" Tone="vibrant" Label="Active expanding vibrant">
+                <MdFloatingNavBarItem Value="inbox" Label="Inbox">
+                    <template slot="Icon"><Icon Of="@Lucide.Inbox" /></template>
+                </MdFloatingNavBarItem>
+                <MdFloatingNavBarItem Value="starred" Label="Starred">
+                    <template slot="Icon"><Icon Of="@Lucide.Star" /></template>
+                </MdFloatingNavBarItem>
+                <MdFloatingNavBarItem Value="sent" Label="Sent">
+                    <template slot="Icon"><Icon Of="@Lucide.Send" /></template>
+                </MdFloatingNavBarItem>
+                <template slot="Companion">
+                    <MdFloatingNavBarAction Shape="rounded" Variant="tertiary" aria-label="Compose">
+                        <Icon Of="@Lucide.Plus" />
+                    </MdFloatingNavBarAction>
+                </template>
+            </MdFloatingNavBar>
+        </div>
+    </Example>
+
+    <Example Title="Live bottom-floating viewport preview" Source="@FloatingSource">
+        <div class="flex flex-col items-center gap-3">
+            <MdButton Variant="tonal" OnClick="@(() => showFloating.Value = !showFloating.Value)">
+                @(showFloating.Value ? "Hide floating bar" : "Pin floating bar to bottom")
+            </MdButton>
+            @if (showFloating.Value) {
+                <MdFloatingNavBar Value="@pixelTab" Floating="@(true)" LabelMode="active" Tone="standard" Label="Live floating preview">
+                    <MdFloatingNavBarItem Value="style" Label="Style">
+                        <template slot="Icon"><Icon Of="@Lucide.Clock" /></template>
+                    </MdFloatingNavBarItem>
+                    <MdFloatingNavBarItem Value="colour" Label="Colour">
+                        <template slot="Icon"><Icon Of="@Lucide.Palette" /></template>
+                    </MdFloatingNavBarItem>
+                    <MdFloatingNavBarItem Value="size" Label="Size">
+                        <template slot="Icon"><Icon Of="@Lucide.Maximize2" /></template>
+                    </MdFloatingNavBarItem>
+                    <template slot="Companion">
+                        <MdFloatingNavBarAction Shape="round" Variant="surface" aria-label="Dismiss floating bar" OnClick="@(() => showFloating.Value = false)">
+                            <Icon Of="@Lucide.X" />
+                        </MdFloatingNavBarAction>
+                    </template>
+                </MdFloatingNavBar>
+            }
+        </div>
+    </Example>
+
+    <ApiTable Title="MdFloatingNavBar Props" Rows="@BarProps" />
+    <ApiTable Title="MdFloatingNavBarItem Props" Rows="@ItemProps" />
+    <ApiTable Title="MdFloatingNavBarAction Props" Rows="@ActionProps" />
+</DocPage>
+
+@code {
+    private readonly Signal<string> pixelTab = new("style");
+    private readonly Signal<string> essentialsTab = new("home");
+    private readonly Signal<string> expandingTab = new("inbox");
+    private readonly Signal<string> vibrantTab = new("inbox");
+    private readonly Signal<bool> searchOpen = new(false);
+    private readonly Signal<string> searchQuery = new("");
+    private readonly Signal<bool> showFloating = new(false);
+
+    private static readonly ApiTable.ApiRow[] BarProps =
+    [
+        new("Value", "Signal<string>?", "null", "Controlled active item value."),
+        new("DefaultValue", "string", "\"\"", "Initial active value when uncontrolled."),
+        new("OnValueChange", "Action<string>?", "null", "Callback when the active destination changes."),
+        new("Tone", "string", "\"standard\"", "Container palette: standard (surface-container-high) or vibrant (primary-container)."),
+        new("LabelMode", "string", "\"active\"", "Label visibility: active (expands on active item), always (Pixel style), or none (icon-only)."),
+        new("ActiveIconOnly", "bool", "false", "When true with LabelMode=\"always\", hides icons on inactive items (Pixel style)."),
+        new("Floating", "bool", "false", "Pins the bar to fixed bottom-4 inset-x-0 z-40 over page content."),
+        new("MobileOnly", "bool", "false", "Applies md:hidden so the bar only renders on mobile viewports."),
+        new("Label", "string", "\"Floating navigation\"", "Accessible aria-label for the <nav> landmark."),
+        new("Companion", "Slot?", "null", "Optional detached companion button/FAB/search rendered beside the floating pill."),
+    ];
+
+    private static readonly ApiTable.ApiRow[] ItemProps =
+    [
+        new("Value", "string", "\"\"", "Unique destination key."),
+        new("Label", "string", "\"\"", "Visible text label (and aria-label in icon-only mode)."),
+        new("Icon", "Slot?", "null", "Leading/center icon slot (<template slot=\"Icon\">)."),
+        new("BadgeCount", "int?", "null", "Optional numeric badge on the icon."),
+        new("BadgeDot", "bool", "false", "Optional small indicator dot on the icon."),
+        new("Disabled", "bool", "false", "Disables interaction at 38% opacity."),
+    ];
+
+    private static readonly ApiTable.ApiRow[] ActionProps =
+    [
+        new("Shape", "string", "\"round\"", "Button shape: round (circle, morphs to squircle on active/press) or rounded (squircle)."),
+        new("Variant", "string", "\"surface\"", "Color token: surface (matches navbar), primary, secondary, tertiary, or filled."),
+        new("Selected", "bool", "false", "Toggled/active state (morphs shape and applies secondary-container tint)."),
+        new("Toggleable", "bool", "false", "Emits aria-pressed for toggle actions like Search."),
+        new("Disabled", "bool", "false", "Disables interaction at 38% opacity."),
+        new("OnClick", "Action?", "null", "Click callback."),
+    ];
+
+    private const string PixelSource = """
+        <MdFloatingNavBar Value="@tab" LabelMode="always" ActiveIconOnly="@(true)">
+            <MdFloatingNavBarItem Value="style" Label="Style">
+                <template slot="Icon"><Icon Of="@Lucide.Clock" /></template>
+            </MdFloatingNavBarItem>
+            <MdFloatingNavBarItem Value="colour" Label="Colour">
+                <template slot="Icon"><Icon Of="@Lucide.Palette" /></template>
+            </MdFloatingNavBarItem>
+            <MdFloatingNavBarItem Value="size" Label="Size">
+                <template slot="Icon"><Icon Of="@Lucide.Maximize2" /></template>
+            </MdFloatingNavBarItem>
+        </MdFloatingNavBar>
+        """;
+
+    private const string EssentialsSource = """
+        <MdFloatingNavBar Value="@tab" LabelMode="none" MobileOnly="@(true)" Floating="@(true)">
+            <MdFloatingNavBarItem Value="home" Label="Home">
+                <template slot="Icon"><Icon Of="@Lucide.House" /></template>
+            </MdFloatingNavBarItem>
+            <MdFloatingNavBarItem Value="widgets" Label="Widgets" BadgeDot="@(true)">
+                <template slot="Icon"><Icon Of="@Lucide.LayoutGrid" /></template>
+            </MdFloatingNavBarItem>
+            <template slot="Companion">
+                <MdFloatingNavBarAction Shape="round" Variant="surface" Toggleable="@(true)" Selected="@searchOpen" aria-label="Toggle search" OnClick="@ToggleSearch">
+                    <Icon Of="@Lucide.Search" />
+                </MdFloatingNavBarAction>
+            </template>
+        </MdFloatingNavBar>
+        """;
+
+    private const string VibrantSource = """
+        <MdFloatingNavBar Value="@tab" LabelMode="active" Tone="vibrant">
+            <MdFloatingNavBarItem Value="inbox" Label="Inbox">
+                <template slot="Icon"><Icon Of="@Lucide.Inbox" /></template>
+            </MdFloatingNavBarItem>
+            <template slot="Companion">
+                <MdFab Variant="primary" Size="md" aria-label="Compose"><Icon Of="@Lucide.Plus" /></MdFab>
+            </template>
+        </MdFloatingNavBar>
+        """;
+
+    private const string FloatingSource = """
+        <MdFloatingNavBar Value="@tab" Floating="@(true)" MobileOnly="@(true)" LabelMode="active">
+            ...
+        </MdFloatingNavBar>
+        """;
+}

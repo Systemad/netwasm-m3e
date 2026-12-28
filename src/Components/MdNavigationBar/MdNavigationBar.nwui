@@ -1,4 +1,4 @@
-@namespace NetWasmBlueprint
+@namespace NetWasm.M3E
 @using System
 @* Material Design 3 Expressive mobile bottom navigation bar. Compose with MdNavigationBarItem. *@
 <nav data-slot="md-navigation-bar"
@@ -9,7 +9,7 @@
 @prop string Label = "Navigation";
 
 @code {
-    internal static readonly Context<MdNavigationBar?> Current = new("NetWasmBlueprint.MdNavigationBar", null);
+    internal static readonly Context<MdNavigationBar?> Current = new("NetWasm.M3E.MdNavigationBar", null);
 
     /// <summary>Controlled active destination value signal.</summary>
     public Signal<string?>? Value { get; set; }

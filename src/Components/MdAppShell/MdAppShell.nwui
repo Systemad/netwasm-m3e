@@ -1,4 +1,4 @@
-@namespace NetWasmBlueprint
+@namespace NetWasm.M3E
 @* Material Design 3 adaptive application shell composing TopBar, NavigationRail (md+), NavigationBar (mobile), Main content, and optional FAB. *@
 <div data-slot="md-app-shell"
      data-contained="@(Contained.Value ? "true" : "false")"

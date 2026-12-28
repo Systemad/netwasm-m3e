@@ -1,0 +1,124 @@
+@namespace NetWasm.M3E.Docs.Pages
+@using NetWasm.M3E
+@using NetWasm.M3E.Docs.Shared
+@using NwUi.Icons
+<DocPage RegistryName="mdselect" Title="Select">
+    <Example Title="Outlined & filled M3 select (NwUi.Primitives)" Source="@BasicSource">
+        <div class="flex flex-wrap items-center gap-4">
+            <MdSelect Value="@scheme" data-testid="md-select-outlined">
+                <MdSelectTrigger Variant="outlined" aria-label="Color scheme">
+                    <MdSelectValue Placeholder="Choose scheme" />
+                </MdSelectTrigger>
+                <MdSelectContent>
+                    <MdSelectGroup>
+                        <MdSelectLabel>Schemes</MdSelectLabel>
+                        <MdSelectItem Value="expressive">Expressive</MdSelectItem>
+                        <MdSelectItem Value="tonal-spot">Tonal Spot</MdSelectItem>
+                        <MdSelectItem Value="vibrant">Vibrant</MdSelectItem>
+                        <MdSelectItem Value="fidelity">Fidelity</MdSelectItem>
+                    </MdSelectGroup>
+                </MdSelectContent>
+            </MdSelect>
+
+            <MdSelect DefaultValue="standard">
+                <MdSelectTrigger Variant="filled" aria-label="Contrast">
+                    <MdSelectValue Placeholder="Contrast" />
+                </MdSelectTrigger>
+                <MdSelectContent>
+                    <MdSelectItem Value="standard">Standard</MdSelectItem>
+                    <MdSelectItem Value="medium">Medium</MdSelectItem>
+                    <MdSelectItem Value="high">High</MdSelectItem>
+                </MdSelectContent>
+            </MdSelect>
+        </div>
+        <span class="text-sm text-m3-on-surface-variant">Selected: @(scheme.Value ?? "")</span>
+    </Example>
+
+    <Example Title="Clear a required scheme to see validation" Source="@OptionsSource">
+        <div class="flex w-full max-w-md flex-col gap-4">
+            <MdSelect Value="@palette" Clearable="@(true)" FullWidth="@(true)" Required="@(true)"
+                      Error="@(string.IsNullOrEmpty(palette.Value))"
+                      SupportingText="@(string.IsNullOrEmpty(palette.Value) ? "Choose a color scheme" : "Used for new projects")">
+                <template slot="Leading"><Icon Of="@Lucide.Palette" /></template>
+                <MdSelectTrigger aria-label="Default color scheme">
+                    <MdSelectValue Placeholder="Choose scheme" />
+                </MdSelectTrigger>
+                <MdSelectContent>
+                    <MdSelectItem Value="expressive">Expressive</MdSelectItem>
+                    <MdSelectItem Value="vibrant">Vibrant</MdSelectItem>
+                </MdSelectContent>
+            </MdSelect>
+            <MdSelect Disabled="@(true)" DefaultValue="standard" SupportingText="Managed by your organization">
+                <MdSelectTrigger Variant="filled" aria-label="Locked contrast">
+                    <MdSelectValue Placeholder="Contrast" />
+                </MdSelectTrigger>
+                <MdSelectContent>
+                    <MdSelectItem Value="standard">Standard</MdSelectItem>
+                </MdSelectContent>
+            </MdSelect>
+        </div>
+    </Example>
+
+    <ApiTable Title="MdSelect Props" Rows="@Props" />
+</DocPage>
+
+@code {
+    private readonly Signal<string?> palette = new("vibrant");
+    private readonly Signal<string?> scheme = new("expressive");
+
+    private static readonly ApiTable.ApiRow[] Props =
+    [
+        new("Value", "Signal<string?>?", "null", "Controlled selected value signal."),
+        new("DefaultValue", "string?", "null", "Initial value when uncontrolled."),
+        new("OnValueChange", "Action<string>?", "null", "Receives the selected value or an empty string on clear."),
+        new("Trigger.Variant", "string", "\"outlined\"", "Field style: outlined or filled."),
+        new("Clearable", "bool", "false", "Shows a clear button beside an enabled trigger with a selection."),
+        new("FullWidth", "bool", "false", "Expands the select and trigger to the available width."),
+        new("Leading", "Slot?", "null", "Decorative icon inside the trigger before the value."),
+        new("Error", "bool", "false", "Applies error colors and marks the trigger invalid."),
+        new("SupportingText", "string?", "null", "Helper or validation message below the trigger."),
+        new("Required", "bool", "false", "Requires a selection for form submission."),
+        new("Open", "Signal<bool>?", "null", "Controlled open state."),
+        new("DefaultOpen", "bool", "false", "Initial open state when uncontrolled."),
+        new("OnOpenChange", "Action<bool>?", "null", "Receives changes to the open state."),
+        new("Disabled", "bool", "false", "Disables the select control."),
+        new("Name", "string?", "null", "Form field name for hidden input submission."),
+    ];
+
+    private const string BasicSource = """
+        <MdSelect Value="@scheme">
+            <MdSelectTrigger Variant="outlined" aria-label="Scheme">
+                <MdSelectValue Placeholder="Choose scheme" />
+            </MdSelectTrigger>
+            <MdSelectContent>
+                <MdSelectItem Value="expressive">Expressive</MdSelectItem>
+                <MdSelectItem Value="vibrant">Vibrant</MdSelectItem>
+            </MdSelectContent>
+        </MdSelect>
+        """;
+
+    private const string OptionsSource = """
+        <div class="flex w-full max-w-md flex-col gap-4">
+            <MdSelect Value="@palette" Clearable="@(true)" FullWidth="@(true)" Required="@(true)"
+                      Error="@(string.IsNullOrEmpty(palette.Value))"
+                      SupportingText="@(string.IsNullOrEmpty(palette.Value) ? "Choose a color scheme" : "Used for new projects")">
+                <template slot="Leading"><Icon Of="@Lucide.Palette" /></template>
+                <MdSelectTrigger aria-label="Default color scheme">
+                    <MdSelectValue Placeholder="Choose scheme" />
+                </MdSelectTrigger>
+                <MdSelectContent>
+                    <MdSelectItem Value="expressive">Expressive</MdSelectItem>
+                    <MdSelectItem Value="vibrant">Vibrant</MdSelectItem>
+                </MdSelectContent>
+            </MdSelect>
+            <MdSelect Disabled="@(true)" DefaultValue="standard" SupportingText="Managed by your organization">
+                <MdSelectTrigger Variant="filled" aria-label="Locked contrast">
+                    <MdSelectValue Placeholder="Contrast" />
+                </MdSelectTrigger>
+                <MdSelectContent>
+                    <MdSelectItem Value="standard">Standard</MdSelectItem>
+                </MdSelectContent>
+            </MdSelect>
+        </div>
+        """;
+}

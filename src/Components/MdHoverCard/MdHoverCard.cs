@@ -4,7 +4,7 @@ using NetWasm.UI.Reactive;
 using static NetWasm.UI.Html;
 using P = NetWasm.UI.Primitives;
 
-namespace NetWasmBlueprint;
+namespace NetWasm.M3E;
 
 /// <summary>
 /// Material Design 3 Expressive hover card powered by <c>NwUi.Primitives</c> <c>Tooltip</c> for zero-JS hover and focus preview cards.

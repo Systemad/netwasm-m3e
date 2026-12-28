@@ -1,0 +1,25 @@
+@namespace NetWasm.M3E.Docs.Shared
+@using NwUi.Icons
+@using NetWasm.M3E.Docs.Components.UI
+@* The sidebar's links in a slide-over Sheet for screens too narrow for the desktop sidebar. *@
+<div class="md:hidden">
+    <Button Variant="ghost" Size="icon" aria-label="Menu" aria-haspopup="dialog" data-testid="mobile-nav" @onclick="@(() => open.Value = true)">
+        <Icon Of="@Lucide.Menu" />
+    </Button>
+    <Sheet @bind-Open="open">
+        <SheetContent Side="start" class="overflow-y-auto">
+            <SheetHeader>
+                <SheetTitle>NetWasm.M3E</SheetTitle>
+                <SheetDescription class="sr-only">Navigation links for NetWasm.M3E.</SheetDescription>
+            </SheetHeader>
+            <nav aria-label="Mobile navigation" class="flex flex-col gap-1 px-4 pb-6" @onclick="@(() => open.Value = false)">@render(ChildContent)</nav>
+        </SheetContent>
+    </Sheet>
+</div>
+
+@code {
+    private readonly Signal<bool> open = new(false);
+
+    /// <summary>Navigation links rendered inside the mobile slide-over sheet.</summary>
+    public Slot? ChildContent { get; set; }
+}

@@ -1,4 +1,4 @@
-@namespace NetWasmBlueprint
+@namespace NetWasm.M3E
 @using System
 @* Individual rounded-m3-xl (28dp) slide inside an MdCarousel. Dynamically morphs width between focal (large), preview (medium), and peeking sliver (small) in multi-browse/hero modes. *@
 <div role="group"

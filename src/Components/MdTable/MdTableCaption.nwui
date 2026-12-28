@@ -1,4 +1,4 @@
-@namespace NetWasmBlueprint
+@namespace NetWasm.M3E
 @* Table caption (<caption/>) anchored below the table. *@
 <caption data-slot="md-table-caption"
          class="py-3 text-xs text-m3-on-surface-variant"

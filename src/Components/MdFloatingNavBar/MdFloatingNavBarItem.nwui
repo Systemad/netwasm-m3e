@@ -1,4 +1,4 @@
-@namespace NetWasmBlueprint
+@namespace NetWasm.M3E
 @using System
 @* Individual destination button inside MdFloatingNavBar. Sits above the traveling pill indicator with smooth color transitions and no press-in scale distortion. *@
 <button @ref="btnEl"

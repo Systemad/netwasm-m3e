@@ -1,4 +1,4 @@
-@namespace NetWasmBlueprint
+@namespace NetWasm.M3E
 @using System
 @* Material Design 3 Expressive Floating Action Button (small, standard, large, and extended) with primary, secondary, tertiary, and surface container tones. *@
 <button type="button"

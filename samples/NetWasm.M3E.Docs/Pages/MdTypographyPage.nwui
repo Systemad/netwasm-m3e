@@ -1,0 +1,56 @@
+@namespace NetWasm.M3E.Docs.Pages
+@using NetWasm.M3E
+@using NetWasm.M3E.Docs.Shared
+<DocPage RegistryName="mdtypography" Title="Typography">
+    <Example Title="Display & Headline roles" Source="@DisplaySource">
+        <div class="flex w-full flex-col gap-3">
+            <MdTypography Role="display" Size="lg">Display Large</MdTypography>
+            <MdTypography Role="display" Size="md">Display Medium</MdTypography>
+            <MdTypography Role="display" Size="sm">Display Small</MdTypography>
+            <MdDivider />
+            <MdTypography Role="headline" Size="lg">Headline Large</MdTypography>
+            <MdTypography Role="headline" Size="md" Emphasized="@(true)">Headline Medium (Emphasized)</MdTypography>
+            <MdTypography Role="headline" Size="sm">Headline Small</MdTypography>
+        </div>
+    </Example>
+
+    <Example Title="Title, Body & Label scales (Baseline vs Emphasized)" Source="@ScaleSource">
+        <div class="flex w-full flex-col gap-3">
+            <MdTypography Role="title" Size="lg">Title Large</MdTypography>
+            <MdTypography Role="title" Size="md" Emphasized="@(true)">Title Medium (Emphasized)</MdTypography>
+            <MdTypography Role="title" Size="sm">Title Small</MdTypography>
+            <MdDivider />
+            <MdTypography Role="body" Size="lg">Body Large — readable baseline paragraph copy.</MdTypography>
+            <MdTypography Role="body" Size="md">Body Medium — default UI text scale.</MdTypography>
+            <MdTypography Role="body" Size="sm">Body Small — supporting text and captions.</MdTypography>
+            <MdDivider />
+            <div class="flex flex-wrap items-center gap-4">
+                <MdTypography Role="label" Size="lg" Emphasized="@(true)">Label Large (Emphasized)</MdTypography>
+                <MdTypography Role="label" Size="md">Label Medium</MdTypography>
+                <MdTypography Role="label" Size="sm">Label Small</MdTypography>
+            </div>
+        </div>
+    </Example>
+
+    <ApiTable Title="MdTypography Props" Rows="@Props" />
+</DocPage>
+
+@code {
+    private static readonly ApiTable.ApiRow[] Props =
+    [
+        new("Role", "string", "\"body\"", "Type role: display, headline, title, body, or label."),
+        new("Size", "string", "\"md\"", "Scale step: sm, md, or lg."),
+        new("Emphasized", "bool", "false", "Switches from baseline to M3 Expressive emphasized weight/tracking."),
+    ];
+
+    private const string DisplaySource = """
+        <MdTypography Role="display" Size="lg">Display Large</MdTypography>
+        <MdTypography Role="headline" Size="md" Emphasized="@(true)">Headline Medium</MdTypography>
+        """;
+
+    private const string ScaleSource = """
+        <MdTypography Role="title" Size="md" Emphasized="@(true)">Title Medium</MdTypography>
+        <MdTypography Role="body" Size="lg">Body Large</MdTypography>
+        <MdTypography Role="label" Size="lg" Emphasized="@(true)">Label Large</MdTypography>
+        """;
+}

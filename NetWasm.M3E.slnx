@@ -1,0 +1,16 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/NetWasm.M3E.csproj" />
+  </Folder>
+  <Folder Name="/samples/">
+    <Project Path="samples/NetWasm.M3E.Docs/NetWasm.M3E.Docs.csproj" />
+    <Project Path="samples/NetWasm.M3E.AppHost/NetWasm.M3E.AppHost.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/NetWasm.M3E.Tests/NetWasm.M3E.Tests.csproj" />
+    <Project Path="tests/NetWasm.M3E.BrowserTests/NetWasm.M3E.BrowserTests.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/NetWasm.M3E.LlmsGen/NetWasm.M3E.LlmsGen.csproj" />
+  </Folder>
+</Solution>

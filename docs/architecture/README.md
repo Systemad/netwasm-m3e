@@ -11,7 +11,7 @@
 - Accepts any `#RRGGBB` hex or `(hue, chroma)` seed, generates all 26 color roles across **9 official M3 scheme variants** (`tonal-spot`, `expressive`, `vibrant`, `neutral`, `monochrome`, `fidelity`, `content`, `rainbow`, `fruit-salad`), **3 contrast levels** (`standard`, `medium`, `high`), and light/dark mode.
 
 ## Component Conventions
-- Namespace `NetWasmBlueprint` (rewritten automatically by `dotnet nwui add`).
+- Namespace `NetWasm.M3E` (rewritten automatically by `dotnet nwui add`).
 - `Md*` prefix avoids collisions with `NwUi` routing (`Link`) and `NwUi.Kit` components.
 - Controlled `Signal<T>?` + uncontrolled `Default*` + `Action<T>? On*Change` callbacks.
 - Logical CSS properties only (`LogicalPropertyTests` enforced).

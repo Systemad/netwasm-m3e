@@ -1,4 +1,4 @@
-@namespace NetWasmBlueprint
+@namespace NetWasm.M3E
 @* Accessible Material Design 3 standalone form label with For association, Required asterisk, Error tone, Disabled state, and Size presets. *@
 <label for="@(For.Value)"
        data-slot="md-label"

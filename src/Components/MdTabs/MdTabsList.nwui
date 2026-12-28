@@ -1,4 +1,4 @@
-@namespace NetWasmBlueprint
+@namespace NetWasm.M3E
 @using System
 @using System.Globalization
 @* Horizontal tab bar inside an MdTabs container with a sliding M3 Expressive active indicator. *@
@@ -20,7 +20,7 @@
 @prop bool Scrollable = false;
 
 @code {
-    internal static readonly Context<MdTabsList?> Current = new("NetWasmBlueprint.MdTabsList", null);
+    internal static readonly Context<MdTabsList?> Current = new("NetWasm.M3E.MdTabsList", null);
 
     /// <summary><see cref="MdTab"/> items.</summary>
     public Slot? ChildContent { get; set; }

@@ -1,4 +1,4 @@
-@namespace NetWasmBlueprint
+@namespace NetWasm.M3E
 @* Material Design 3 Expressive typography applying the 30-style baseline and emphasized type scale (display, headline, title, body, label x lg/md/sm). *@
 <div data-slot="md-typography"
      data-role="@(NormalizeRole(Role.Value))"

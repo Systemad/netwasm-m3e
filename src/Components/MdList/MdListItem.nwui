@@ -1,4 +1,4 @@
-@namespace NetWasmBlueprint
+@namespace NetWasm.M3E
 @using System
 @* Material Design 3 Expressive list item supporting overline, headline, supporting text, leading/trailing slots, selected state, and segmented card corner morphing. *@
 <div role="listitem"

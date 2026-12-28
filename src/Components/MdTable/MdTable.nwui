@@ -1,4 +1,4 @@
-@namespace NetWasmBlueprint
+@namespace NetWasm.M3E
 @* Material Design 3 basic data table container with rounded-m3-md outline and horizontal scroll wrapper. *@
 <div data-slot="md-table-container" class="w-full overflow-x-auto rounded-m3-md border border-m3-outline-variant bg-m3-surface-container-low">
     <table data-slot="md-table" class="w-full caption-bottom text-start text-sm text-m3-on-surface" @attributes="Attributes">@render(ChildContent)</table>

@@ -1,4 +1,4 @@
-@namespace NetWasmBlueprint
+@namespace NetWasm.M3E
 @* Material Design 3 avatar with circular/rounded shape, image with fallback initials, and M3 tonal container roles. *@
 <span data-slot="md-avatar"
       data-size="@(NormalizeSize(Size.Value))"

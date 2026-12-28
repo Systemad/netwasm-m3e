@@ -4,7 +4,7 @@ using NetWasm.UI.Reactive;
 using static NetWasm.UI.Html;
 using P = NetWasm.UI.Primitives;
 
-namespace NetWasmBlueprint;
+namespace NetWasm.M3E;
 
 /// <summary>Shares hover delay timing across descendant <see cref="MdTooltip"/> instances.</summary>
 public sealed class MdTooltipProvider : Component

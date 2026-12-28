@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="NwUi.Testing" Version="0.24.0" />
+    <PackageReference Include="TUnit" Version="1.95.10" />
+    <ProjectReference Include="..\..\src\NetWasm.M3E.csproj" />
+  </ItemGroup>
+</Project>

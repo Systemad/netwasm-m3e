@@ -4,4 +4,4 @@
 2. Wrap `NwUi.Primitives` for overlays, dialogs, menus, selects, and popovers; write pure `.nwui`/`.cs` for everything else.
 3. Place component under `src/Components/Md<Name>/` with `component.json` (`name` lowercase, `title` exact folder name).
 4. Use `--m3-*` tokens (`src/Styles/m3.css`) and CSS logical properties only. Use exact half-height radii for morphing pill shapes.
-5. Add Docs page in `samples/NetWasmBlueprint.Docs/Pages/`, unit tests in `M3ComponentsTests.cs`, and route in `AccessibilityTests.cs`.
+5. Add Docs page in `samples/NetWasm.M3E.Docs/Pages/`, unit tests in `M3ComponentsTests.cs`, and route in `AccessibilityTests.cs`.

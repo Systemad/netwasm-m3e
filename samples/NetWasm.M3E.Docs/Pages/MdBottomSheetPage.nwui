@@ -1,0 +1,63 @@
+@namespace NetWasm.M3E.Docs.Pages
+@using NetWasm.M3E
+@using NetWasm.M3E.Docs.Shared
+@using NwUi.Icons
+<DocPage RegistryName="mdbottomsheet" Title="Bottom Sheet">
+    <Example Title="Modal bottom sheet with drag handle (NwUi.Primitives)" Source="@BasicSource">
+        <MdBottomSheet Open="@open" data-testid="md-bottom-sheet-root">
+            <MdBottomSheetTrigger Variant="tonal" data-testid="md-bottom-sheet-trigger">Open bottom sheet</MdBottomSheetTrigger>
+            <MdBottomSheetContent data-testid="md-bottom-sheet-content">
+                <MdBottomSheetHeader>
+                    <MdBottomSheetTitle>Share workspace</MdBottomSheetTitle>
+                    <MdBottomSheetDescription>Choose how collaborators access this M3E registry.</MdBottomSheetDescription>
+                </MdBottomSheetHeader>
+                <MdList>
+                    <MdListItem Headline="Copy link" SupportingText="Anyone with the URL can view" Interactive="@(true)">
+                        <template slot="Leading"><Icon Of="@Lucide.Link" /></template>
+                    </MdListItem>
+                    <MdListItem Headline="Export tokens" SupportingText="Download m3.css preset" Interactive="@(true)">
+                        <template slot="Leading"><Icon Of="@Lucide.Download" /></template>
+                    </MdListItem>
+                </MdList>
+                <MdBottomSheetFooter>
+                    <MdBottomSheetClose Variant="text" data-testid="md-bottom-sheet-close">Done</MdBottomSheetClose>
+                </MdBottomSheetFooter>
+            </MdBottomSheetContent>
+        </MdBottomSheet>
+    </Example>
+
+    <ApiTable Title="MdBottomSheet Props" Rows="@SheetProps" />
+    <ApiTable Title="MdBottomSheetContent Props" Rows="@ContentProps" />
+</DocPage>
+
+@code {
+    private readonly Signal<bool> open = new(false);
+
+    private static readonly ApiTable.ApiRow[] SheetProps =
+    [
+        new("Open", "Signal<bool>?", "null", "Controlled open state signal."),
+        new("DefaultOpen", "bool", "false", "Initial open state when uncontrolled."),
+        new("OnOpenChange", "Action<bool>?", "null", "Callback invoked when open state changes."),
+    ];
+
+    private static readonly ApiTable.ApiRow[] ContentProps =
+    [
+        new("ShowHandle", "bool", "true", "Displays the centered 32x4dp M3 drag handle pill."),
+        new("CloseOnBackdrop", "Prop<bool>", "true", "Closes the sheet when clicking the scrim."),
+    ];
+
+    private const string BasicSource = """
+        <MdBottomSheet Open="@open">
+            <MdBottomSheetTrigger Variant="tonal">Open bottom sheet</MdBottomSheetTrigger>
+            <MdBottomSheetContent>
+                <MdBottomSheetHeader>
+                    <MdBottomSheetTitle>Share workspace</MdBottomSheetTitle>
+                    <MdBottomSheetDescription>Choose access options.</MdBottomSheetDescription>
+                </MdBottomSheetHeader>
+                <MdBottomSheetFooter>
+                    <MdBottomSheetClose Variant="text">Done</MdBottomSheetClose>
+                </MdBottomSheetFooter>
+            </MdBottomSheetContent>
+        </MdBottomSheet>
+        """;
+}

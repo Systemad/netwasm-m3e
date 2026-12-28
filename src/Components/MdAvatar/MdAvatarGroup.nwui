@@ -1,0 +1,19 @@
+@namespace NetWasm.M3E
+@* Overlapping Material Design 3 avatar group with optional Dense tighter stacking and automatic surface ring separation. *@
+<div role="group"
+     data-slot="md-avatar-group"
+     data-dense="@(Dense.Value ? "true" : "false")"
+     class="@(Classes(Dense.Value))"
+     @attributes="Attributes">@render(ChildContent)</div>
+
+@prop bool Dense = false;
+
+@code {
+    /// <summary><see cref="MdAvatar"/> items.</summary>
+    public Slot? ChildContent { get; set; }
+
+    /// <summary>Computes overlapping avatar group classes.</summary>
+    public static string Classes(bool dense = false) =>
+        "inline-flex items-center [&>*]:ring-2 [&>*]:ring-m3-surface " +
+        (dense ? "[&>*:not(:first-child)]:-ms-5" : "[&>*:not(:first-child)]:-ms-3");
+}

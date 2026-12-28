@@ -1,0 +1,3203 @@
+# NetWasm M3E — Guide for Agents
+
+NetWasm M3E is a pure **Material Design 3 Expressive** component library (55 components) and `NetWasm.UI.Kit` source registry for **NetWasm.UI** (`NwUi` 0.24.0), compiled from C# to WebAssembly with Tailwind CSS v4 and zero component JavaScript.
+
+## Setup & Installing Components
+
+```bash
+dotnet nwui registry add m3e https://systemad.github.io/netwasm-m3e/r
+dotnet nwui add @m3e/mdtheme @m3e/mdbutton
+```
+
+With `dotnet nwui mcp` running in an app that has `@m3e` registered:
+- Use `llms.txt` to discover component names (built-in `search` only lists `@nwui/*`).
+- Call `view` with `"name": "@m3e/<component>"` to inspect live parameters and source.
+- Call `add` with `"names": ["@m3e/<component>"]` to copy editable source into the app.
+
+## Styling Rules (Material Design 3 Expressive)
+
+- **Tokens only:** Style exclusively with `--m3-*` CSS custom properties (`bg-m3-surface`, `bg-m3-surface-container-low`, `text-m3-on-surface`, `bg-m3-primary-container`, `border-m3-outline-variant`, etc.) from `src/Styles/m3.css` and Tailwind CSS v4 utilities.
+- **RTL parity:** Always use CSS logical properties (`ms-`, `me-`, `ps-`, `pe-`, `start-`, `end-`, `rounded-s-`, `rounded-e-`, `text-start`, `text-end`). Pair any horizontal `translate-x-*` with an `rtl:` counterpart.
+- **Spring corner morphing:** On pill controls that morph corners on press/select, use exact half-height radii (e.g. `rounded-[20px]` for `h-10`, `rounded-[28px]` for `h-14`), never `rounded-full` (`9999px`), so CSS transitions interpolate smoothly.
+- **Dynamic color:** `MdTheme.GenerateCss(...)` generates all 26 M3 2025 Expressive OKLCH color roles in pure C# from any hex seed, scheme (`tonal-spot`, `expressive`, `vibrant`, `fidelity`, `content`, `neutral`, `monochrome`, `fruit-salad`, `rainbow`), contrast (`standard`, `medium`, `high`), and light/dark mode.
+
+## `.nwui` Syntax & Common Pitfalls
+
+- **Named slots:** Always use `<template slot="Name">...</template>`. Never write `<slot:Name>` (it renders as a literal HTML element).
+- **Reactive state:** Use `Signal<T>` for mutable state and `@prop` for reactive component inputs.
+- **Single root in branches:** `@if` / `@else` branches must return a single root element (wrap bare slots in `<span class="contents">@render(Slot)</span>`).
+- **Loops inside conditionals:** `@foreach` cannot be the sole child of an `@if` block (`NWUI002`); wrap in `<div class="contents">` or iterate directly inside an element.
+- **Overlays & accessibility:** Prefer `NwUi.Primitives` (`Dialog`, `AlertDialog`, `Menu`, `Select`, `Popover`, `Tooltip`, `Accordion`, `Disclosure`, `Command`) instead of custom JS portals.
+
+## Further Reading
+
+- [NetWasm M3E Index](https://systemad.github.io/netwasm-m3e/llms.txt)
+- [Complete Single-File Reference](https://systemad.github.io/netwasm-m3e/llms-full.txt)
+- [NetWasm.UI Framework Docs](https://matengo.github.io/NetWasm.UI/llms.txt)
+
+---
+
+# MdTheme
+
+> Pure C# Material Design 3 Expressive dynamic color generator supporting all 9 scheme variants and 3 contrast levels.
+
+## Install
+
+```bash
+dotnet nwui add @m3e/mdtheme
+```
+
+- **Registry ID:** `mdtheme`
+- **Live Demo:** https://systemad.github.io/netwasm-m3e/themes
+- **Files:** `MdTheme.cs`, `MdTokens.cs`
+- **NuGet Dependencies:** `NwUi`
+
+## Dynamic Theme & Tokens
+
+NetWasm M3E uses Material Design 3 (2025 Expressive spec) OKLCH CSS custom properties (`--m3-*`) defined in `src/Styles/m3.css` and generated dynamically via `MdTheme.GenerateCss(...)`.
+
+### Supported Schemes (`MdTheme.Scheme`)
+- `tonal-spot` (default), `expressive`, `vibrant`, `fidelity`, `content`, `neutral`, `monochrome`, `fruit-salad`, `rainbow`
+
+### Contrast & Motion
+- Contrast: `standard`, `medium`, `high`
+- Motion (`data-m3-motion`): `expressive`, `standard`
+
+### Shared Spacing & Alignment Constants (`MdTokens.cs`)
+- `MdSpace`: `None` (`"none"`), `Xs` (`"xs"`), `Sm` (`"sm"`), `Md` (`"md"`), `Lg` (`"lg"`), `Xl` (`"xl"`)
+- `MdAlign`: `Start`, `Center`, `End`, `Stretch`, `Baseline`
+- `MdJustify`: `Start`, `Center`, `End`, `Between`, `Around`, `Evenly`
+
+---
+
+# MdButton
+
+> Material Design 3 Expressive button with 5 color variants, 5 sizes, round/square press shape morphing, and optional toggle selection.
+
+## Install
+
+```bash
+dotnet nwui add @m3e/mdbutton
+```
+
+- **Registry ID:** `mdbutton`
+- **Live Demo:** https://systemad.github.io/netwasm-m3e/mdbutton
+- **Files:** `MdButton.nwui`
+- **NuGet Dependencies:** `NwUi`
+
+## Examples
+
+### Variants
+
+```nwui
+<MdButton Variant="filled">Filled</MdButton>
+<MdButton Variant="tonal">Tonal</MdButton>
+<MdButton Variant="elevated">Elevated</MdButton>
+<MdButton Variant="outlined">Outlined</MdButton>
+<MdButton Variant="text">Text</MdButton>
+```
+
+### Expressive sizes (xs, sm, md, lg, xl)
+
+```nwui
+<MdButton Variant="tonal" Size="xs">XS</MdButton>
+<MdButton Variant="tonal" Size="sm">Small</MdButton>
+<MdButton Variant="tonal" Size="md">Medium</MdButton>
+<MdButton Variant="tonal" Size="lg">Large</MdButton>
+<MdButton Variant="tonal" Size="xl">XL</MdButton>
+```
+
+### Round vs square shapes
+
+```nwui
+<MdButton Variant="filled" Shape="round">Round pill</MdButton>
+<MdButton Variant="filled" Shape="square">Square</MdButton>
+```
+
+### Toggle & shape morph
+
+```nwui
+<MdButton Variant="filled" Toggle="@(true)" Selected="@favorite">Favorite</MdButton>
+<MdButton Variant="tonal" Shape="square" Toggle="@(true)" DefaultSelected="@(true)">Square toggle</MdButton>
+```
+
+### Loading indicators (morph, circular & wavy across all sizes)
+
+```nwui
+<MdButton Variant="tonal" Size="md" Loading="@(true)" LoadingIndicator="morph">Medium</MdButton>
+<MdButton Variant="tonal" Size="md" Loading="@(true)" LoadingIndicator="circular">Medium</MdButton>
+<MdButton Variant="tonal" Size="md" Loading="@(true)" LoadingIndicator="wavy">Medium</MdButton>
+```
+
+### Async toggle & action animations
+
+```nwui
+<MdButton Variant="tonal" Toggle="@(true)" Selected="@notificationsOn" Loading="@busy" LoadingIndicator="circular" OnClick="@ToggleAsync">
+    <span>Notifications</span>
+</MdButton>
+```
+
+### Full-width & link buttons (Href)
+
+```nwui
+<MdButton Variant="filled" FullWidth="@(true)">Full-width primary action</MdButton>
+<MdButton Variant="tonal" Href="#mdbutton">Link button</MdButton>
+<MdButton Variant="outlined" Href="#mdbutton" Disabled="@(true)">Disabled link</MdButton>
+```
+
+### Loading label & positions (start, end, center)
+
+```nwui
+<MdButton Variant="filled" Loading="@(true)" LoadingIndicator="circular" LoadingPosition="start" LoadingLabel="Saving...">Save changes</MdButton>
+<MdButton Variant="tonal" Loading="@(true)" LoadingIndicator="circular" LoadingPosition="end" LoadingLabel="Uploading...">Upload file</MdButton>
+<MdButton Variant="outlined" Loading="@(true)" LoadingIndicator="circular" LoadingPosition="center">Fixed width label</MdButton>
+```
+
+## API Reference
+
+### MdButton Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `Variant` | `string` | `"filled"` | Color style: filled, tonal, elevated, outlined, or text. |
+| `Size` | `string` | `"sm"` | M3E size: xs, sm, md, lg, or xl. |
+| `Shape` | `string` | `"round"` | Corner shape: round (pill) or square. |
+| `Toggle` | `bool` | `false` | Enables stateful toggle morphing between round and square. |
+| `AutoToggle` | `bool` | `true` | When false, keeps toggle styling/ARIA while letting OnClick update Selected asynchronously. |
+| `Selected` | `Signal<bool>?` | `null` | Controlled toggle selection signal. |
+| `DefaultSelected` | `bool` | `false` | Initial toggle state when uncontrolled. |
+| `Disabled` | `bool` | `false` | Disables clicks and dims surface. |
+| `Loading` | `bool` | `false` | Shows an inline M3E loading indicator, sets aria-busy="true", and blocks clicks. |
+| `LoadingIndicator` | `string` | `"morph"` | Indicator style when Loading is true: morph, circular, or wavy. |
+| `LoadingLabel` | `string?` | `null` | Optional text shown in place of ChildContent while Loading is true. |
+| `LoadingPosition` | `string` | `"start"` | Loader placement while Loading is true: start, end, or center (keeps width fixed). |
+| `FullWidth` | `bool` | `false` | Spans 100% of the parent container width. |
+| `Href` | `string?` | `null` | When non-empty, renders a semantic anchor (<a>) styled as a button. |
+| `Type` | `string` | `"button"` | HTML button type attribute. |
+| `OnClick` | `Action?` | `null` | Click callback. |
+
+---
+
+# MdButtonGroup
+
+> Material Design 3 Expressive connected and standard button group with spring corner morphing on selection.
+
+## Install
+
+```bash
+dotnet nwui add @m3e/mdbuttongroup
+```
+
+- **Registry ID:** `mdbuttongroup`
+- **Live Demo:** https://systemad.github.io/netwasm-m3e/mdbuttongroup
+- **Files:** `MdButtonGroup.nwui`, `MdButtonGroupItem.nwui`
+- **NuGet Dependencies:** `NwUi`
+
+## Examples
+
+### Connected (segmented)
+
+```nwui
+<MdButtonGroup Value="@viewMode" aria-label="View mode">
+    <MdButtonGroupItem Value="day">Day</MdButtonGroupItem>
+    <MdButtonGroupItem Value="week">Week</MdButtonGroupItem>
+    <MdButtonGroupItem Value="month">Month</MdButtonGroupItem>
+</MdButtonGroup>
+```
+
+### Standard expressive group
+
+```nwui
+<MdButtonGroup Variant="standard" DefaultValue="walk" aria-label="Travel mode">
+    <MdButtonGroupItem Value="walk">Walk</MdButtonGroupItem>
+    <MdButtonGroupItem Value="bike">Bike</MdButtonGroupItem>
+    <MdButtonGroupItem Value="drive">Drive</MdButtonGroupItem>
+</MdButtonGroup>
+```
+
+### Full width
+
+```nwui
+<MdButtonGroup FullWidth="@(true)" DefaultValue="all" aria-label="Filter scope">
+    <MdButtonGroupItem Value="all">All</MdButtonGroupItem>
+    <MdButtonGroupItem Value="active">Active</MdButtonGroupItem>
+    <MdButtonGroupItem Value="done">Done</MdButtonGroupItem>
+</MdButtonGroup>
+```
+
+## API Reference
+
+### MdButtonGroup Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `Variant` | `string` | `"connected"` | Group layout: connected (segmented) or standard. |
+| `Size` | `string` | `"sm"` | Button size: xs, sm, md, lg, xl. |
+| `FullWidth` | `bool` | `false` | Stretches items evenly across available width. |
+| `Value` | `Signal<string?>?` | `null` | Controlled selected item value. |
+| `DefaultValue` | `string?` | `null` | Initial selected value when uncontrolled. |
+| `OnValueChange` | `Action<string?>?` | `null` | Callback when selection changes. |
+| `Disabled` | `bool` | `false` | Disables all items in the group. |
+
+---
+
+# MdFab
+
+> Material Design 3 Expressive floating action button (small, standard, large, and extended) with container tone variants.
+
+## Install
+
+```bash
+dotnet nwui add @m3e/mdfab
+```
+
+- **Registry ID:** `mdfab`
+- **Live Demo:** https://systemad.github.io/netwasm-m3e/mdfab
+- **Files:** `MdFab.nwui`
+- **NuGet Dependencies:** `NwUi`
+
+## Examples
+
+### Sizes (sm, default, lg)
+
+```nwui
+<MdFab Size="sm" Variant="primary" aria-label="Small"><Icon Of="@Lucide.Plus" /></MdFab>
+<MdFab Size="default" Variant="primary" aria-label="Default"><Icon Of="@Lucide.Plus" /></MdFab>
+<MdFab Size="lg" Variant="primary" aria-label="Large"><Icon Of="@Lucide.Plus" /></MdFab>
+```
+
+### Color tones (primary, secondary, tertiary, surface)
+
+```nwui
+<MdFab Variant="primary" aria-label="Primary"><Icon Of="@Lucide.Pencil" /></MdFab>
+<MdFab Variant="secondary" aria-label="Secondary"><Icon Of="@Lucide.Share2" /></MdFab>
+<MdFab Variant="tertiary" aria-label="Tertiary"><Icon Of="@Lucide.Sparkles" /></MdFab>
+<MdFab Variant="surface" aria-label="Surface"><Icon Of="@Lucide.Bookmark" /></MdFab>
+```
+
+### Extended FABs
+
+```nwui
+<MdFab Extended="@(true)" Variant="primary"><Icon Of="@Lucide.Pencil" /><span>Compose</span></MdFab>
+<MdFab Extended="@(true)" Variant="tertiary"><Icon Of="@Lucide.Sparkles" /><span>Generate</span></MdFab>
+```
+
+## API Reference
+
+### MdFab Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `Variant` | `string` | `"primary"` | Color container: primary, secondary, tertiary, or surface. |
+| `Size` | `string` | `"default"` | FAB size: sm (40dp), default (56dp), or lg (96dp). |
+| `Extended` | `bool` | `false` | Expands horizontally to fit icon + label. |
+| `Disabled` | `bool` | `false` | Disables interaction. |
+| `OnClick` | `Action?` | `null` | Click callback. |
+
+---
+
+# MdIconButton
+
+> Material Design 3 Expressive icon button with standard, filled, tonal, and outlined variants plus toggle shape morphing.
+
+## Install
+
+```bash
+dotnet nwui add @m3e/mdiconbutton
+```
+
+- **Registry ID:** `mdiconbutton`
+- **Live Demo:** https://systemad.github.io/netwasm-m3e/mdiconbutton
+- **Files:** `MdIconButton.nwui`
+- **NuGet Dependencies:** `NwUi`
+
+## Examples
+
+### Variants & toggle morph
+
+```nwui
+<MdIconButton Variant="filled" Toggle="@(true)" Selected="@liked" aria-label="Like">
+    <Icon Of="@Lucide.Heart" />
+</MdIconButton>
+```
+
+### Expressive sizes (xs, sm, md, lg, xl)
+
+```nwui
+<MdIconButton Variant="tonal" Size="xs" aria-label="XS"><Icon Of="@Lucide.Sparkles" /></MdIconButton>
+<MdIconButton Variant="tonal" Size="md" aria-label="MD"><Icon Of="@Lucide.Sparkles" /></MdIconButton>
+<MdIconButton Variant="tonal" Size="xl" aria-label="XL"><Icon Of="@Lucide.Sparkles" /></MdIconButton>
+```
+
+## API Reference
+
+### MdIconButton Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `Variant` | `string` | `"standard"` | Style: standard, filled, tonal, or outlined. |
+| `Size` | `string` | `"sm"` | M3E size: xs, sm, md, lg, or xl. |
+| `Toggle` | `bool` | `false` | Enables stateful toggle pill-to-square morphing. |
+| `Selected` | `Signal<bool>?` | `null` | Controlled toggle state. |
+| `DefaultSelected` | `bool` | `false` | Initial toggle state when uncontrolled. |
+| `Disabled` | `bool` | `false` | Disables interaction. |
+| `OnClick` | `Action?` | `null` | Click callback. |
+
+---
+
+# MdSplitButton
+
+> Material Design 3 Expressive split button pairing a primary action with a NwUi.Primitives Menu chevron trigger.
+
+## Install
+
+```bash
+dotnet nwui add @m3e/mdsplitbutton
+```
+
+- **Registry ID:** `mdsplitbutton`
+- **Live Demo:** https://systemad.github.io/netwasm-m3e/mdsplitbutton
+- **Files:** `MdSplitButton.cs`
+- **NuGet Dependencies:** `NwUi`, `NwUi.Primitives`
+- **Registry Dependencies:** `mdmenu`
+
+## Examples
+
+### Filled, tonal & outlined split buttons
+
+```nwui
+<MdSplitButton Variant="filled" OnClick="@(() => {})">
+    <template slot="Leading"><span>Save</span></template>
+    <template slot="MenuItems">
+        <MdMenuItem OnSelect="@(_ => {})">Save as draft</MdMenuItem>
+    </template>
+</MdSplitButton>
+```
+
+## API Reference
+
+### MdSplitButton Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `Variant` | `string` | `"filled"` | Color style: filled, tonal, elevated, or outlined. |
+| `Disabled` | `Prop<bool>` | `false` | Disables both primary and menu buttons. |
+| `MenuAriaLabel` | `string` | `"More options"` | Accessible label for the chevron menu trigger. |
+| `OnClick` | `Action?` | `null` | Primary leading action callback. |
+| `Leading` | `Slot?` | `null` | Leading action label and icon. |
+| `MenuItems` | `Slot?` | `null` | MdMenuItem entries opened by the chevron button. |
+
+---
+
+# MdCheckbox
+
+> Material Design 3 checkbox supporting checked, unchecked, indeterminate, and error states with 40dp state layer.
+
+## Install
+
+```bash
+dotnet nwui add @m3e/mdcheckbox
+```
+
+- **Registry ID:** `mdcheckbox`
+- **Live Demo:** https://systemad.github.io/netwasm-m3e/mdcheckbox
+- **Files:** `MdCheckbox.nwui`
+- **NuGet Dependencies:** `NwUi`
+
+## Examples
+
+### Checked, unchecked, indeterminate, error & disabled
+
+```nwui
+<MdCheckbox Checked="@checked1" aria-label="Accept terms" />
+<MdCheckbox Indeterminate="@(true)" aria-label="Select all" />
+<MdCheckbox Error="@(true)" DefaultChecked="@(true)" aria-label="Error" />
+```
+
+### Labeled preference checklist
+
+```nwui
+<label class="inline-flex items-center gap-3 text-sm">
+    <MdCheckbox Checked="@opt1" aria-label="Dynamic OKLCH tokens" />
+    <span>Dynamic OKLCH tokens</span>
+</label>
+```
+
+## API Reference
+
+### MdCheckbox Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `Checked` | `Signal<bool>?` | `null` | Controlled checked signal. |
+| `DefaultChecked` | `bool` | `false` | Initial checked state when uncontrolled. |
+| `Indeterminate` | `bool` | `false` | Renders mixed/indeterminate dash state. |
+| `Error` | `bool` | `false` | Applies M3 error container/outline styling. |
+| `Disabled` | `bool` | `false` | Disables interaction. |
+| `OnCheckedChange` | `Action<bool>?` | `null` | Callback when checked state toggles. |
+
+---
+
+# MdChip
+
+> Material Design 3 assist, filter, input, and suggestion chip with selection checkmark, elevated variant, and dismiss action.
+
+## Install
+
+```bash
+dotnet nwui add @m3e/mdchip
+```
+
+- **Registry ID:** `mdchip`
+- **Live Demo:** https://systemad.github.io/netwasm-m3e/mdchip
+- **Files:** `MdChip.nwui`
+- **NuGet Dependencies:** `NwUi`
+
+## Examples
+
+### Assist, filter, input & elevated chips
+
+```nwui
+<MdChip Variant="assist"><Icon Of="@Lucide.Calendar" /><span>Add to calendar</span></MdChip>
+<MdChip Variant="filter" Selected="@wifi">Wi-Fi</MdChip>
+<MdChip Variant="input" Dismissible="@(true)"><Icon Of="@Lucide.User" /><span>Alex</span></MdChip>
+<MdChip Variant="suggestion" Elevated="@(true)"><Icon Of="@Lucide.Compass" /><span>Nearby</span></MdChip>
+```
+
+### Filter chip group
+
+```nwui
+<MdChip Variant="filter" DefaultSelected="@(true)">Components</MdChip>
+<MdChip Variant="filter" DefaultSelected="@(false)">Motion</MdChip>
+```
+
+## API Reference
+
+### MdChip Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `Variant` | `string` | `"assist"` | Chip type: assist, filter, input, or suggestion. |
+| `Elevated` | `bool` | `false` | Uses surface-container-low and level-1 shadow. |
+| `Selected` | `Signal<bool>?` | `null` | Controlled selection state for filter chips. |
+| `DefaultSelected` | `bool` | `false` | Initial selection state when uncontrolled. |
+| `Dismissible` | `bool` | `false` | Shows trailing close button for input chips. |
+| `Disabled` | `bool` | `false` | Disables chip interaction. |
+| `OnClick` | `Action?` | `null` | Click callback. |
+| `OnDismiss` | `Action?` | `null` | Dismiss callback when close button is clicked. |
+
+---
+
+# MdLabel
+
+> Accessible Material Design 3 standalone form label with For binding, Required indicator, Error state, Disabled state, and Size presets.
+
+## Install
+
+```bash
+dotnet nwui add @m3e/mdlabel
+```
+
+- **Registry ID:** `mdlabel`
+- **Live Demo:** https://systemad.github.io/netwasm-m3e/mdlabel
+- **Files:** `MdLabel.nwui`
+- **NuGet Dependencies:** `NwUi`
+
+## Examples
+
+### Standalone form labels & states
+
+```nwui
+<MdLabel For="email" Required="@(true)">Email address</MdLabel>
+<MdLabel Error="@(true)">Invalid input</MdLabel>
+<MdLabel Disabled="@(true)">Read-only field</MdLabel>
+```
+
+## API Reference
+
+### MdLabel Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `For` | `string?` | `null` | Associates the label with a form control id. |
+| `Required` | `bool` | `false` | Appends an error-colored required asterisk (*). |
+| `Error` | `bool` | `false` | Applies M3 error text color. |
+| `Disabled` | `bool` | `false` | Applies disabled cursor and 38% opacity. |
+| `Size` | `string` | `"md"` | Label typography scale: sm, md, lg. |
+
+---
+
+# MdRadioGroup
+
+> Material Design 3 radio group and radio items with spring-scaled inner dot and 40dp state layer.
+
+## Install
+
+```bash
+dotnet nwui add @m3e/mdradiogroup
+```
+
+- **Registry ID:** `mdradiogroup`
+- **Live Demo:** https://systemad.github.io/netwasm-m3e/mdradiogroup
+- **Files:** `MdRadio.nwui`, `MdRadioGroup.nwui`
+- **NuGet Dependencies:** `NwUi`
+
+## Examples
+
+### Vertical selection
+
+```nwui
+<MdRadioGroup Value="@choice" aria-label="Motion preference">
+    <MdRadio Value="expressive">Expressive</MdRadio>
+    <MdRadio Value="standard">Standard</MdRadio>
+</MdRadioGroup>
+```
+
+### Horizontal selection
+
+```nwui
+<MdRadioGroup Orientation="horizontal" DefaultValue="medium" aria-label="Contrast level">
+    <MdRadio Value="standard">Standard</MdRadio>
+    <MdRadio Value="medium">Medium</MdRadio>
+    <MdRadio Value="high">High</MdRadio>
+</MdRadioGroup>
+```
+
+## API Reference
+
+### MdRadioGroup & MdRadio Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `Value` | `Signal<string?>?` | `null` | Controlled selected radio value. |
+| `DefaultValue` | `string?` | `null` | Initial selected value when uncontrolled. |
+| `Orientation` | `string` | `"vertical"` | Group layout: vertical or horizontal. |
+| `Disabled` | `bool` | `false` | Disables the group or an individual MdRadio. |
+| `OnValueChange` | `Action<string?>?` | `null` | Callback when selection changes. |
+
+---
+
+# MdSearchBar
+
+> Material Design 3 Expressive pill search bar and filterable results view powered by NwUi.Primitives Command.
+
+## Install
+
+```bash
+dotnet nwui add @m3e/mdsearchbar
+```
+
+- **Registry ID:** `mdsearchbar`
+- **Live Demo:** https://systemad.github.io/netwasm-m3e/mdsearchbar
+- **Files:** `MdSearchBar.cs`
+- **NuGet Dependencies:** `NwUi`, `NwUi.Primitives`
+
+## Examples
+
+### Filterable pill search bar (NwUi.Primitives Command)
+
+```nwui
+<MdSearchBar Search="@query">
+    <MdSearchInput Placeholder="Search M3 components..." />
+    <MdSearchList>
+        <MdSearchEmpty>No matches.</MdSearchEmpty>
+        <MdSearchItem Value="Button" OnSelect="@(v => {})">Button</MdSearchItem>
+    </MdSearchList>
+</MdSearchBar>
+```
+
+## API Reference
+
+### MdSearchBar Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `Search` | `Signal<string>?` | `null` | Controlled search query signal. |
+| `ShouldFilter` | `bool` | `true` | Automatically filters MdSearchItem children by query. |
+| `Label` | `string` | `"Search"` | Accessible command region label. |
+| `Input.Placeholder` | `string` | `"Search..."` | Input placeholder text. |
+| `Item.OnSelect` | `Action<string>?` | `null` | Callback invoked when a result is chosen. |
+
+---
+
+# MdSelect
+
+> Material Design 3 Expressive outlined and filled select powered by NwUi.Primitives Select.
+
+## Install
+
+```bash
+dotnet nwui add @m3e/mdselect
+```
+
+- **Registry ID:** `mdselect`
+- **Live Demo:** https://systemad.github.io/netwasm-m3e/mdselect
+- **Files:** `MdSelect.cs`
+- **NuGet Dependencies:** `NwUi`, `NwUi.Primitives`
+
+## Examples
+
+### Outlined & filled M3 select (NwUi.Primitives)
+
+```nwui
+<MdSelect Value="@scheme">
+    <MdSelectTrigger Variant="outlined" aria-label="Scheme">
+        <MdSelectValue Placeholder="Choose scheme" />
+    </MdSelectTrigger>
+    <MdSelectContent>
+        <MdSelectItem Value="expressive">Expressive</MdSelectItem>
+        <MdSelectItem Value="vibrant">Vibrant</MdSelectItem>
+    </MdSelectContent>
+</MdSelect>
+```
+
+### Clear a required scheme to see validation
+
+```nwui
+<div class="flex w-full max-w-md flex-col gap-4">
+    <MdSelect Value="@palette" Clearable="@(true)" FullWidth="@(true)" Required="@(true)"
+              Error="@(string.IsNullOrEmpty(palette.Value))"
+              SupportingText="@(string.IsNullOrEmpty(palette.Value) ? "Choose a color scheme" : "Used for new projects")">
+        <template slot="Leading"><Icon Of="@Lucide.Palette" /></template>
+        <MdSelectTrigger aria-label="Default color scheme">
+            <MdSelectValue Placeholder="Choose scheme" />
+        </MdSelectTrigger>
+        <MdSelectContent>
+            <MdSelectItem Value="expressive">Expressive</MdSelectItem>
+            <MdSelectItem Value="vibrant">Vibrant</MdSelectItem>
+        </MdSelectContent>
+    </MdSelect>
+    <MdSelect Disabled="@(true)" DefaultValue="standard" SupportingText="Managed by your organization">
+        <MdSelectTrigger Variant="filled" aria-label="Locked contrast">
+            <MdSelectValue Placeholder="Contrast" />
+        </MdSelectTrigger>
+        <MdSelectContent>
+            <MdSelectItem Value="standard">Standard</MdSelectItem>
+        </MdSelectContent>
+    </MdSelect>
+</div>
+```
+
+## API Reference
+
+### MdSelect Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `Value` | `Signal<string?>?` | `null` | Controlled selected value signal. |
+| `DefaultValue` | `string?` | `null` | Initial value when uncontrolled. |
+| `OnValueChange` | `Action<string>?` | `null` | Receives the selected value or an empty string on clear. |
+| `Trigger.Variant` | `string` | `"outlined"` | Field style: outlined or filled. |
+| `Clearable` | `bool` | `false` | Shows a clear button beside an enabled trigger with a selection. |
+| `FullWidth` | `bool` | `false` | Expands the select and trigger to the available width. |
+| `Leading` | `Slot?` | `null` | Decorative icon inside the trigger before the value. |
+| `Error` | `bool` | `false` | Applies error colors and marks the trigger invalid. |
+| `SupportingText` | `string?` | `null` | Helper or validation message below the trigger. |
+| `Required` | `bool` | `false` | Requires a selection for form submission. |
+| `Open` | `Signal<bool>?` | `null` | Controlled open state. |
+| `DefaultOpen` | `bool` | `false` | Initial open state when uncontrolled. |
+| `OnOpenChange` | `Action<bool>?` | `null` | Receives changes to the open state. |
+| `Disabled` | `bool` | `false` | Disables the select control. |
+| `Name` | `string?` | `null` | Form field name for hidden input submission. |
+
+---
+
+# MdSlider
+
+> Material Design 3 Expressive slider with thick active/inactive tracks, 4dp handle gap, vertical pill handle, and end stop dot.
+
+## Install
+
+```bash
+dotnet nwui add @m3e/mdslider
+```
+
+- **Registry ID:** `mdslider`
+- **Live Demo:** https://systemad.github.io/netwasm-m3e/mdslider
+- **Files:** `MdSlider.cs`
+- **NuGet Dependencies:** `NwUi`
+
+## Examples
+
+### Continuous & disabled sliders
+
+```nwui
+<MdSlider Value="@volume" ShowValue="@(true)" AriaLabel="Volume" />
+<MdSlider DefaultValue="@(35.0)" Disabled="@(true)" ShowValue="@(true)" AriaLabel="Disabled" />
+```
+
+### Discrete tick marks & centered midpoint
+
+```nwui
+<MdSlider Value="@stepped" Min="@(0.0)" Max="@(100.0)" Step="@(20.0)" Discrete="@(true)" ShowValue="@(true)" />
+<MdSlider Value="@balance" Min="@(-50.0)" Max="@(50.0)" Step="@(10.0)" Centered="@(true)" Discrete="@(true)" ShowValue="@(true)" />
+```
+
+### Expressive track sizes (xs, sm, md, lg, xl)
+
+```nwui
+<MdSlider Size="xs" DefaultValue="@(45.0)" />
+<MdSlider Size="md" DefaultValue="@(65.0)" />
+<MdSlider Size="xl" DefaultValue="@(60.0)" />
+```
+
+### Vertical sliders
+
+```nwui
+<MdSlider Orientation="vertical" Size="md" Value="@eqMid" ShowValue="@(true)" AriaLabel="Mid band" />
+```
+
+## API Reference
+
+### MdSlider Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `Value` | `Signal<double>?` | `null` | Controlled numeric value signal. |
+| `DefaultValue` | `double` | `50` | Initial value when uncontrolled. |
+| `Min` | `double` | `0` | Minimum slider value. |
+| `Max` | `double` | `100` | Maximum slider value. |
+| `Step` | `double` | `1` | Step increment. |
+| `Size` | `string` | `"sm"` | Track thickness: xs, sm, md, lg, or xl. |
+| `Orientation` | `string` | `"horizontal"` | Slider orientation: horizontal or vertical. |
+| `Discrete` | `bool` | `false` | Displays step tick dots along the track (up to 25 ticks). |
+| `Centered` | `bool` | `false` | Grows active fill outward from the midpoint (50%). |
+| `ShowValue` | `bool` | `false` | Displays the current numeric value readout. |
+| `Disabled` | `bool` | `false` | Disables slider interaction. |
+| `AriaLabel` | `string` | `"Slider"` | Accessible label for the native range input. |
+| `OnValueChange` | `Action<double>?` | `null` | Callback invoked on input change. |
+
+---
+
+# MdSwitch
+
+> Material Design 3 Expressive binary switch with 52x32 track, spring-animated 16dp/24dp/28dp handle, and optional selection icons.
+
+## Install
+
+```bash
+dotnet nwui add @m3e/mdswitch
+```
+
+- **Registry ID:** `mdswitch`
+- **Live Demo:** https://systemad.github.io/netwasm-m3e/mdswitch
+- **Files:** `MdSwitch.nwui`
+- **NuGet Dependencies:** `NwUi`
+
+## Examples
+
+### Built-in icon configurations
+
+```nwui
+<MdSwitch Checked="@enabled" aria-label="Dynamic color" />
+<MdSwitch Icons="both" DefaultChecked="@(false)" aria-label="Springs" />
+<MdSwitch Icons="none" DefaultChecked="@(false)" aria-label="Minimal" />
+```
+
+### Custom thumb icons
+
+```nwui
+<MdSwitch Checked="@darkPreview" aria-label="Appearance">
+    <template slot="CheckedIcon"><Icon Of="@Lucide.Moon" /></template>
+    <template slot="UncheckedIcon"><Icon Of="@Lucide.Sun" /></template>
+</MdSwitch>
+```
+
+## API Reference
+
+### MdSwitch Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `Checked` | `Signal<bool>?` | `null` | Controlled checked signal. |
+| `DefaultChecked` | `bool` | `false` | Initial checked state when uncontrolled. |
+| `Icons` | `string` | `"selected"` | Built-in icon mode: none, selected, or both. |
+| `CheckedIcon` | `Slot?` | `null` | Custom icon rendered inside the thumb when checked. |
+| `UncheckedIcon` | `Slot?` | `null` | Custom icon rendered inside the thumb when unchecked. |
+| `Disabled` | `bool` | `false` | Disables interaction. |
+| `OnCheckedChange` | `Action<bool>?` | `null` | Callback when toggled. |
+
+---
+
+# MdTextField
+
+> Material Design 3 filled and outlined text field with label, supporting/error text, and reactive value binding.
+
+## Install
+
+```bash
+dotnet nwui add @m3e/mdtextfield
+```
+
+- **Registry ID:** `mdtextfield`
+- **Live Demo:** https://systemad.github.io/netwasm-m3e/mdtextfield
+- **Files:** `MdTextField.nwui`
+- **NuGet Dependencies:** `NwUi`
+
+## Examples
+
+### Outlined, filled & error
+
+```nwui
+<MdTextField Variant="outlined" Label="Project name" Value="@name" SupportingText="Shown in header" />
+<MdTextField Variant="filled" Label="Seed hex" DefaultValue="#6750A4" />
+```
+
+### Unit price and character counts
+
+```nwui
+<div class="flex w-full max-w-xl flex-col gap-4">
+    <MdTextField Label="Unit price" DefaultValue="12.50" Required="@(true)" Clearable="@(true)"
+                 MaxLength="@(8)" ShowCounter="@(true)" SupportingText="Enter up to 8 characters" inputmode="decimal">
+        <template slot="Prefix">$</template>
+        <template slot="Suffix">/ kg</template>
+    </MdTextField>
+    <MdTextField Label="Product notes" ShowCounter="@(true)" Placeholder="Add a note" />
+    <MdTextField Label="Product ID" DefaultValue="PRD-104" ReadOnly="@(true)" FullWidth="@(false)" />
+</div>
+```
+
+## API Reference
+
+### MdTextField Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `Variant` | `string` | `"outlined"` | Field style: outlined or filled. |
+| `Type` | `string` | `"text"` | Native input type attribute. |
+| `Label` | `string?` | `null` | Visible field label. |
+| `Placeholder` | `string?` | `null` | Placeholder hint text. |
+| `SupportingText` | `string?` | `null` | Helper or validation message below the field. |
+| `Error` | `bool` | `false` | Applies M3 error styling and aria-invalid. |
+| `Disabled` | `bool` | `false` | Disables input editing. |
+| `Prefix` | `Slot?` | `null` | Text or icon before the input. |
+| `Suffix` | `Slot?` | `null` | Text or icon after the input. |
+| `Clearable` | `bool` | `false` | Shows a clear button for nonempty editable fields. |
+| `ReadOnly` | `bool` | `false` | Allows focus and copying while preventing edits. |
+| `Required` | `bool` | `false` | Requires a value and marks the label with an asterisk. |
+| `MaxLength` | `int?` | `null` | Native character limit for text inputs. |
+| `ShowCounter` | `bool` | `false` | Shows the character count and optional limit below the input. |
+| `FullWidth` | `bool` | `true` | Fills the available width. Set false for w-72. |
+| `Value` | `Signal<string>?` | `null` | Controlled text value signal. |
+| `DefaultValue` | `string` | `""` | Initial value when uncontrolled. |
+| `OnValueChange` | `Action<string>?` | `null` | Receives the edited value or an empty string on clear. |
+
+---
+
+# MdAppShell
+
+> Material Design 3 adaptive application shell composing TopBar, NavigationRail, NavigationBar, Main content, and FAB slots.
+
+## Install
+
+```bash
+dotnet nwui add @m3e/mdappshell
+```
+
+- **Registry ID:** `mdappshell`
+- **Live Demo:** https://systemad.github.io/netwasm-m3e/mdappshell
+- **Files:** `MdAppShell.nwui`
+- **NuGet Dependencies:** `NwUi`
+
+## Examples
+
+### Adaptive layout (Rail on md+, BottomBar on mobile)
+
+```nwui
+<MdAppShell>
+    <TopBar><MdTopAppBar Title="Overview" /></TopBar>
+    <Rail><MdNavigationRail Value="@section">...</MdNavigationRail></Rail>
+    <BottomBar><MdNavigationBar Value="@section">...</MdNavigationBar></BottomBar>
+    <Fab><MdFab aria-label="New"><Icon Of="@Lucide.Plus" /></MdFab></Fab>
+    <ChildContent>...</ChildContent>
+</MdAppShell>
+```
+
+## API Reference
+
+### MdAppShell Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `Contained` | `bool` | `false` | Renders inside a bounded container instead of full viewport. |
+| `TopBar` | `Slot?` | `null` | Sticky top app bar slot. |
+| `Rail` | `Slot?` | `null` | Desktop/tablet navigation rail (hidden below md). |
+| `BottomBar` | `Slot?` | `null` | Mobile bottom navigation bar (hidden from md up). |
+| `Fab` | `Slot?` | `null` | Floating action button anchored at inline-end bottom. |
+| `ChildContent` | `Slot?` | `null` | Main scrollable page content. |
+
+---
+
+# MdBreadcrumb
+
+> Material Design 3 semantic breadcrumb navigation trail (MdBreadcrumb and MdBreadcrumbItem) with RTL-safe chevron separators.
+
+## Install
+
+```bash
+dotnet nwui add @m3e/mdbreadcrumb
+```
+
+- **Registry ID:** `mdbreadcrumb`
+- **Live Demo:** https://systemad.github.io/netwasm-m3e/mdbreadcrumb
+- **Files:** `MdBreadcrumb.nwui`, `MdBreadcrumbItem.nwui`
+- **NuGet Dependencies:** `NwUi`
+
+## Examples
+
+### Navigation trail with RTL-safe chevrons
+
+```nwui
+<MdBreadcrumb>
+    <MdBreadcrumbItem Href="/">Home</MdBreadcrumbItem>
+    <MdBreadcrumbItem Href="/mdcard">Components</MdBreadcrumbItem>
+    <MdBreadcrumbItem Current="@(true)">Breadcrumb</MdBreadcrumbItem>
+</MdBreadcrumb>
+```
+
+## API Reference
+
+### MdBreadcrumbItem Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `Href` | `string?` | `null` | Renders an anchor link when Current is false. |
+| `OnClick` | `Action?` | `null` | Renders an interactive button crumb when Href is not set. |
+| `Current` | `bool` | `false` | Marks the active page with aria-current="page" and hides trailing separator. |
+| `ShowSeparator` | `bool` | `true` | Shows the trailing RTL-safe chevron separator. |
+
+---
+
+# MdNavigationBar
+
+> Material Design 3 Expressive mobile bottom navigation bar with active indicator pill and badge slot.
+
+## Install
+
+```bash
+dotnet nwui add @m3e/mdnavigationbar
+```
+
+- **Registry ID:** `mdnavigationbar`
+- **Live Demo:** https://systemad.github.io/netwasm-m3e/mdnavigationbar
+- **Files:** `MdNavigationBar.nwui`, `MdNavigationBarItem.nwui`
+- **NuGet Dependencies:** `NwUi`
+
+## Examples
+
+### Bottom navigation with pill indicator & badges
+
+```nwui
+<MdNavigationBar Value="@active">
+    <MdNavigationBarItem Value="home" Label="Home">
+        <Icon><Icon Of="@Lucide.House" /></Icon>
+    </MdNavigationBarItem>
+    <MdNavigationBarItem Value="inbox" Label="Inbox">
+        <Icon><Icon Of="@Lucide.Inbox" /></Icon>
+        <Badge><MdBadge Count="@(4)" /></Badge>
+    </MdNavigationBarItem>
+</MdNavigationBar>
+```
+
+## API Reference
+
+### MdNavigationBar Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `Value` | `Signal<string?>?` | `null` | Controlled active destination value. |
+| `DefaultValue` | `string?` | `null` | Initial destination when uncontrolled. |
+| `OnValueChange` | `Action<string?>?` | `null` | Invoked when destination changes. |
+| `Label` | `string` | `"Navigation"` | Accessible nav landmark label. |
+
+### MdNavigationBarItem Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `Value` | `string` | `""` | Unique destination identifier. |
+| `Label` | `string` | `""` | Visible destination label. |
+| `Icon` | `Slot?` | `null` | Destination icon slot. |
+| `Badge` | `Slot?` | `null` | Optional MdBadge anchored over the icon. |
+| `Disabled` | `bool` | `false` | Disables interaction. |
+| `OnClick` | `Action?` | `null` | Optional click handler. |
+
+---
+
+# MdNavigationDrawer
+
+> Material Design 3 Expressive modal navigation drawer powered by NwUi.Primitives native dialog.
+
+## Install
+
+```bash
+dotnet nwui add @m3e/mdnavigationdrawer
+```
+
+- **Registry ID:** `mdnavigationdrawer`
+- **Live Demo:** https://systemad.github.io/netwasm-m3e/mdnavigationdrawer
+- **Files:** `MdNavigationDrawer.cs`
+- **NuGet Dependencies:** `NwUi`, `NwUi.Primitives`
+- **Registry Dependencies:** `mdbutton`
+
+## Examples
+
+### Modal navigation drawer (NwUi.Primitives)
+
+```nwui
+<MdNavigationDrawer Open="@open">
+    <MdNavigationDrawerTrigger>Open drawer</MdNavigationDrawerTrigger>
+    <MdNavigationDrawerContent>
+        <MdNavigationDrawerHeader>
+            <MdNavigationDrawerTitle>Mailboxes</MdNavigationDrawerTitle>
+            <MdNavigationDrawerClose>Close</MdNavigationDrawerClose>
+        </MdNavigationDrawerHeader>
+        <MdNavigationDrawerItem Active="@(true)">Inbox</MdNavigationDrawerItem>
+    </MdNavigationDrawerContent>
+</MdNavigationDrawer>
+```
+
+## API Reference
+
+### MdNavigationDrawer Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `Open` | `Signal<bool>?` | `null` | Controlled open state signal. |
+| `DefaultOpen` | `bool` | `false` | Initial open state when uncontrolled. |
+| `Content.Side` | `string` | `"start"` | Edge to slide in from: start or end (RTL-aware). |
+| `Content.CloseOnBackdrop` | `Prop<bool>` | `true` | Closes drawer when clicking outside. |
+| `Item.Active` | `Prop<bool>` | `false` | Applies secondary-container pill highlight. |
+
+---
+
+# MdNavigationRail
+
+> Material Design 3 Expressive desktop/tablet navigation rail supporting collapsed and expanded states with header and footer slots.
+
+## Install
+
+```bash
+dotnet nwui add @m3e/mdnavigationrail
+```
+
+- **Registry ID:** `mdnavigationrail`
+- **Live Demo:** https://systemad.github.io/netwasm-m3e/mdnavigationrail
+- **Files:** `MdNavigationRail.nwui`, `MdNavigationRailItem.nwui`
+- **NuGet Dependencies:** `NwUi`
+
+## Examples
+
+### Collapsed & expanded rail
+
+```nwui
+<MdNavigationRail Value="@active" Expanded="@expanded.Value">
+    <Header>
+        <MdIconButton Variant="standard" OnClick="@(() => expanded.Value = !expanded.Value)">
+            <Icon Of="@Lucide.Menu" />
+        </MdIconButton>
+    </Header>
+    <ChildContent>
+        <MdNavigationRailItem Value="mail" Label="Mail">
+            <Icon><Icon Of="@Lucide.Mail" /></Icon>
+        </MdNavigationRailItem>
+    </ChildContent>
+</MdNavigationRail>
+```
+
+## API Reference
+
+### MdNavigationRail Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `Expanded` | `bool` | `false` | Switches between 80dp collapsed and 224dp expanded rail. |
+| `Value` | `Signal<string?>?` | `null` | Controlled active destination value. |
+| `DefaultValue` | `string?` | `null` | Initial destination when uncontrolled. |
+| `OnValueChange` | `Action<string?>?` | `null` | Invoked when destination changes. |
+| `Header` | `Slot?` | `null` | Top slot for menu toggle and FAB. |
+| `Footer` | `Slot?` | `null` | Bottom-pinned utility slot. |
+| `Label` | `string` | `"Navigation rail"` | Accessible nav landmark label. |
+
+### MdNavigationRailItem Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `Value` | `string` | `""` | Unique destination identifier. |
+| `Label` | `string` | `""` | Visible destination label. |
+| `Icon` | `Slot?` | `null` | Destination icon slot. |
+| `Badge` | `Slot?` | `null` | Optional MdBadge. |
+| `Disabled` | `bool` | `false` | Disables interaction. |
+| `OnClick` | `Action?` | `null` | Optional click handler. |
+
+---
+
+# MdTabs
+
+> Material Design 3 primary and secondary tabs with rounded-top and full-width active indicators.
+
+## Install
+
+```bash
+dotnet nwui add @m3e/mdtabs
+```
+
+- **Registry ID:** `mdtabs`
+- **Live Demo:** https://systemad.github.io/netwasm-m3e/mdtabs
+- **Files:** `MdTab.nwui`, `MdTabPanel.nwui`, `MdTabs.nwui`, `MdTabsList.nwui`
+- **NuGet Dependencies:** `NwUi`
+
+## Examples
+
+### Primary tabs
+
+```nwui
+<MdTabs Value="@primaryTab">
+    <MdTabsList>
+        <MdTab Value="flights">Flights</MdTab>
+        <MdTab Value="trips">Trips</MdTab>
+    </MdTabsList>
+    <MdTabPanel Value="flights">Upcoming flights.</MdTabPanel>
+    <MdTabPanel Value="trips">Saved itineraries.</MdTabPanel>
+</MdTabs>
+```
+
+### Secondary tabs
+
+```nwui
+<MdTabs Variant="secondary" DefaultValue="overview">
+    <MdTabsList>
+        <MdTab Value="overview">Overview</MdTab>
+        <MdTab Value="tokens">Tokens</MdTab>
+    </MdTabsList>
+    <MdTabPanel Value="overview">Overview panel.</MdTabPanel>
+    <MdTabPanel Value="tokens">Tokens panel.</MdTabPanel>
+</MdTabs>
+```
+
+### Full-width stretched tabs with Icon slot
+
+```nwui
+<MdTabs FullWidth="@(true)" DefaultValue="flights">
+    <MdTabsList>
+        <MdTab Value="flights">
+            <template slot="Icon"><Icon Of="@Lucide.Plane" /></template>
+            Flights
+        </MdTab>
+        <MdTab Value="trips">
+            <template slot="Icon"><Icon Of="@Lucide.Briefcase" /></template>
+            Trips
+        </MdTab>
+    </MdTabsList>
+    <MdTabPanel Value="flights">Flights panel.</MdTabPanel>
+    <MdTabPanel Value="trips">Trips panel.</MdTabPanel>
+</MdTabs>
+```
+
+### Bottom header position
+
+```nwui
+<MdTabs Variant="secondary" FullWidth="@(true)" HeaderPosition="bottom" DefaultValue="overview">
+    <MdTabsList>
+        <MdTab Value="overview">
+            <template slot="Icon"><Icon Of="@Lucide.House" /></template>
+            Overview
+        </MdTab>
+        <MdTab Value="settings">
+            <template slot="Icon"><Icon Of="@Lucide.Settings" /></template>
+            Settings
+        </MdTab>
+    </MdTabsList>
+    <MdTabPanel Value="overview">Overview panel.</MdTabPanel>
+    <MdTabPanel Value="settings">Settings panel.</MdTabPanel>
+</MdTabs>
+```
+
+### Scrollable tabs
+
+```nwui
+<MdTabs DefaultValue="tab1">
+    <MdTabsList Scrollable="@(true)">
+        <MdTab Value="tab1">Overview</MdTab>
+        <MdTab Value="tab2">Architecture</MdTab>
+        <MdTab Value="tab3">Color Tokens</MdTab>
+    </MdTabsList>
+    <MdTabPanel Value="tab1">Scrollable tab list.</MdTabPanel>
+    <MdTabPanel Value="tab2">Architecture panel.</MdTabPanel>
+    <MdTabPanel Value="tab3">Color tokens panel.</MdTabPanel>
+</MdTabs>
+```
+
+## API Reference
+
+### MdTabs Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `Variant` | `string` | `"primary"` | Tab style: primary (pill indicator) or secondary (full-width indicator). |
+| `FullWidth` | `bool` | `false` | Stretches tabs evenly across the header via flex-1 on tabs and w-full on the tab list. |
+| `HeaderPosition` | `string` | `"top"` | Places the tab header at top or bottom of the tab panels. |
+| `Value` | `Signal<string?>?` | `null` | Controlled active tab value. |
+| `DefaultValue` | `string?` | `null` | Initial active tab when uncontrolled. |
+| `OnValueChange` | `Action<string?>?` | `null` | Callback when active tab changes. |
+
+### MdTabsList & MdTab Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `MdTabsList.Scrollable` | `bool` | `false` | Enables horizontal overflow scrolling (overflow-x-auto) with non-shrinking tabs. |
+| `MdTab.Icon` | `Slot?` | `null` | Optional icon slot (<template slot="Icon">) stacked above the label for primary tabs or inline for secondary tabs. |
+| `MdTab.Value` | `string` | `""` | Tab identifier matched against MdTabs Value and MdTabPanel Value. |
+| `MdTab.Disabled` | `bool` | `false` | Disables interaction on the tab. |
+
+---
+
+# MdToolbar
+
+> Material Design 3 Expressive floating and docked toolbar with standard and vibrant tonal surfaces.
+
+## Install
+
+```bash
+dotnet nwui add @m3e/mdtoolbar
+```
+
+- **Registry ID:** `mdtoolbar`
+- **Live Demo:** https://systemad.github.io/netwasm-m3e/mdtoolbar
+- **Files:** `MdToolbar.nwui`
+- **NuGet Dependencies:** `NwUi`
+
+## Examples
+
+### Floating standard & vibrant
+
+```nwui
+<MdToolbar Variant="standard" Layout="floating">
+    <MdIconButton Variant="standard" aria-label="Bold"><Icon Of="@Lucide.Bold" /></MdIconButton>
+    <MdIconButton Variant="filled" aria-label="Save"><Icon Of="@Lucide.Check" /></MdIconButton>
+</MdToolbar>
+```
+
+### Docked & vertical
+
+```nwui
+<MdToolbar Variant="standard" Layout="docked">...</MdToolbar>
+<MdToolbar Variant="standard" Layout="floating" Orientation="vertical">...</MdToolbar>
+```
+
+## API Reference
+
+### MdToolbar Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `Variant` | `string` | `"standard"` | Color tone: standard (surface-container) or vibrant (primary-container). |
+| `Layout` | `string` | `"floating"` | Layout style: floating (pill with elevation 3) or docked (full-width bar). |
+| `Orientation` | `string` | `"horizontal"` | Axis for floating toolbars: horizontal or vertical. |
+| `Label` | `string` | `"Toolbar"` | Accessible toolbar aria-label. |
+| `ChildContent` | `Slot?` | `null` | Action buttons and controls. |
+
+---
+
+# MdTopAppBar
+
+> Material Design 3 Expressive top app bar with small, center-aligned, medium, and large layouts and scrolled tonal elevation.
+
+## Install
+
+```bash
+dotnet nwui add @m3e/mdtopappbar
+```
+
+- **Registry ID:** `mdtopappbar`
+- **Live Demo:** https://systemad.github.io/netwasm-m3e/mdtopappbar
+- **Files:** `MdTopAppBar.nwui`
+- **NuGet Dependencies:** `NwUi`
+
+## Examples
+
+### Small & center-aligned
+
+```nwui
+<MdTopAppBar Variant="small" Title="Inbox" Scrolled="@scrolled.Value">
+    <Leading><MdIconButton Variant="standard" aria-label="Menu"><Icon Of="@Lucide.Menu" /></MdIconButton></Leading>
+    <Trailing><MdIconButton Variant="standard" aria-label="Search"><Icon Of="@Lucide.Search" /></MdIconButton></Trailing>
+</MdTopAppBar>
+```
+
+### Medium & large
+
+```nwui
+<MdTopAppBar Variant="medium" Title="Library" Subtitle="24 playlists" Scrolled="@(true)" />
+<MdTopAppBar Variant="large" Title="Release Notes" Subtitle="NetWasm M3E" />
+```
+
+## API Reference
+
+### MdTopAppBar Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `Variant` | `string` | `"small"` | Layout style: small, center-aligned, medium, or large. |
+| `Scrolled` | `bool` | `false` | Applies surface-container tone and level-1 shadow. |
+| `Title` | `string` | `""` | Primary bar headline text. |
+| `Subtitle` | `string` | `""` | Optional supporting subtitle. |
+| `Leading` | `Slot?` | `null` | Leading navigation control (menu or back button). |
+| `Trailing` | `Slot?` | `null` | Trailing action buttons or avatar. |
+| `ChildContent` | `Slot?` | `null` | Custom headline content overriding Title/Subtitle. |
+
+---
+
+# MdFloatingNavBar
+
+> Material Design 3 Expressive floating pill navigation bar for mobile with standard/vibrant tones, icon-only or active-expanding labels, and detached companion action/search slot.
+
+## Install
+
+```bash
+dotnet nwui add @m3e/mdfloatingnavbar
+```
+
+- **Registry ID:** `mdfloatingnavbar`
+- **Live Demo:** https://systemad.github.io/netwasm-m3e/mdfloatingnavbar
+- **Files:** `MdFloatingNavBarContext.cs`, `MdFloatingNavBar.nwui`, `MdFloatingNavBarItem.nwui`, `MdFloatingNavBarAction.nwui`
+- **NuGet Dependencies:** `NwUi`
+
+## Examples
+
+### Floating pill tabs (traveling indicator)
+
+```nwui
+<MdFloatingNavBar Value="@tab" LabelMode="always" ActiveIconOnly="@(true)">
+    <MdFloatingNavBarItem Value="style" Label="Style">
+        <template slot="Icon"><Icon Of="@Lucide.Clock" /></template>
+    </MdFloatingNavBarItem>
+    <MdFloatingNavBarItem Value="colour" Label="Colour">
+        <template slot="Icon"><Icon Of="@Lucide.Palette" /></template>
+    </MdFloatingNavBarItem>
+    <MdFloatingNavBarItem Value="size" Label="Size">
+        <template slot="Icon"><Icon Of="@Lucide.Maximize2" /></template>
+    </MdFloatingNavBarItem>
+</MdFloatingNavBar>
+```
+
+### Essentials icon-only + detached Search companion
+
+```nwui
+<MdFloatingNavBar Value="@tab" LabelMode="none" MobileOnly="@(true)" Floating="@(true)">
+    <MdFloatingNavBarItem Value="home" Label="Home">
+        <template slot="Icon"><Icon Of="@Lucide.House" /></template>
+    </MdFloatingNavBarItem>
+    <MdFloatingNavBarItem Value="widgets" Label="Widgets" BadgeDot="@(true)">
+        <template slot="Icon"><Icon Of="@Lucide.LayoutGrid" /></template>
+    </MdFloatingNavBarItem>
+    <template slot="Companion">
+        <MdFloatingNavBarAction Shape="round" Variant="surface" Toggleable="@(true)" Selected="@searchOpen" aria-label="Toggle search" OnClick="@ToggleSearch">
+            <Icon Of="@Lucide.Search" />
+        </MdFloatingNavBarAction>
+    </template>
+</MdFloatingNavBar>
+```
+
+### Active-expanding labels & Vibrant tone
+
+```nwui
+<MdFloatingNavBar Value="@tab" LabelMode="active" Tone="vibrant">
+    <MdFloatingNavBarItem Value="inbox" Label="Inbox">
+        <template slot="Icon"><Icon Of="@Lucide.Inbox" /></template>
+    </MdFloatingNavBarItem>
+    <template slot="Companion">
+        <MdFab Variant="primary" Size="md" aria-label="Compose"><Icon Of="@Lucide.Plus" /></MdFab>
+    </template>
+</MdFloatingNavBar>
+```
+
+### Live bottom-floating viewport preview
+
+```nwui
+<MdFloatingNavBar Value="@tab" Floating="@(true)" MobileOnly="@(true)" LabelMode="active">
+    ...
+</MdFloatingNavBar>
+```
+
+## API Reference
+
+### MdFloatingNavBar Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `Value` | `Signal<string>?` | `null` | Controlled active item value. |
+| `DefaultValue` | `string` | `""` | Initial active value when uncontrolled. |
+| `OnValueChange` | `Action<string>?` | `null` | Callback when the active destination changes. |
+| `Tone` | `string` | `"standard"` | Container palette: standard (surface-container-high) or vibrant (primary-container). |
+| `LabelMode` | `string` | `"active"` | Label visibility: active (expands on active item), always (Pixel style), or none (icon-only). |
+| `ActiveIconOnly` | `bool` | `false` | When true with LabelMode="always", hides icons on inactive items (Pixel style). |
+| `Floating` | `bool` | `false` | Pins the bar to fixed bottom-4 inset-x-0 z-40 over page content. |
+| `MobileOnly` | `bool` | `false` | Applies md:hidden so the bar only renders on mobile viewports. |
+| `Label` | `string` | `"Floating navigation"` | Accessible aria-label for the <nav> landmark. |
+| `Companion` | `Slot?` | `null` | Optional detached companion button/FAB/search rendered beside the floating pill. |
+
+### MdFloatingNavBarItem Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `Value` | `string` | `""` | Unique destination key. |
+| `Label` | `string` | `""` | Visible text label (and aria-label in icon-only mode). |
+| `Icon` | `Slot?` | `null` | Leading/center icon slot (<template slot="Icon">). |
+| `BadgeCount` | `int?` | `null` | Optional numeric badge on the icon. |
+| `BadgeDot` | `bool` | `false` | Optional small indicator dot on the icon. |
+| `Disabled` | `bool` | `false` | Disables interaction at 38% opacity. |
+
+### MdFloatingNavBarAction Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `Shape` | `string` | `"round"` | Button shape: round (circle, morphs to squircle on active/press) or rounded (squircle). |
+| `Variant` | `string` | `"surface"` | Color token: surface (matches navbar), primary, secondary, tertiary, or filled. |
+| `Selected` | `bool` | `false` | Toggled/active state (morphs shape and applies secondary-container tint). |
+| `Toggleable` | `bool` | `false` | Emits aria-pressed for toggle actions like Search. |
+| `Disabled` | `bool` | `false` | Disables interaction at 38% opacity. |
+| `OnClick` | `Action?` | `null` | Click callback. |
+
+---
+
+# MdAccordion
+
+> Material Design 3 Expressive separated-card accordion powered by NwUi.Primitives Accordion.
+
+## Install
+
+```bash
+dotnet nwui add @m3e/mdaccordion
+```
+
+- **Registry ID:** `mdaccordion`
+- **Live Demo:** https://systemad.github.io/netwasm-m3e/mdaccordion
+- **Files:** `MdAccordion.cs`
+- **NuGet Dependencies:** `NwUi`, `NwUi.Primitives`
+
+## Examples
+
+### Separated expressive cards (NwUi.Primitives)
+
+```nwui
+<MdAccordion DefaultValue="tokens">
+    <MdAccordionItem Value="tokens">
+        <MdAccordionTrigger>How are M3 tokens structured?</MdAccordionTrigger>
+        <MdAccordionContent>26 OKLCH roles under --m3-*.</MdAccordionContent>
+    </MdAccordionItem>
+</MdAccordion>
+```
+
+### Multiple items open simultaneously
+
+```nwui
+<MdAccordion Multiple="@(true)">
+    <MdAccordionItem Value="m1">...</MdAccordionItem>
+    <MdAccordionItem Value="m2">...</MdAccordionItem>
+</MdAccordion>
+```
+
+## API Reference
+
+### MdAccordion Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `Value` | `Signal<string?>?` | `null` | Controlled open item value. |
+| `DefaultValue` | `string?` | `null` | Initially expanded item value. |
+| `Collapsible` | `bool` | `true` | Allows closing the currently open item. |
+| `Multiple` | `bool` | `false` | Allows multiple items open simultaneously. |
+| `Disabled` | `Prop<bool>` | `false` | Disables all items. |
+
+---
+
+# MdAlert
+
+> Material Design 3 Expressive inline tonal alert banner with optional icon, title, actions, and dismiss affordance.
+
+## Install
+
+```bash
+dotnet nwui add @m3e/mdalert
+```
+
+- **Registry ID:** `mdalert`
+- **Live Demo:** https://systemad.github.io/netwasm-m3e/mdalert
+- **Files:** `MdAlert.nwui`
+- **NuGet Dependencies:** `NwUi`
+
+## Examples
+
+### M3 tonal alert variants
+
+```nwui
+<MdAlert Variant="primary" Title="Update available" Dismissible="@(true)">
+    <template slot="Icon"><Icon Of="@Lucide.Sparkles" /></template>
+    New M3E components are ready to install.
+    <template slot="Actions">
+        <MdButton Variant="filled" Size="xs">View changelog</MdButton>
+    </template>
+</MdAlert>
+```
+
+## API Reference
+
+### MdAlert Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `Variant` | `string` | `"info"` | M3 tonal role: info (secondary-container), primary, tertiary, error, surface. |
+| `Title` | `string?` | `null` | Optional bold alert heading. |
+| `Icon` | `Slot?` | `null` | Optional leading icon slot (<template slot="Icon">). |
+| `Actions` | `Slot?` | `null` | Optional bottom action buttons (<template slot="Actions">). |
+| `Dismissible` | `bool` | `false` | Shows a close button that hides the alert and invokes OnDismiss. |
+
+---
+
+# MdAlertDialog
+
+> Material Design 3 Expressive confirmation and destructive alert dialog powered by NwUi.Primitives AlertDialog.
+
+## Install
+
+```bash
+dotnet nwui add @m3e/mdalertdialog
+```
+
+- **Registry ID:** `mdalertdialog`
+- **Live Demo:** https://systemad.github.io/netwasm-m3e/mdalertdialog
+- **Files:** `MdAlertDialog.cs`
+- **NuGet Dependencies:** `NwUi`, `NwUi.Primitives`
+- **Registry Dependencies:** `mdbutton`
+
+## Examples
+
+### Destructive & confirmation alert dialogs
+
+```nwui
+<MdAlertDialog>
+    <MdAlertDialogTrigger Variant="filled">Delete project</MdAlertDialogTrigger>
+    <MdAlertDialogContent>
+        <MdAlertDialogHeader>
+            <MdAlertDialogTitle>Delete workspace?</MdAlertDialogTitle>
+            <MdAlertDialogDescription>This action cannot be undone.</MdAlertDialogDescription>
+        </MdAlertDialogHeader>
+        <MdAlertDialogFooter>
+            <MdAlertDialogCancel>Cancel</MdAlertDialogCancel>
+            <MdAlertDialogAction Destructive="@(true)">Delete</MdAlertDialogAction>
+        </MdAlertDialogFooter>
+    </MdAlertDialogContent>
+</MdAlertDialog>
+```
+
+## API Reference
+
+### MdAlertDialogAction Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `Destructive` | `bool` | `false` | Applies M3 error container styling (bg-m3-error text-m3-on-error). |
+| `Variant` | `string` | `"filled"` | M3 button variant when Destructive is false. |
+| `Size` | `string` | `"sm"` | M3 button size preset. |
+
+---
+
+# MdBadge
+
+> Material Design 3 small dot and large count/label badge using M3 error, primary, secondary, and tertiary color roles.
+
+## Install
+
+```bash
+dotnet nwui add @m3e/mdbadge
+```
+
+- **Registry ID:** `mdbadge`
+- **Live Demo:** https://systemad.github.io/netwasm-m3e/mdbadge
+- **Files:** `MdBadge.nwui`
+- **NuGet Dependencies:** `NwUi`
+
+## Examples
+
+### Sizes (sm, default, lg)
+
+```nwui
+<MdBadge Dot="@(true)" Size="sm" />
+<MdBadge Dot="@(true)" Size="lg" />
+<MdBadge Count="@(3)" Size="sm" />
+<MdBadge Count="@(99)" Size="lg" />
+<MdBadge Variant="primary" Size="lg" Label="Large" />
+```
+
+### Color variants & overflow clamping
+
+```nwui
+<MdBadge Variant="error" Count="@(1200)" Max="@(999)" />
+<MdBadge Variant="primary" Label="New" />
+<MdBadge Variant="secondary" Label="Beta" />
+<MdBadge Variant="tertiary" Label="M3E" />
+```
+
+### Anchored on icons & avatars
+
+```nwui
+<div class="relative inline-flex">
+    <MdIconButton Variant="tonal" aria-label="Notifications"><Icon Of="@Lucide.Bell" /></MdIconButton>
+    <MdBadge Count="@(8)" Size="sm" class="pointer-events-none absolute -top-1 -end-1" />
+</div>
+```
+
+## API Reference
+
+### MdBadge Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `Size` | `string` | `"default"` | Badge scale: sm, default, or lg. |
+| `Variant` | `string` | `"error"` | Color role: error, primary, secondary, or tertiary. |
+| `Dot` | `bool` | `false` | Renders a compact circular activity dot. |
+| `Count` | `int?` | `null` | Numeric badge value (clamped by Max). |
+| `Max` | `int` | `999` | Maximum numeric value before showing Max+. |
+| `Label` | `string?` | `null` | Custom short text label. |
+
+---
+
+# MdBottomSheet
+
+> Material Design 3 Expressive modal bottom sheet powered by NwUi.Primitives native dialog with drag handle pill and spring slide motion.
+
+## Install
+
+```bash
+dotnet nwui add @m3e/mdbottomsheet
+```
+
+- **Registry ID:** `mdbottomsheet`
+- **Live Demo:** https://systemad.github.io/netwasm-m3e/mdbottomsheet
+- **Files:** `MdBottomSheet.cs`
+- **NuGet Dependencies:** `NwUi`, `NwUi.Primitives`
+- **Registry Dependencies:** `mdbutton`
+
+## Examples
+
+### Modal bottom sheet with drag handle (NwUi.Primitives)
+
+```nwui
+<MdBottomSheet Open="@open">
+    <MdBottomSheetTrigger Variant="tonal">Open bottom sheet</MdBottomSheetTrigger>
+    <MdBottomSheetContent>
+        <MdBottomSheetHeader>
+            <MdBottomSheetTitle>Share workspace</MdBottomSheetTitle>
+            <MdBottomSheetDescription>Choose access options.</MdBottomSheetDescription>
+        </MdBottomSheetHeader>
+        <MdBottomSheetFooter>
+            <MdBottomSheetClose Variant="text">Done</MdBottomSheetClose>
+        </MdBottomSheetFooter>
+    </MdBottomSheetContent>
+</MdBottomSheet>
+```
+
+## API Reference
+
+### MdBottomSheet Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `Open` | `Signal<bool>?` | `null` | Controlled open state signal. |
+| `DefaultOpen` | `bool` | `false` | Initial open state when uncontrolled. |
+| `OnOpenChange` | `Action<bool>?` | `null` | Callback invoked when open state changes. |
+
+### MdBottomSheetContent Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `ShowHandle` | `bool` | `true` | Displays the centered 32x4dp M3 drag handle pill. |
+| `CloseOnBackdrop` | `Prop<bool>` | `true` | Closes the sheet when clicking the scrim. |
+
+---
+
+# MdCollapsible
+
+> Material Design 3 Expressive single-section collapsible disclosure powered by NwUi.Primitives Disclosure.
+
+## Install
+
+```bash
+dotnet nwui add @m3e/mdcollapsible
+```
+
+- **Registry ID:** `mdcollapsible`
+- **Live Demo:** https://systemad.github.io/netwasm-m3e/mdcollapsible
+- **Files:** `MdCollapsible.cs`
+- **NuGet Dependencies:** `NwUi`, `NwUi.Primitives`
+
+## Examples
+
+### Smooth height expand & collapse
+
+```nwui
+<MdCollapsible DefaultOpen="@(true)" Title="Show advanced build flags">
+    <p>Smoothly animated disclosure body.</p>
+</MdCollapsible>
+```
+
+### Clamped preview text with ellipsis (PreviewLines)
+
+```nwui
+<MdCollapsible Title="Release notes" PreviewLines="@(2)">
+    <p>Shows 2 lines with an ellipsis when collapsed, and expands to full text when opened.</p>
+</MdCollapsible>
+```
+
+## API Reference
+
+### MdCollapsible Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `Title` | `string?` | `null` | Plain text trigger heading (alternative to Trigger slot). |
+| `Trigger` | `Slot?` | `null` | Custom trigger header slot (<template slot="Trigger">). |
+| `PreviewLines` | `int?` | `null` | Optional clamped preview lines (1–4) with ellipsis when collapsed. Null collapses to 0 height. |
+| `Open` | `Signal<bool>?` | `null` | Controlled open state signal. |
+| `DefaultOpen` | `bool` | `false` | Initial open state when uncontrolled. |
+| `OnOpenChange` | `Action<bool>?` | `null` | Callback invoked when toggled. |
+| `Disabled` | `Prop<bool>` | `false` | Disables toggling. |
+
+---
+
+# MdDialog
+
+> Material Design 3 Expressive modal dialog powered by NwUi.Primitives native dialog with rounded-m3-xl surface and spring motion.
+
+## Install
+
+```bash
+dotnet nwui add @m3e/mddialog
+```
+
+- **Registry ID:** `mddialog`
+- **Live Demo:** https://systemad.github.io/netwasm-m3e/mddialog
+- **Files:** `MdDialog.cs`
+- **NuGet Dependencies:** `NwUi`, `NwUi.Primitives`
+- **Registry Dependencies:** `mdbutton`
+
+## Examples
+
+### Modal M3 dialog (NwUi.Primitives)
+
+```nwui
+<MdDialog Open="@open">
+    <MdDialogTrigger Variant="filled">Open dialog</MdDialogTrigger>
+    <MdDialogContent>
+        <MdDialogHeader>
+            <MdDialogTitle>Reset theme tokens?</MdDialogTitle>
+            <MdDialogDescription>Restores defaults.</MdDialogDescription>
+        </MdDialogHeader>
+        <MdDialogFooter>
+            <MdDialogClose Variant="text">Cancel</MdDialogClose>
+            <MdDialogClose Variant="filled">Reset</MdDialogClose>
+        </MdDialogFooter>
+    </MdDialogContent>
+</MdDialog>
+```
+
+## API Reference
+
+### MdDialog Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `Open` | `Signal<bool>?` | `null` | Controlled open state signal. |
+| `DefaultOpen` | `bool` | `false` | Initial open state when uncontrolled. |
+| `OnOpenChange` | `Action<bool>?` | `null` | Callback invoked when open state changes. |
+
+### MdDialogContent Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `CloseOnBackdrop` | `Prop<bool>` | `true` | Closes the dialog when clicking the scrim. |
+| `ChildContent` | `Slot?` | `null` | MdDialogHeader, body, and MdDialogFooter. |
+
+### MdDialogTrigger / MdDialogClose Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `Variant` | `string` | `"tonal" / "text"` | MdButton variant, or "none" for unstyled. |
+| `Size` | `string` | `"sm"` | MdButton size (xs, sm, md, lg, xl). |
+
+---
+
+# MdHoverCard
+
+> Material Design 3 Expressive hover preview card powered by NwUi.Primitives Tooltip.
+
+## Install
+
+```bash
+dotnet nwui add @m3e/mdhovercard
+```
+
+- **Registry ID:** `mdhovercard`
+- **Live Demo:** https://systemad.github.io/netwasm-m3e/mdhovercard
+- **Files:** `MdHoverCard.cs`
+- **NuGet Dependencies:** `NwUi`, `NwUi.Primitives`
+
+## Examples
+
+### Profile & package hover cards (NwUi.Primitives)
+
+```nwui
+<MdHoverCard>
+    <MdHoverCardTrigger>@("@netwasm-m3e")</MdHoverCardTrigger>
+    <MdHoverCardContent>
+        <div class="flex items-start gap-3">
+            <MdAvatar Fallback="M3" Tone="primary" />
+            <div>
+                <span class="font-semibold">NetWasm M3E</span>
+                <p class="text-xs text-m3-on-surface-variant">Material Design 3 Expressive components.</p>
+            </div>
+        </div>
+    </MdHoverCardContent>
+</MdHoverCard>
+```
+
+## API Reference
+
+### MdHoverCard Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `Open` | `Signal<bool>?` | `null` | Controlled open state signal. |
+| `DefaultOpen` | `bool` | `false` | Initial open state when uncontrolled. |
+| `OpenDelayMs` | `int?` | `250` | Hover delay before revealing the card. |
+| `Trigger.Variant` | `string` | `"link"` | Trigger style: link or none. |
+| `Content.Side / Align` | `string` | `"bottom" / "center"` | Anchor placement relative to trigger. |
+
+---
+
+# MdLoadingIndicator
+
+> Material Design 3 Expressive morphing-shape loading indicator in contained and uncontained styles.
+
+## Install
+
+```bash
+dotnet nwui add @m3e/mdloadingindicator
+```
+
+- **Registry ID:** `mdloadingindicator`
+- **Live Demo:** https://systemad.github.io/netwasm-m3e/mdloadingindicator
+- **Files:** `MdLoadingIndicator.nwui`
+- **NuGet Dependencies:** `NwUi`
+
+## Examples
+
+### Morph, Star & Ring variants (contained vs uncontained)
+
+```nwui
+<MdLoadingIndicator Variant="morph" Contained="@(true)" />
+<MdLoadingIndicator Variant="star" Contained="@(true)" Tone="secondary" />
+<MdLoadingIndicator Variant="ring" Contained="@(false)" Tone="tertiary" />
+```
+
+### Sizes & tonal containers
+
+```nwui
+<MdLoadingIndicator Size="sm" />
+<MdLoadingIndicator Size="default" Tone="secondary" />
+<MdLoadingIndicator Size="lg" Tone="tertiary" />
+<MdLoadingIndicator Size="xl" Variant="star" />
+```
+
+### Inside cards & status rows
+
+```nwui
+<MdCard Variant="elevated" Shape="lg">
+    <div class="flex items-center gap-4">
+        <MdLoadingIndicator Variant="star" Size="sm" />
+        <span>Generating OKLCH palette...</span>
+    </div>
+</MdCard>
+```
+
+## API Reference
+
+### MdLoadingIndicator Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `Variant` | `string` | `"morph"` | Shape style: morph (expressive blob), star (M3E 4-point scallop), or ring. |
+| `Tone` | `string` | `"primary"` | Color role: primary, secondary, or tertiary. |
+| `Contained` | `bool` | `true` | Wraps the indicator inside a tonal circular container. |
+| `Size` | `string` | `"default"` | Indicator size: sm, default, lg, or xl. |
+| `Label` | `string` | `"Loading"` | Accessible aria-label for assistive technologies. |
+
+---
+
+# MdMenu
+
+> Material Design 3 Expressive menu powered by NwUi.Primitives Menu with standard and vibrant tonal surfaces.
+
+## Install
+
+```bash
+dotnet nwui add @m3e/mdmenu
+```
+
+- **Registry ID:** `mdmenu`
+- **Live Demo:** https://systemad.github.io/netwasm-m3e/mdmenu
+- **Files:** `MdMenu.cs`
+- **NuGet Dependencies:** `NwUi`, `NwUi.Primitives`
+- **Registry Dependencies:** `mdbutton`
+
+## Examples
+
+### Standard & vibrant menus (NwUi.Primitives)
+
+```nwui
+<MdMenu>
+    <MdMenuTrigger Variant="tonal">Actions</MdMenuTrigger>
+    <MdMenuContent>
+        <MdMenuLabel>Document</MdMenuLabel>
+        <MdMenuItem OnSelect="@(_ => lastAction.Value = "Edit")">
+            <Icon Of="@Lucide.Pencil" /><span>Edit</span>
+        </MdMenuItem>
+        <MdMenuItem OnSelect="@(_ => lastAction.Value = "Share")">
+            <Icon Of="@Lucide.Share2" /><span>Share</span>
+        </MdMenuItem>
+        <MdMenuSeparator />
+        <MdMenuItem OnSelect="@(_ => lastAction.Value = "Download")">
+            <Icon Of="@Lucide.Download" /><span>Download</span>
+        </MdMenuItem>
+    </MdMenuContent>
+</MdMenu>
+
+<MdMenu>
+    <MdMenuTrigger Variant="outlined">Vibrant menu</MdMenuTrigger>
+    <MdMenuContent Variant="vibrant">
+        <MdMenuItem OnSelect="@(_ => lastAction.Value = "Expressive")">
+            <Icon Of="@Lucide.Sparkles" /><span>Expressive</span>
+        </MdMenuItem>
+        <MdMenuItem OnSelect="@(_ => lastAction.Value = "Save preset")">
+            <Icon Of="@Lucide.Bookmark" /><span>Save preset</span>
+        </MdMenuItem>
+    </MdMenuContent>
+</MdMenu>
+<span>Last action: @(lastAction.Value)</span>
+```
+
+## API Reference
+
+### MdMenu Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `Open` | `Signal<bool>?` | `null` | Controlled open state signal. |
+| `DefaultOpen` | `bool` | `false` | Initial open state when uncontrolled. |
+| `Content.Variant` | `string` | `"standard"` | Surface tone: standard (surface-container) or vibrant (tertiary-container). |
+| `Content.Side / Align` | `string` | `"bottom" / "start"` | Popover placement relative to trigger. |
+| `Item.OnSelect` | `Action<MenuSelectEventArgs>?` | `null` | Callback when item is chosen. |
+
+---
+
+# MdPopover
+
+> Material Design 3 Expressive anchored popover panel powered by NwUi.Primitives Popover.
+
+## Install
+
+```bash
+dotnet nwui add @m3e/mdpopover
+```
+
+- **Registry ID:** `mdpopover`
+- **Live Demo:** https://systemad.github.io/netwasm-m3e/mdpopover
+- **Files:** `MdPopover.cs`
+- **NuGet Dependencies:** `NwUi`, `NwUi.Primitives`
+- **Registry Dependencies:** `mdbutton`
+
+## Examples
+
+### Anchored rich popover
+
+```nwui
+<MdPopover>
+    <MdPopoverTrigger Variant="tonal">Quick settings</MdPopoverTrigger>
+    <MdPopoverContent aria-label="Quick settings">
+        <p>Popover content</p>
+        <MdPopoverClose>Done</MdPopoverClose>
+    </MdPopoverContent>
+</MdPopover>
+```
+
+### Placement presets (Side & Align)
+
+```nwui
+<MdPopover>
+    <MdPopoverTrigger Variant="outlined">Top Start</MdPopoverTrigger>
+    <MdPopoverContent Side="top" Align="start" aria-label="Top start">
+        <p>Anchored to top-start of trigger.</p>
+    </MdPopoverContent>
+</MdPopover>
+```
+
+## API Reference
+
+### MdPopoverContent Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `Side` | `string` | `"bottom"` | Preferred side: bottom, top, left, right (flips automatically on collision). |
+| `Align` | `string` | `"center"` | Alignment along trigger: start, center, end. |
+| `SideOffset` | `double` | `8` | Gap in pixels between trigger and popover. |
+| `AutoFocus` | `bool` | `true` | Moves focus into the panel when opened. |
+
+---
+
+# MdProgress
+
+> Material Design 3 Expressive linear and circular progress indicator with flat and animated wavy variants, track gap, and stop dot.
+
+## Install
+
+```bash
+dotnet nwui add @m3e/mdprogress
+```
+
+- **Registry ID:** `mdprogress`
+- **Live Demo:** https://systemad.github.io/netwasm-m3e/mdprogress
+- **Files:** `MdProgress.nwui`
+- **NuGet Dependencies:** `NwUi`
+
+## Examples
+
+### Linear determinate (wavy & flat)
+
+```nwui
+<MdProgress Variant="wavy" Value="@progress" aria-label="Wavy progress" />
+<MdProgress Variant="flat" Value="@progress" aria-label="Flat progress" />
+```
+
+### Linear indeterminate (M3 two-segment easing)
+
+```nwui
+<MdProgress Variant="flat" aria-label="Flat indeterminate progress" />
+<MdProgress Variant="wavy" aria-label="Wavy indeterminate progress" />
+```
+
+### Circular (flat, wavy & center readout)
+
+```nwui
+<MdProgress Shape="circular" Variant="flat" Size="@(56)" Value="@progress" aria-label="Circular flat">62</MdProgress>
+<MdProgress Shape="circular" Variant="wavy" Size="@(56)" Value="@progress" aria-label="Circular wavy">62</MdProgress>
+<MdProgress Shape="circular" Variant="flat" aria-label="Circular flat indeterminate" />
+<MdProgress Shape="circular" Variant="wavy" aria-label="Circular wavy indeterminate" />
+```
+
+### Changing thickness (4px – 12px)
+
+```nwui
+<MdProgress Variant="flat" Value="@(50)" Thickness="@(8)" aria-label="Thick flat linear" />
+<MdProgress Variant="wavy" Value="@(50)" Thickness="@(8)" aria-label="Thick wavy linear" />
+<MdProgress Shape="circular" Variant="wavy" Size="@(56)" Value="@(50)" Thickness="@(8)" aria-label="Thick circular wavy">50</MdProgress>
+```
+
+## API Reference
+
+### MdProgress Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `Value` | `double?` | `null` | Determinate progress value (0..Max). Omit for indeterminate. |
+| `Max` | `double` | `100` | Maximum value for determinate progress. |
+| `Shape` | `string` | `"linear"` | Indicator shape: linear or circular. |
+| `Variant` | `string` | `"flat"` | Appearance: flat or wavy (animated M3E sine wave / rounded-star ring, flattens at <=10% and >=95%). |
+| `Thickness` | `int` | `4` | Stroke/track thickness in pixels (clamped 2..12). |
+| `Size` | `int` | `48` | Circular diameter in pixels (clamped 24..128). |
+| `ChildContent` | `Slot?` | `null` | Optional centered label inside circular progress (e.g. percentage readout). |
+
+---
+
+# MdSkeleton
+
+> Material Design 3 skeleton placeholder using surface-container-highest and M3 corner tokens.
+
+## Install
+
+```bash
+dotnet nwui add @m3e/mdskeleton
+```
+
+- **Registry ID:** `mdskeleton`
+- **Live Demo:** https://systemad.github.io/netwasm-m3e/mdskeleton
+- **Files:** `MdSkeleton.nwui`
+- **NuGet Dependencies:** `NwUi`
+
+## Examples
+
+### Profile & card placeholders
+
+```nwui
+<MdSkeleton Shape="full" class="size-12" />
+<MdSkeleton Shape="lg" class="h-24 w-full" />
+```
+
+### Shape tokens (xs, sm, md, lg, xl, full)
+
+```nwui
+<MdSkeleton Shape="xs" class="size-12" />
+<MdSkeleton Shape="md" class="size-12" />
+<MdSkeleton Shape="xl" class="size-12" />
+<MdSkeleton Shape="full" class="size-12" />
+```
+
+## API Reference
+
+### MdSkeleton Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `Shape` | `string` | `"md"` | Corner radius token: none, xs, sm, md, lg, xl, or full. |
+
+---
+
+# MdSnackbar
+
+> Material Design 3 inverse-surface snackbar with optional action button and dismiss control.
+
+## Install
+
+```bash
+dotnet nwui add @m3e/mdsnackbar
+```
+
+- **Registry ID:** `mdsnackbar`
+- **Live Demo:** https://systemad.github.io/netwasm-m3e/mdsnackbar
+- **Files:** `MdSnackbar.nwui`, `MdSnackbarQueue.cs`, `MdSnackbarStack.nwui`
+- **NuGet Dependencies:** `NwUi`
+
+## Examples
+
+### Inverse-surface snackbar with action & dismiss
+
+```nwui
+<MdSnackbar Open="@showLive"
+            Message="Theme preset saved"
+            ActionLabel="Undo"
+            ShowClose="@(true)"
+            OnAction="@(() => showLive.Value = false)" />
+```
+
+### Multiple stacked snackbars (List & Overlapping Deck)
+
+```nwui
+private readonly MdSnackbarQueue queue = new() { MaxVisible = 4 };
+
+// Push multiple stacked snackbars with auto-dismiss:
+queue.Push("File uploaded", actionLabel: "Undo", autoDismissMs: 4500);
+
+// Vertical list:
+<MdSnackbarStack Queue="@queue" Layout="stack" Position="bottom-end" />
+
+// Overlapping deck (fans out on hover/focus):
+<MdSnackbarStack Queue="@queue" Layout="overlap" Position="bottom-end" />
+```
+
+## API Reference
+
+### MdSnackbar Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `Open` | `Signal<bool>?` | `null` | Controlled visibility signal; renders inline when null. |
+| `Message` | `string` | `""` | Primary status message text. |
+| `ActionLabel` | `string` | `""` | Optional inline action button label. |
+| `ShowClose` | `bool` | `false` | Displays a dismiss icon button. |
+| `CloseLabel` | `string` | `"Dismiss"` | Accessible aria-label for the close button. |
+| `OnAction` | `Action?` | `null` | Callback when the action button is clicked. |
+| `OnDismiss` | `Action?` | `null` | Callback when dismissed. |
+| `ChildContent` | `Slot?` | `null` | Custom rich message content overriding Message. |
+
+### MdSnackbarStack Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `Queue` | `MdSnackbarQueue?` | `null` | Reactive queue managing stacked snackbars and auto-dismiss. |
+| `Layout` | `string` | `"stack"` | Stacking mode: stack (vertical list) or overlap (card deck that fans out on hover/focus). |
+| `Position` | `string` | `"bottom-end"` | Viewport anchor when Inline is false: bottom-end, bottom-center, bottom-start, top-end, top-center. |
+| `Inline` | `bool` | `false` | Renders the stack inline instead of fixed to the viewport. |
+
+---
+
+# MdTooltip
+
+> Material Design 3 plain and rich tooltips powered by NwUi.Primitives Tooltip.
+
+## Install
+
+```bash
+dotnet nwui add @m3e/mdtooltip
+```
+
+- **Registry ID:** `mdtooltip`
+- **Live Demo:** https://systemad.github.io/netwasm-m3e/mdtooltip
+- **Files:** `MdTooltip.cs`
+- **NuGet Dependencies:** `NwUi`, `NwUi.Primitives`
+- **Registry Dependencies:** `mdbutton`
+
+## Examples
+
+### Plain & rich tooltips (NwUi.Primitives)
+
+```nwui
+<MdTooltipProvider>
+    <MdTooltip>
+        <MdTooltipTrigger><MdButton Variant="outlined">Hover me</MdButton></MdTooltipTrigger>
+        <MdTooltipContent Variant="plain">Quick hint</MdTooltipContent>
+    </MdTooltip>
+</MdTooltipProvider>
+```
+
+## API Reference
+
+### MdTooltip Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `Provider.DelayMs` | `int` | `350` | Hover delay before opening. |
+| `Open` | `Signal<bool>?` | `null` | Controlled visibility signal. |
+| `Content.Variant` | `string` | `"plain"` | Style: plain (inverse surface) or rich (surface-container card). |
+| `Content.Side` | `string` | `"top"` | Placement: top, bottom, left, or right. |
+
+---
+
+# MdAvatar
+
+> Material Design 3 avatar with image error fallback and primary, secondary, and tertiary tonal containers.
+
+## Install
+
+```bash
+dotnet nwui add @m3e/mdavatar
+```
+
+- **Registry ID:** `mdavatar`
+- **Live Demo:** https://systemad.github.io/netwasm-m3e/mdavatar
+- **Files:** `MdAvatar.nwui`, `MdAvatarGroup.nwui`
+- **NuGet Dependencies:** `NwUi`
+
+## Examples
+
+### Sizes (sm, default, lg) & tonal containers
+
+```nwui
+<MdAvatar Size="sm" Tone="primary" Fallback="AL" />
+<MdAvatar Size="default" Tone="secondary" Fallback="MK" />
+<MdAvatar Size="lg" Tone="tertiary" Fallback="SR" />
+```
+
+### Overlapping avatar group (normal & dense) & badge
+
+```nwui
+<MdAvatarGroup>
+    <MdAvatar Tone="primary" Fallback="AL" />
+    <MdAvatar Tone="secondary" Fallback="MK" />
+    <MdAvatar Tone="tertiary" Fallback="SR" />
+</MdAvatarGroup>
+
+<MdAvatarGroup Dense="@(true)">
+    <MdAvatar Tone="primary" Fallback="AL" />
+    <MdAvatar Tone="secondary" Fallback="MK" />
+    <MdAvatar Tone="tertiary" Fallback="SR" />
+</MdAvatarGroup>
+```
+
+## API Reference
+
+### MdAvatar Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `Src` | `string?` | `null` | Optional image URL. |
+| `Alt` | `string?` | `null` | Accessible image alt text. |
+| `Fallback` | `string?` | `null` | Initials or short label shown when Src is omitted. |
+| `Size` | `string` | `"default"` | Avatar size: sm, default, or lg. |
+| `Tone` | `string` | `"primary"` | Tonal container: primary, secondary, or tertiary. |
+
+### MdAvatarGroup Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `Dense` | `bool` | `false` | Tighter negative inline-start overlap (-ms-4 instead of -ms-2). |
+
+---
+
+# MdBox
+
+> Lightweight layout primitive with RTL-safe logical padding (P/Px/Py/Pt/Pb/Ps/Pe) and margin (M/Mx/My/Mt/Mb/Ms/Me) props on the M3 4dp spacing scale.
+
+## Install
+
+```bash
+dotnet nwui add @m3e/mdbox
+```
+
+- **Registry ID:** `mdbox`
+- **Live Demo:** https://systemad.github.io/netwasm-m3e/mdbox
+- **Files:** `MdBox.nwui`
+- **NuGet Dependencies:** `NwUi`
+
+## Examples
+
+### Padding scale (P)
+
+```nwui
+<MdBox P="md" class="rounded-m3-md border border-m3-outline-variant bg-m3-surface-container-low">
+    Content with 16dp M3 padding
+</MdBox>
+```
+
+### Logical per-side padding & margin (RTL-safe)
+
+```nwui
+<MdBox Ps="xl" Pe="sm" Py="md" Mt="sm" class="rounded-m3-md bg-m3-surface-container-high">
+    RTL-safe inline-start padding
+</MdBox>
+<MdBox Mx="auto" Mt="md" Px="lg" Py="sm" class="w-fit rounded-m3-full bg-m3-secondary-container">
+    Centered with Mx="auto"
+</MdBox>
+```
+
+## API Reference
+
+### MdBox Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `P` | `string?` | `null` | All-sides padding: none, xs, sm, md, lg, xl. |
+| `Px / Py` | `string?` | `null` | Inline (horizontal) / block (vertical) padding. |
+| `Pt / Pb / Ps / Pe` | `string?` | `null` | Top, bottom, inline-start, inline-end padding (RTL-safe). |
+| `M` | `string?` | `null` | All-sides margin: none, xs, sm, md, lg, xl, auto. |
+| `Mx / My` | `string?` | `null` | Inline / block margin (supports auto). |
+| `Mt / Mb / Ms / Me` | `string?` | `null` | Top, bottom, inline-start, inline-end margin (RTL-safe, supports auto). |
+| `FullWidth / FullHeight` | `bool` | `false` | Applies w-full / h-full. |
+
+---
+
+# MdCard
+
+> Material Design 3 card and clickable card containers with elevated, filled, and outlined surface-container variants and M3 corner tokens.
+
+## Install
+
+```bash
+dotnet nwui add @m3e/mdcard
+```
+
+- **Registry ID:** `mdcard`
+- **Live Demo:** https://systemad.github.io/netwasm-m3e/mdcard
+- **Files:** `MdCard.nwui`, `MdClickableCard.nwui`
+- **NuGet Dependencies:** `NwUi`
+
+## Examples
+
+### Surface-container variants
+
+```nwui
+<MdCard Variant="elevated" Shape="lg">...</MdCard>
+<MdCard Variant="filled" Shape="lg">...</MdCard>
+<MdCard Variant="outlined" Shape="lg">...</MdCard>
+```
+
+### Media cards (MediaPosition: top, start, end)
+
+```nwui
+<MdCard Variant="elevated" Shape="xl" Image="/hero.jpg" ImageAlt="Cover" MediaPosition="top">
+    <h3 class="text-lg font-semibold">Material 3 Expressive</h3>
+    <p class="text-sm text-m3-on-surface-variant">Body content is automatically padded.</p>
+</MdCard>
+
+<MdCard Variant="outlined" Shape="lg" MediaPosition="start" MediaSize="sm">
+    <template slot="Media"><div class="h-full w-full bg-m3-tertiary-container" /></template>
+    <h3 class="text-base font-semibold">Side media (start)</h3>
+</MdCard>
+```
+
+### Clickable cards (vertical, horizontal & link)
+
+```nwui
+<MdClickableCard Variant="elevated" Shape="lg" OnClick="@OnAction">...</MdClickableCard>
+<MdClickableCard Variant="outlined" Shape="lg" Orientation="horizontal" Href="/themes">...</MdClickableCard>
+```
+
+### Selectable cards (vertical & horizontal)
+
+```nwui
+<MdClickableCard Variant="elevated" Shape="lg" Selected="@(plan == "starter")" OnClick="@(() => plan = "starter")">...</MdClickableCard>
+<MdClickableCard Variant="outlined" Shape="lg" Orientation="horizontal" Selected="@(layout == "compact")" OnClick="@(() => layout = "compact")">...</MdClickableCard>
+```
+
+## API Reference
+
+### MdCard Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `Variant` | `string` | `"elevated"` | Surface tier: elevated, filled, or outlined. |
+| `Shape` | `string` | `"md"` | Corner radius token: md, lg, or xl. |
+| `Orientation` | `string` | `"vertical"` | Content flow: vertical (flex-col) or horizontal (flex-row items-center). |
+| `Interactive` | `bool` | `false` | Enables hover state layer and interactive elevation. |
+| `Selected` | `bool` | `false` | Highlights card with primary ring and secondary-container tint. |
+| `Flush` | `bool` | `false` | Removes default padding and clips edge-to-edge media headers to card corners. |
+| `Image` | `string?` | `null` | Image URL rendered edge-to-edge in the card media region (auto-enables padded body). |
+| `ImageAlt` | `string?` | `null` | Accessible alt text for Image. |
+| `Media` | `Slot?` | `null` | Custom media slot (banner, SVG, illustration) when not using Image. |
+| `MediaPosition` | `string` | `"top"` | Media placement: top, start, end, or bottom (RTL-safe). |
+| `MediaSize` | `string` | `"md"` | Media band height/width: sm, md, or lg. |
+| `ChildContent` | `Slot?` | `null` | Card body content. |
+
+### MdClickableCard Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `Variant` | `string` | `"elevated"` | Surface tier: elevated, filled, or outlined. |
+| `Shape` | `string` | `"md"` | Corner radius token: md, lg, or xl. |
+| `Orientation` | `string` | `"vertical"` | Content flow: vertical (flex-col) or horizontal (flex-row items-center). |
+| `Selected` | `bool` | `false` | Highlights card with primary ring and secondary-container tint. |
+| `Flush` | `bool` | `false` | Removes default padding for edge-to-edge media headers. |
+| `Image / Media` | `string? / Slot?` | `null` | Edge-to-edge image URL or custom media slot. |
+| `MediaPosition / MediaSize` | `string` | `"top" / "md"` | Media placement (top, start, end, bottom) and size (sm, md, lg). |
+| `Disabled` | `bool` | `false` | Disables click/navigation and applies 38% opacity. |
+| `Href` | `string?` | `null` | When set, renders as an anchor (<a>) instead of a <button>. |
+| `OnClick` | `Action?` | `null` | Click callback when rendered as a button. |
+| `ChildContent` | `Slot?` | `null` | Card body content. |
+
+---
+
+# MdCarousel
+
+> Material Design 3 Expressive snap-scrolling multi-browse and hero carousel with rounded-m3-xl slides.
+
+## Install
+
+```bash
+dotnet nwui add @m3e/mdcarousel
+```
+
+- **Registry ID:** `mdcarousel`
+- **Live Demo:** https://systemad.github.io/netwasm-m3e/mdcarousel
+- **Files:** `MdCarousel.nwui`, `MdCarouselItem.nwui`
+- **NuGet Dependencies:** `NwUi`
+
+## Examples
+
+### Multi-browse dynamic morphing (M3 Expressive)
+
+```nwui
+<MdCarousel Mode="multi-browse" Loop="@(true)" ShowIndicators="@(showIndicators.Value)">
+    <MdCarouselItem Title="Valley" Subtitle="Wander beyond the ridge">...</MdCarouselItem>
+    <MdCarouselItem Title="Lakeside" Subtitle="Make time for the view">...</MdCarouselItem>
+    <MdCarouselItem Title="Alpine lake" Subtitle="Find your quiet corner">...</MdCarouselItem>
+    <MdCarouselItem Title="Forest trail" Subtitle="Follow the sunlit path">...</MdCarouselItem>
+</MdCarousel>
+```
+
+### Hero dynamic morphing (auto-play 3.5s, no indicators)
+
+```nwui
+<MdCarousel Mode="hero" Loop="@(true)" ShowIndicators="@(false)" AutoPlayMs="@(3500)">
+    <MdCarouselItem Title="Expressive Color" Subtitle="9 official M3 schemes">...</MdCarouselItem>
+    <MdCarouselItem Title="Spring Motion" Subtitle="Spatial & effects curves">...</MdCarouselItem>
+</MdCarousel>
+```
+
+### Paged single-slide carousel
+
+```nwui
+<MdCarousel Mode="paged" Loop="@(true)">
+    <MdCarouselItem Title="Slide 1" Subtitle="Full-width slide">...</MdCarouselItem>
+    <MdCarouselItem Title="Slide 2" Subtitle="Smooth track">...</MdCarouselItem>
+</MdCarousel>
+```
+
+## API Reference
+
+### MdCarousel & MdCarouselItem Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `Mode` | `string` | `"multi-browse"` | Layout mode: multi-browse (dynamic focal + medium + sliver morph), hero (wide focal + previews), or paged. |
+| `ActiveIndex` | `Signal<int>?` | `null` | Controlled 0-based active slide index. |
+| `DefaultIndex` | `int` | `0` | Initial slide index when uncontrolled. |
+| `ShowArrows` | `bool` | `true` | Displays RTL-aware previous/next navigation buttons. |
+| `ShowIndicators` | `bool` | `true` | Displays M3E morphing pill dot indicators (set false to hide). |
+| `Loop` | `bool` | `true` | Enables infinite wrap-around from last slide back to first. |
+| `AutoPlayMs` | `int` | `0` | Auto-advance delay in milliseconds (0 disables; pauses on hover). |
+| `OnIndexChange` | `Action<int>?` | `null` | Callback invoked when active slide changes. |
+| `Item.Title / Subtitle` | `string` | `""` | Bottom overlay title and subtitle (automatically fades in on focal slides). |
+| `Item.Scrim` | `bool` | `true` | Applies a dark bottom gradient scrim behind Title/Subtitle. |
+
+---
+
+# MdCenter
+
+> Layout primitive that centers its children along both axes with optional inline, full-width, and full-height modes.
+
+## Install
+
+```bash
+dotnet nwui add @m3e/mdcenter
+```
+
+- **Registry ID:** `mdcenter`
+- **Live Demo:** https://systemad.github.io/netwasm-m3e/mdcenter
+- **Files:** `MdCenter.nwui`
+- **NuGet Dependencies:** `NwUi`
+
+## Examples
+
+### Block Center (FullWidth)
+
+```nwui
+<MdSurface Tone="low" Outlined="@(true)" Expand="@(true)" class="h-36">
+    <MdCenter FullWidth="@(true)" FullHeight="@(true)">
+        <MdBadge Variant="primary" Label="Centered" />
+    </MdCenter>
+</MdSurface>
+```
+
+### Inline Center (icon / badge frames)
+
+```nwui
+<MdHStack Gap="md">
+    <MdCenter Inline="@(true)" class="size-12 rounded-m3-md bg-m3-primary-container text-m3-on-primary-container">A</MdCenter>
+    <MdCenter Inline="@(true)" class="size-12 rounded-m3-full bg-m3-secondary-container text-m3-on-secondary-container">B</MdCenter>
+</MdHStack>
+```
+
+## API Reference
+
+### MdCenter Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `Inline` | `bool` | `false` | Uses inline-flex instead of flex. |
+| `FullWidth` | `bool` | `false` | Applies w-full. |
+| `FullHeight` | `bool` | `false` | Applies h-full. |
+| `Padding` | `string?` | `null` | Optional M3 4dp padding: none, xs, sm, md, lg, xl. |
+
+---
+
+# MdDataTable
+
+> Material Design 3 typed data table with sorting, filtering, and pagination powered by MdPaginator.
+
+## Install
+
+```bash
+dotnet nwui add @m3e/mddatatable
+```
+
+- **Registry ID:** `mddatatable`
+- **Live Demo:** https://systemad.github.io/netwasm-m3e/mddatatable
+- **Files:** `MdDataTable.cs`
+- **NuGet Dependencies:** `NwUi`
+- **Registry Dependencies:** `mdpaginator`
+
+## Examples
+
+### Sortable, filterable & paginated data table
+
+```nwui
+<MdDataTable TItem="ComponentEntry" Items="@Entries" Columns="@Cols" Filterable="@(true)" PageSize="@(4)" />
+```
+
+## API Reference
+
+### MdDataTable<TItem> Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `Items` | `IReadOnlyList<TItem>` | `Empty` | Data rows to display. |
+| `Columns` | `IReadOnlyList<MdDataColumn<TItem>>` | `Empty` | Column definitions (Key, Header, Value, SortBy). |
+| `Filterable` | `bool` | `false` | Shows pill search filter above the table. |
+| `PageSize` | `int` | `5` | Rows per page passed to MdPaginator. |
+| `EmptyText` | `string` | `"No matching rows."` | Fallback message when filter yields no rows. |
+
+---
+
+# MdDivider
+
+> Material Design 3 horizontal, vertical, and inset divider styled with outline-variant.
+
+## Install
+
+```bash
+dotnet nwui add @m3e/mddivider
+```
+
+- **Registry ID:** `mddivider`
+- **Live Demo:** https://systemad.github.io/netwasm-m3e/mddivider
+- **Files:** `MdDivider.nwui`
+- **NuGet Dependencies:** `NwUi`
+
+## Examples
+
+### Horizontal, inset & vertical
+
+```nwui
+<MdDivider />
+<MdDivider Inset="@(true)" />
+<MdDivider Orientation="vertical" />
+```
+
+## API Reference
+
+### MdDivider Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `Orientation` | `string` | `"horizontal"` | Axis: horizontal or vertical. |
+| `Inset` | `bool` | `false` | Adds 16dp inline-start margin. |
+| `Decorative` | `bool` | `true` | Sets role="none" when purely visual; separator when false. |
+
+---
+
+# MdGrid
+
+> Responsive typed CSS grid layout wrapper (MdGrid and MdGridItem) with column counts, spans, gaps, and alignment.
+
+## Install
+
+```bash
+dotnet nwui add @m3e/mdgrid
+```
+
+- **Registry ID:** `mdgrid`
+- **Live Demo:** https://systemad.github.io/netwasm-m3e/mdgrid
+- **Files:** `MdGrid.nwui`, `MdGridItem.nwui`
+- **NuGet Dependencies:** `NwUi`
+
+## Examples
+
+### Responsive columns
+
+```nwui
+<MdGrid Cols="@(1)" Sm="@(2)" Md="@(3)" Xl="@(4)" Gap="md">
+    <MdSurface Tone="low" Outlined="@(true)">Column 1</MdSurface>
+    <MdSurface Tone="low" Outlined="@(true)">Column 2</MdSurface>
+    <MdSurface Tone="low" Outlined="@(true)">Column 3</MdSurface>
+</MdGrid>
+```
+
+### Auto-fit responsive card grid (AutoFit + MinChildWidth)
+
+```nwui
+<MdGrid AutoFit="@(true)" MinChildWidth="180px" Gap="md">
+    <MdCard Variant="elevated" Shape="lg">Card 1</MdCard>
+    <MdCard Variant="elevated" Shape="lg">Card 2</MdCard>
+    <MdCard Variant="elevated" Shape="lg">Card 3</MdCard>
+</MdGrid>
+```
+
+### Asymmetric spans & full-width header
+
+```nwui
+<MdGrid Cols="@(1)" Md="@(12)" Gap="md">
+    <MdGridItem Full="@(true)">
+        <MdSurface Tone="primary">Full-width header</MdSurface>
+    </MdGridItem>
+    <MdGridItem MdColSpan="@(8)">
+        <MdSurface Tone="default" Expand="@(true)">Main content</MdSurface>
+    </MdGridItem>
+    <MdGridItem MdColSpan="@(4)">
+        <MdSurface Tone="high" Expand="@(true)">Sidebar</MdSurface>
+    </MdGridItem>
+</MdGrid>
+```
+
+### Item alignment & justification
+
+```nwui
+<MdGrid Cols="@(3)" Gap="md" Align="center" Justify="center">
+    <MdBadge Variant="primary" Label="Centered 1" />
+    <MdBadge Variant="secondary" Label="Centered 2" />
+    <MdBadge Variant="tertiary" Label="Centered 3" />
+</MdGrid>
+```
+
+## API Reference
+
+### MdGrid Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `Cols` | `int` | `1` | Base column count (1..12). |
+| `Sm` | `int?` | `null` | Columns at sm breakpoint (1..12). |
+| `Md` | `int?` | `null` | Columns at md breakpoint (1..12). |
+| `Lg` | `int?` | `null` | Columns at lg breakpoint (1..12). |
+| `Xl` | `int?` | `null` | Columns at xl breakpoint (1..12). |
+| `AutoFit` | `bool` | `false` | Uses CSS repeat(auto-fit, minmax(min(100%, MinChildWidth), 1fr)) for breakpoint-free responsive grids. |
+| `MinChildWidth` | `string` | `"220px"` | Minimum track width when AutoFit is true (e.g. "180px", "16rem"). |
+| `Gap` | `string` | `"md"` | Grid gap: none, xs, sm, md, lg, xl. |
+| `Align` | `string` | `"stretch"` | Cross-axis alignment: start, center, end, stretch. |
+| `Justify` | `string` | `"stretch"` | Inline-axis item justification: start, center, end, stretch. |
+| `Padding` | `string?` | `null` | Optional M3 4dp padding: none, xs, sm, md, lg, xl. |
+
+### MdGridItem Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `ColSpan` | `int?` | `null` | Base column span (1..12). |
+| `SmColSpan` | `int?` | `null` | Column span at sm breakpoint (1..12). |
+| `MdColSpan` | `int?` | `null` | Column span at md breakpoint (1..12). |
+| `LgColSpan` | `int?` | `null` | Column span at lg breakpoint (1..12). |
+| `XlColSpan` | `int?` | `null` | Column span at xl breakpoint (1..12). |
+| `RowSpan` | `int?` | `null` | Row span (1..6). |
+| `Full` | `bool` | `false` | Spans all columns (col-span-full). |
+
+---
+
+# MdList
+
+> Material Design 3 list container and list item with headline, supporting text, leading, and trailing slots.
+
+## Install
+
+```bash
+dotnet nwui add @m3e/mdlist
+```
+
+- **Registry ID:** `mdlist`
+- **Live Demo:** https://systemad.github.io/netwasm-m3e/mdlist
+- **Files:** `MdList.nwui`, `MdListItem.nwui`
+- **NuGet Dependencies:** `NwUi`
+
+## Examples
+
+### Segmented action list (M3 Expressive)
+
+```nwui
+<MdList Variant="segmented">
+    <MdListItem Headline="Account profile" Interactive="@(true)" Selected="@(true)" />
+    <MdListItem Headline="Notifications" Interactive="@(true)" />
+    <MdListItem Headline="Appearance" Interactive="@(true)" />
+</MdList>
+```
+
+### Standard settings list with inset dividers
+
+```nwui
+<MdList>
+    <MdListItem Headline="Dynamic Color" SupportingText="9 official M3 algorithms" Interactive="@(true)">
+        <template slot="Leading"><Icon Of="@Lucide.Palette" /></template>
+        <template slot="Trailing"><MdBadge Variant="primary" Label="New" /></template>
+    </MdListItem>
+    <MdDivider Inset="@(true)" />
+    <MdListItem Headline="Expressive Motion" SupportingText="Spatial and effects spring curves">
+        <template slot="Leading"><Icon Of="@Lucide.Sparkles" /></template>
+        <template slot="Trailing"><MdSwitch DefaultChecked="@(true)" aria-label="Motion" /></template>
+    </MdListItem>
+</MdList>
+```
+
+### Contacts list with overline & avatars
+
+```nwui
+<MdList Variant="segmented">
+    <MdListItem Overline="Design" Headline="Maya Patel" SupportingText="Design review at 14:00" Interactive="@(true)">
+        <template slot="Leading"><MdAvatar Fallback="MP" Tone="primary" Size="sm" /></template>
+    </MdListItem>
+</MdList>
+```
+
+## API Reference
+
+### MdList & MdListItem Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `List.Variant` | `string` | `"standard"` | Appearance: standard (unified card) or segmented (M3E separated cards with corner morphing). |
+| `Overline` | `string?` | `null` | Optional uppercase category label above the headline. |
+| `Headline` | `string?` | `null` | Primary item headline text. |
+| `SupportingText` | `string?` | `null` | Optional secondary supporting text. |
+| `Interactive` | `bool` | `false` | Enables hover/active state layers and click handling. |
+| `Selected` | `bool` | `false` | Applies M3 secondary-container highlight and rounded-m3-lg morph. |
+| `Disabled` | `bool` | `false` | Disables interaction and dims row. |
+| `Leading / Trailing` | `Slot?` | `null` | Leading icon/avatar and trailing badge, switch, checkbox, or chevron. |
+| `OnClick` | `Action?` | `null` | Click callback when Interactive is true. |
+
+---
+
+# MdPaginator
+
+> Material Design 3 paginator with item range readout and RTL-aware first/previous/next/last navigation.
+
+## Install
+
+```bash
+dotnet nwui add @m3e/mdpaginator
+```
+
+- **Registry ID:** `mdpaginator`
+- **Live Demo:** https://systemad.github.io/netwasm-m3e/mdpaginator
+- **Files:** `MdPaginator.nwui`
+- **NuGet Dependencies:** `NwUi`
+
+## Examples
+
+### Range readout & RTL-aware controls
+
+```nwui
+<MdPaginator Page="@page" TotalItems="@(42)" PageSize="@(10)" />
+```
+
+## API Reference
+
+### MdPaginator Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `Page` | `Signal<int>?` | `null` | Controlled 1-based page signal. |
+| `DefaultPage` | `int` | `1` | Initial page when uncontrolled. |
+| `TotalItems` | `int` | `0` | Total item count across all pages. |
+| `PageSize` | `int` | `10` | Number of items per page. |
+| `OnPageChange` | `Action<int>?` | `null` | Callback invoked when page changes. |
+| `Label` | `string` | `"Pagination"` | Accessible nav landmark label. |
+
+---
+
+# MdStack
+
+> 1D flex layout primitives (MdStack, MdHStack, MdVStack, MdStackItem, MdSpacer) with typed gap scale, alignment, justification, and wrapping.
+
+## Install
+
+```bash
+dotnet nwui add @m3e/mdstack
+```
+
+- **Registry ID:** `mdstack`
+- **Live Demo:** https://systemad.github.io/netwasm-m3e/mdstack
+- **Files:** `MdStack.nwui`, `MdHStack.nwui`, `MdVStack.nwui`, `MdStackItem.nwui`, `MdSpacer.nwui`
+- **NuGet Dependencies:** `NwUi`
+
+## Examples
+
+### MdVStack (vertical)
+
+```nwui
+<MdVStack Gap="sm" FullWidth="@(true)">
+    <MdSurface Tone="low" Outlined="@(true)">Row 1</MdSurface>
+    <MdSurface Tone="low" Outlined="@(true)">Row 2</MdSurface>
+    <MdSurface Tone="low" Outlined="@(true)">Row 3</MdSurface>
+</MdVStack>
+```
+
+### MdHStack with MdSpacer & MdStackItem
+
+```nwui
+<MdHStack Gap="sm" FullWidth="@(true)">
+    <MdAvatar Fallback="NW" />
+    <MdStackItem Grow="@(true)">
+        <p class="truncate text-sm font-medium">NetWasm M3E</p>
+    </MdStackItem>
+    <MdButton Variant="tonal" Size="xs">Follow</MdButton>
+</MdHStack>
+
+<MdHStack Gap="sm" FullWidth="@(true)">
+    <MdBadge Variant="primary" Label="Start" />
+    <MdSpacer />
+    <MdBadge Variant="tertiary" Label="End" />
+</MdHStack>
+```
+
+### Unified MdStack with Direction & Justify
+
+```nwui
+<MdStack Direction="horizontal" Gap="md" Align="center" Justify="between" FullWidth="@(true)" Wrap="@(true)">
+    <MdButton Variant="filled" Size="sm">Primary</MdButton>
+    <MdButton Variant="tonal" Size="sm">Secondary</MdButton>
+    <MdButton Variant="outlined" Size="sm">Tertiary</MdButton>
+</MdStack>
+```
+
+## API Reference
+
+### MdStack / MdHStack / MdVStack Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `Direction` | `string` | `"vertical"` | MdStack only: vertical or horizontal. |
+| `Gap` | `string` | `"md"` | Spacing between items: none, xs, sm, md, lg, xl. |
+| `Align` | `string` | `"stretch" / "center"` | Cross-axis alignment: start, center, end, stretch, baseline. MdHStack defaults to center. |
+| `Justify` | `string` | `"start"` | Main-axis justification: start, center, end, between, around, evenly. |
+| `Wrap` | `bool` | `false` | Allows items to wrap onto multiple lines. |
+| `FullWidth` | `bool` | `false` | Stretches stack to w-full. |
+| `Inline` | `bool` | `false` | Uses inline-flex instead of flex. |
+| `Padding` | `string?` | `null` | Optional M3 4dp padding: none, xs, sm, md, lg, xl. |
+
+### MdStackItem Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `Grow` | `bool` | `false` | Applies min-w-0 flex-1 so the item fills remaining space. |
+| `Shrink` | `bool` | `true` | Set false to apply shrink-0. |
+| `AlignSelf` | `string` | `"auto"` | Overrides parent Align: auto, start, center, end, stretch, baseline. |
+
+---
+
+# MdStepper
+
+> Material Design 3 horizontal and vertical stepper with completed/active/upcoming indicators and step content panels.
+
+## Install
+
+```bash
+dotnet nwui add @m3e/mdstepper
+```
+
+- **Registry ID:** `mdstepper`
+- **Live Demo:** https://systemad.github.io/netwasm-m3e/mdstepper
+- **Files:** `MdStepper.nwui`, `MdStep.nwui`
+- **NuGet Dependencies:** `NwUi`
+
+## Examples
+
+### Horizontal stepper
+
+```nwui
+<MdStepper ActiveStep="@step">
+    <MdStep Index="@(0)" Title="Choose seed">...</MdStep>
+    <MdStep Index="@(1)" Title="Select variant">...</MdStep>
+    <MdStep Index="@(2)" Title="Publish">...</MdStep>
+</MdStepper>
+```
+
+### Vertical stepper
+
+```nwui
+<MdStepper Orientation="vertical" DefaultStep="@(1)">
+    <MdStep Index="@(0)" Title="Install">...</MdStep>
+    <MdStep Index="@(1)" Title="Add components">...</MdStep>
+</MdStepper>
+```
+
+## API Reference
+
+### MdStepper & MdStep Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `Orientation` | `string` | `"horizontal"` | Layout axis: horizontal or vertical. |
+| `ActiveStep` | `Signal<int>?` | `null` | Controlled 0-based active step index. |
+| `DefaultStep` | `int` | `0` | Initial step index when uncontrolled. |
+| `Step.Index` | `int` | `0` | 0-based position of the MdStep. |
+| `Step.Title / Description` | `string` | `""` | Step heading and optional subtitle. |
+| `Step.Disabled` | `bool` | `false` | Disables clicking the step header. |
+
+---
+
+# MdSurface
+
+> Material Design 3 tonal surface container with surface-container hierarchy, elevation, shape, padding, outline, and expand fill.
+
+## Install
+
+```bash
+dotnet nwui add @m3e/mdsurface
+```
+
+- **Registry ID:** `mdsurface`
+- **Live Demo:** https://systemad.github.io/netwasm-m3e/mdsurface
+- **Files:** `MdSurface.nwui`
+- **NuGet Dependencies:** `NwUi`
+
+## Examples
+
+### M3 Surface Container hierarchy
+
+```nwui
+<MdSurface Tone="lowest" Shape="xs" Outlined="@(true)">Surface Container Lowest</MdSurface>
+<MdSurface Tone="low" Shape="xs">Surface Container Low</MdSurface>
+<MdSurface Tone="default" Shape="xs" Padding="lg">Surface Container</MdSurface>
+<MdSurface Tone="high" Shape="xs">Surface Container High</MdSurface>
+<MdSurface Tone="highest" Shape="xs">Surface Container Highest</MdSurface>
+```
+
+### Elevation, outline & accent containers
+
+```nwui
+<MdSurface Tone="low" Elevation="1" Shape="lg">Elevation 1</MdSurface>
+<MdSurface Tone="primary" Shape="lg">Primary container</MdSurface>
+```
+
+### Expand fill inside a flex container
+
+```nwui
+<div class="flex h-36 gap-3">
+    <MdSurface Tone="low" Outlined="@(true)" class="w-36 shrink-0">Fixed pane</MdSurface>
+    <MdSurface Tone="high" Expand="@(true)" Shape="lg">Expanded surface</MdSurface>
+</div>
+```
+
+## API Reference
+
+### MdSurface Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `Tone` | `string` | `"default"` | Tonal role: surface, lowest, low, default, high, highest, primary, secondary, tertiary. |
+| `Elevation` | `int` | `0` | M3 shadow elevation level (0..3). |
+| `Shape` | `string` | `"md"` | M3 corner token: none, xs, sm, md, lg, xl, full. |
+| `Padding` | `string` | `"default"` | Inner spacing: none, sm, default, lg. |
+| `Outlined` | `bool` | `false` | Adds a 1px M3 outline-variant border. |
+| `Expand` | `bool` | `false` | Fills available parent space (flex-1 h-full w-full). |
+
+---
+
+# MdTable
+
+> Material Design 3 basic data table with composable header, body, row, cell, and caption parts.
+
+## Install
+
+```bash
+dotnet nwui add @m3e/mdtable
+```
+
+- **Registry ID:** `mdtable`
+- **Live Demo:** https://systemad.github.io/netwasm-m3e/mdtable
+- **Files:** `MdTable.nwui`, `MdTableHeader.nwui`, `MdTableBody.nwui`, `MdTableRow.nwui`, `MdTableHead.nwui`, `MdTableCell.nwui`, `MdTableCaption.nwui`
+- **NuGet Dependencies:** `NwUi`
+
+## Examples
+
+### Basic M3 data table
+
+```nwui
+<MdTable>
+    <MdTableHeader>
+        <MdTableRow>
+            <MdTableHead>Token</MdTableHead>
+            <MdTableHead>Role</MdTableHead>
+        </MdTableRow>
+    </MdTableHeader>
+    <MdTableBody>
+        <MdTableRow Selected="@(true)">
+            <MdTableCell>--m3-surface</MdTableCell>
+            <MdTableCell>Base page canvas</MdTableCell>
+        </MdTableRow>
+    </MdTableBody>
+</MdTable>
+```
+
+## API Reference
+
+### MdTable Parts & Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `MdTable` | `Component` | `—` | Scrollable rounded-m3-md container and semantic <table>. |
+| `MdTableHeader` | `Component` | `—` | <thead> styled with surface-container-high. |
+| `MdTableBody` | `Component` | `—` | <tbody> with outline-variant row dividers. |
+| `MdTableRow.Selected` | `bool` | `false` | Highlights row with secondary-container tint. |
+| `MdTableHead.Scope` | `string` | `"col"` | Accessible header cell scope attribute. |
+| `MdTableCell` | `Component` | `—` | Standard padded <td> cell. |
+| `MdTableCaption` | `Component` | `—` | Bottom-aligned <caption>. |
+
+---
+
+# MdTypography
+
+> Material Design 3 Expressive 30-style baseline and emphasized typography scale.
+
+## Install
+
+```bash
+dotnet nwui add @m3e/mdtypography
+```
+
+- **Registry ID:** `mdtypography`
+- **Live Demo:** https://systemad.github.io/netwasm-m3e/mdtypography
+- **Files:** `MdTypography.nwui`
+- **NuGet Dependencies:** `NwUi`
+
+## Examples
+
+### Display & Headline roles
+
+```nwui
+<MdTypography Role="display" Size="lg">Display Large</MdTypography>
+<MdTypography Role="headline" Size="md" Emphasized="@(true)">Headline Medium</MdTypography>
+```
+
+### Title, Body & Label scales (Baseline vs Emphasized)
+
+```nwui
+<MdTypography Role="title" Size="md" Emphasized="@(true)">Title Medium</MdTypography>
+<MdTypography Role="body" Size="lg">Body Large</MdTypography>
+<MdTypography Role="label" Size="lg" Emphasized="@(true)">Label Large</MdTypography>
+```
+
+## API Reference
+
+### MdTypography Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `Role` | `string` | `"body"` | Type role: display, headline, title, body, or label. |
+| `Size` | `string` | `"md"` | Scale step: sm, md, or lg. |
+| `Emphasized` | `bool` | `false` | Switches from baseline to M3 Expressive emphasized weight/tracking. |
+
+---
+
+# MdWrap
+
+> Wrapping flex container for chips, badges, tags, and responsive button clusters with typed gap and alignment.
+
+## Install
+
+```bash
+dotnet nwui add @m3e/mdwrap
+```
+
+- **Registry ID:** `mdwrap`
+- **Live Demo:** https://systemad.github.io/netwasm-m3e/mdwrap
+- **Files:** `MdWrap.nwui`
+- **NuGet Dependencies:** `NwUi`
+
+## Examples
+
+### Wrapping chip cluster
+
+```nwui
+<MdWrap Gap="sm" FullWidth="@(true)">
+    <MdChip Variant="filter" DefaultSelected="@(true)">Material 3</MdChip>
+    <MdChip Variant="filter">Dynamic Color</MdChip>
+    <MdChip Variant="filter">RTL Ready</MdChip>
+</MdWrap>
+```
+
+### Centered wrap with larger gap
+
+```nwui
+<MdWrap Gap="md" Justify="center" FullWidth="@(true)">
+    <MdButton Variant="filled" Size="sm">Save</MdButton>
+    <MdButton Variant="tonal" Size="sm">Duplicate</MdButton>
+    <MdButton Variant="outlined" Size="sm">Export</MdButton>
+</MdWrap>
+```
+
+## API Reference
+
+### MdWrap Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `Gap` | `string` | `"sm"` | Spacing between wrapped items: none, xs, sm, md, lg, xl. |
+| `Align` | `string` | `"center"` | Cross-axis alignment: start, center, end, stretch, baseline. |
+| `Justify` | `string` | `"start"` | Main-axis justification: start, center, end, between, around, evenly. |
+| `FullWidth` | `bool` | `false` | Applies w-full. |
+| `Padding` | `string?` | `null` | Optional M3 4dp padding: none, xs, sm, md, lg, xl. |
+

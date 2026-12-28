@@ -1,4 +1,4 @@
-@namespace NetWasmBlueprint
+@namespace NetWasm.M3E
 @using System
 @* Material Design 3 Expressive carousel supporting dynamic-width morphing (multi-browse, hero) and full-width paged modes, with arrows, clickable peeking slides, infinite loop, optional pill indicators, and auto-play. *@
 <section role="region"
@@ -90,7 +90,7 @@
         public const string Paged = "paged";
     }
 
-    internal static readonly Context<MdCarousel?> Current = new("NetWasmBlueprint.MdCarousel", null);
+    internal static readonly Context<MdCarousel?> Current = new("NetWasm.M3E.MdCarousel", null);
 
     /// <summary>Controlled 0-based active slide index.</summary>
     public Signal<int>? ActiveIndex { get; set; }

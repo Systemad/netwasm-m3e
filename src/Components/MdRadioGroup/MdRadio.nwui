@@ -1,4 +1,4 @@
-@namespace NetWasmBlueprint
+@namespace NetWasm.M3E
 @* Individual Material Design 3 radio button with 20dp outer ring, spring-scaled 10dp inner dot, and 40dp state layer. *@
 <label class="@("inline-flex items-center gap-2 select-none " + (IsDisabled() ? "cursor-not-allowed" : "cursor-pointer"))">
     <button type="button"

@@ -1,4 +1,4 @@
-@namespace NetWasmBlueprint
+@namespace NetWasm.M3E
 @using System
 @* Material Design 3 filled and outlined text field with label, supporting/error text, and controlled or uncontrolled value binding. *@
 <div data-slot="md-text-field"

@@ -5,7 +5,7 @@ using NetWasm.UI;
 using NetWasm.UI.Reactive;
 using static NetWasm.UI.Html;
 
-namespace NetWasmBlueprint;
+namespace NetWasm.M3E;
 
 /// <summary>Column definition for <see cref="MdDataTable{TItem}"/>.</summary>
 public sealed class MdDataColumn<TItem>
