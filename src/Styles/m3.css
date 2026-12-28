@@ -39,6 +39,7 @@
   --m3-on-surface-variant: oklch(0.398 0.017 295);
   --m3-outline: oklch(0.567 0.015 295);
   --m3-outline-variant: oklch(0.829 0.016 295);
+  --m3-scrim: oklch(0 0 0);
 
   /* M3 Elevation shadows */
   --m3-elevation-1: 0 1px 2px 0 rgb(0 0 0 / 0.18), 0 1px 3px 1px rgb(0 0 0 / 0.10);
@@ -172,6 +173,7 @@
   --color-m3-on-surface-variant: var(--m3-on-surface-variant);
   --color-m3-outline: var(--m3-outline);
   --color-m3-outline-variant: var(--m3-outline-variant);
+  --color-m3-scrim: var(--m3-scrim);
 
   /* M3 Expressive 10-step corner radius scale */
   --radius-m3-none: 0px;

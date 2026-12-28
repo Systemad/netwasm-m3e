@@ -1,0 +1,51 @@
+@namespace NetWasmBlueprint
+@using System
+@* Individual crumb inside an MdBreadcrumb. Renders an anchor when Href is set, or current-page text when Current is true. *@
+<li data-slot="md-breadcrumb-item"
+    data-current="@(Current.Value ? "true" : "false")"
+    class="group/md-crumb inline-flex items-center gap-1.5"
+    @attributes="Attributes">
+    @if (!Current.Value && !string.IsNullOrEmpty(Href.Value)) {
+        <a href="@(Href.Value!)"
+           data-slot="md-breadcrumb-link"
+           class="inline-flex items-center gap-1.5 rounded-m3-xs px-2 py-1.5 leading-none font-medium text-m3-on-surface-variant transition-colors duration-150 ease-m3-fast-effects hover:bg-m3-on-surface/8 hover:text-m3-on-surface focus-visible:ring-2 focus-visible:ring-m3-primary outline-none">
+            @render(ChildContent)
+        </a>
+    } else if (!Current.Value && OnClick is not null) {
+        <button type="button"
+                data-slot="md-breadcrumb-link"
+                class="inline-flex cursor-pointer items-center gap-1.5 rounded-m3-xs px-2 py-1.5 leading-none font-medium text-m3-on-surface-variant transition-colors duration-150 ease-m3-fast-effects hover:bg-m3-on-surface/8 hover:text-m3-on-surface focus-visible:ring-2 focus-visible:ring-m3-primary outline-none"
+                @onclick="() => OnClick?.Invoke()">
+            @render(ChildContent)
+        </button>
+    } else {
+        <span data-slot="md-breadcrumb-current"
+              aria-current="@(Current.Value ? "page" : null)"
+              class="@(Current.Value ? "inline-flex items-center gap-1.5 px-2 py-1.5 leading-none font-semibold text-m3-on-surface" : "inline-flex items-center gap-1.5 px-2 py-1.5 leading-none text-m3-on-surface-variant")">
+            @render(ChildContent)
+        </span>
+    }
+    @if (!Current.Value && ShowSeparator.Value) {
+        <svg aria-hidden="true"
+             data-slot="md-breadcrumb-separator"
+             viewBox="0 0 24 24"
+             class="size-3.5 shrink-0 fill-none stroke-current opacity-55 rtl:rotate-180 group-last/md-crumb:hidden"
+             stroke-width="2"
+             stroke-linecap="round"
+             stroke-linejoin="round">
+            <path d="m9 18 6-6-6-6" />
+        </svg>
+    }
+</li>
+
+@prop string? Href;
+@prop bool Current = false;
+@prop bool ShowSeparator = true;
+
+@code {
+    /// <summary>Optional click callback when rendered as a button crumb.</summary>
+    public Action? OnClick { get; set; }
+
+    /// <summary>Crumb label and optional icon.</summary>
+    public Slot? ChildContent { get; set; }
+}

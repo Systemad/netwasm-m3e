@@ -1,0 +1,14 @@
+{
+  "name": "mdalert",
+  "title": "MdAlert",
+  "description": "Material Design 3 Expressive inline tonal alert banner with optional icon, title, actions, and dismiss affordance.",
+  "files": [
+    "MdAlert.nwui"
+  ],
+  "dependencies": {
+    "nuget": [
+      "NwUi"
+    ]
+  },
+  "registryDependencies": []
+}

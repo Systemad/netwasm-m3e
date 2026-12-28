@@ -34,11 +34,11 @@
     <Example Title="Media cards (MediaPosition: top, start, end)" Source="@RichSource">
         <div class="grid w-full items-start gap-4 md:grid-cols-2">
             <MdCard Variant="elevated" Shape="xl" MediaPosition="top" MediaSize="md" data-testid="m3-card-media-top">
-                <slot:Media>
+                <template slot="Media">
                     <div class="flex h-full w-full items-end bg-m3-primary-container p-5 text-m3-on-primary-container">
                         <span class="rounded-m3-full bg-m3-surface/85 px-3 py-1 text-xs font-semibold text-m3-on-surface">Top Media</span>
                     </div>
-                </slot:Media>
+                </template>
                 <h3 class="text-lg font-semibold">Material 3 Expressive</h3>
                 <p class="text-sm text-m3-on-surface-variant">Zero manual flush wrappers — pass Image="..." or a Media slot with MediaPosition.</p>
                 <div class="mt-1 flex items-center justify-end gap-2">
@@ -48,11 +48,11 @@
             </MdCard>
 
             <MdCard Variant="outlined" Shape="lg" MediaPosition="start" MediaSize="sm" data-testid="m3-card-media-start">
-                <slot:Media>
+                <template slot="Media">
                     <div class="flex h-full w-full items-center justify-center bg-m3-tertiary-container text-m3-on-tertiary-container">
                         <Icon Of="@Lucide.Sparkles" class="size-8" />
                     </div>
-                </slot:Media>
+                </template>
                 <h3 class="text-base font-semibold">Side media (start)</h3>
                 <p class="text-sm text-m3-on-surface-variant">MediaPosition="start" places media on the inline-start side (auto-flips in RTL).</p>
                 <div class="mt-auto flex justify-end">
@@ -194,7 +194,7 @@
         </MdCard>
 
         <MdCard Variant="outlined" Shape="lg" MediaPosition="start" MediaSize="sm">
-            <slot:Media><div class="h-full w-full bg-m3-tertiary-container" /></slot:Media>
+            <template slot="Media"><div class="h-full w-full bg-m3-tertiary-container" /></template>
             <h3 class="text-base font-semibold">Side media (start)</h3>
         </MdCard>
         """;

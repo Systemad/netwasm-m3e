@@ -92,7 +92,7 @@ public sealed class MdBottomSheetContent : Component
                     "not-open:hidden open:flex " +
                     "translate-y-full transition-[translate,display,overlay] transition-discrete duration-350 ease-[cubic-bezier(0.2,0,0,1)] " +
                     "open:translate-y-0 starting:open:translate-y-full " +
-                    "backdrop:bg-black/45 backdrop:opacity-0 backdrop:transition-[opacity,display,overlay] backdrop:transition-discrete backdrop:duration-200 backdrop:ease-m3-default-effects " +
+                    "backdrop:bg-m3-scrim/45 backdrop:opacity-0 backdrop:transition-[opacity,display,overlay] backdrop:transition-discrete backdrop:duration-200 backdrop:ease-m3-default-effects " +
                     "open:backdrop:opacity-100 starting:open:backdrop:opacity-0 " +
                     "motion-reduce:transition-none motion-reduce:backdrop:transition-none"),
                 .. Attributes,

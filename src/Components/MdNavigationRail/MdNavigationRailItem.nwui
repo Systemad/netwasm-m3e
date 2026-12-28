@@ -89,6 +89,6 @@
 
     private static string CollapsedPillBgClasses(bool active) =>
         "pointer-events-none absolute inset-0 origin-center rounded-[16px] bg-m3-secondary-container " +
-        "transition-[transform,opacity] duration-250 ease-m3-fast-spatial motion-reduce:transition-none " +
+        "transition-[transform,scale,opacity] duration-250 ease-m3-fast-spatial motion-reduce:transition-none " +
         (active ? "scale-x-100 opacity-100" : "scale-x-50 opacity-0");
 }

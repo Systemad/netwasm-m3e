@@ -51,7 +51,7 @@
             ? (active ? "border-m3-error bg-m3-error text-m3-on-error" : "border-m3-error bg-transparent")
             : (active ? "border-m3-primary bg-m3-primary text-m3-on-primary" : "border-m3-on-surface-variant bg-transparent");
 
-        return "relative inline-flex size-[18px] items-center justify-center rounded-[2px] border-2 transition-[background-color,border-color,transform] duration-350 ease-m3-fast-spatial group-active/md-cb:scale-90 motion-reduce:transition-none " + color;
+        return "relative inline-flex size-[18px] items-center justify-center rounded-[2px] border-2 transition-[background-color,border-color,transform,scale] duration-350 ease-m3-fast-spatial group-active/md-cb:scale-90 motion-reduce:transition-none " + color;
     }
 
     private void HandleToggle()

@@ -28,6 +28,7 @@ public sealed class App : Component
         ("Inputs & Selection", [
             ("/mdcheckbox", "Checkbox", () => new MdCheckboxPage().Render()),
             ("/mdchip", "Chip", () => new MdChipPage().Render()),
+            ("/mdlabel", "Label", () => new MdLabelPage().Render()),
             ("/mdradiogroup", "Radio Group", () => new MdRadioGroupPage().Render()),
             ("/mdsearchbar", "Search Bar", () => new MdSearchBarPage().Render()),
             ("/mdselect", "Select", () => new MdSelectPage().Render()),
@@ -37,6 +38,7 @@ public sealed class App : Component
         ]),
         ("Navigation & Shell", [
             ("/mdappshell", "App Shell", () => new MdAppShellPage().Render()),
+            ("/mdbreadcrumb", "Breadcrumb", () => new MdBreadcrumbPage().Render()),
             ("/mdnavigationbar", "Navigation Bar", () => new MdNavigationBarPage().Render()),
             ("/mdnavigationdrawer", "Navigation Drawer", () => new MdNavigationDrawerPage().Render()),
             ("/mdnavigationrail", "Navigation Rail", () => new MdNavigationRailPage().Render()),
@@ -49,12 +51,16 @@ public sealed class App : Component
         ]),
         ("Overlays & Feedback", [
             ("/mdaccordion", "Accordion", () => new MdAccordionPage().Render()),
+            ("/mdalert", "Alert", () => new MdAlertPage().Render()),
+            ("/mdalertdialog", "Alert Dialog", () => new MdAlertDialogPage().Render()),
             ("/mdbadge", "Badge", () => new MdBadgePage().Render()),
             ("/mdbottomsheet", "Bottom Sheet", () => new MdBottomSheetPage().Render()),
+            ("/mdcollapsible", "Collapsible", () => new MdCollapsiblePage().Render()),
             ("/mddialog", "Dialog", () => new MdDialogPage().Render()),
             ("/mdhovercard", "Hover Card", () => new MdHoverCardPage().Render()),
             ("/mdloadingindicator", "Loading Indicator", () => new MdLoadingIndicatorPage().Render()),
             ("/mdmenu", "Menu", () => new MdMenuPage().Render()),
+            ("/mdpopover", "Popover", () => new MdPopoverPage().Render()),
             ("/mdprogress", "Progress", () => new MdProgressPage().Render()),
             ("/mdskeleton", "Skeleton", () => new MdSkeletonPage().Render()),
             ("/mdsnackbar", "Snackbar", () => new MdSnackbarPage().Render()),
@@ -104,8 +110,9 @@ public sealed class App : Component
 
     protected override Node Build()
     {
+        SiteTheme.Hydrate();
         var dark = SiteTheme.Dark;
-        _ = new Effect(() => SiteJs.ApplyDocumentTheme(dark.Value, SiteTheme.Style()));
+        _ = new Effect(() => SiteJs.ApplyDocumentTheme(dark.Value, SiteTheme.Style(), SiteTheme.Serialize()));
         return Div(
             Attr("class", () => dark.Value ? "font-sans dark [color-scheme:dark]" : "font-sans"),
             Attr("dir", () => rtl.Value ? "rtl" : "ltr"),
@@ -288,14 +295,17 @@ public sealed class App : Component
                             SvgEl("svg",
                                 Attr("aria-hidden", "true"),
                                 Attr("viewBox", "0 0 24 24"),
-                                Attr("class", () => "size-3.5 fill-none stroke-current transition-transform duration-150 " + ((open.Value || sidebarFilter.Value.Trim().Length > 0) ? "rotate-0" : "-rotate-90 rtl:rotate-90")),
+                                Attr("class", () => "size-3.5 fill-none stroke-current transition-transform duration-250 ease-m3-fast-spatial motion-reduce:transition-none " + ((open.Value || sidebarFilter.Value.Trim().Length > 0) ? "rotate-0" : "-rotate-90 rtl:rotate-90")),
                                 Attr("stroke-width", "2.2"),
                                 Attr("stroke-linecap", "round"),
                                 Attr("stroke-linejoin", "round"),
                                 SvgEl("path", Attr("d", "m6 9 6 6 6-6"))))),
-                    When(
-                        () => open.Value || sidebarFilter.Value.Trim().Length > 0,
-                        () => Div(Class("flex flex-col gap-0.5"), Spread([.. itemLinks]))))));
+                    Div(
+                        Attr("class", () => "grid transition-[grid-template-rows,opacity] duration-250 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none " +
+                            ((open.Value || sidebarFilter.Value.Trim().Length > 0) ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0")),
+                        Div(
+                            Class("overflow-hidden"),
+                            Div(Class("flex flex-col gap-0.5"), Spread([.. itemLinks])))))));
         }
 
         groups.Add(When(

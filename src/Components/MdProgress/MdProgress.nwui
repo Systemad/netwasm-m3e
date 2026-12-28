@@ -164,7 +164,7 @@
             @if (Value.Value is null) {
                 <div class="relative h-full w-full overflow-hidden rounded-m3-full bg-m3-secondary-container">
                     <div data-slot="md-progress-active"
-                         class="absolute inset-y-0 rounded-m3-full bg-m3-primary motion-safe:animate-[m3-progress-indeterminate-primary_2.1s_linear_infinite]"></div>
+                         class="absolute inset-y-0 rounded-m3-full bg-m3-primary motion-safe:animate-[m3-progress-indeterminate-primary_2.1s_linear_infinite] motion-reduce:start-0 motion-reduce:w-1/2"></div>
                     <div class="absolute inset-y-0 rounded-m3-full bg-m3-primary motion-safe:animate-[m3-progress-indeterminate-secondary_2.1s_linear_1.15s_infinite_backwards]"></div>
                 </div>
             } else {

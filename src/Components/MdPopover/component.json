@@ -1,0 +1,17 @@
+{
+  "name": "mdpopover",
+  "title": "MdPopover",
+  "description": "Material Design 3 Expressive anchored popover panel powered by NwUi.Primitives Popover.",
+  "files": [
+    "MdPopover.cs"
+  ],
+  "dependencies": {
+    "nuget": [
+      "NwUi",
+      "NwUi.Primitives"
+    ]
+  },
+  "registryDependencies": [
+    "mdbutton"
+  ]
+}

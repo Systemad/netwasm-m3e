@@ -10,9 +10,9 @@
             class="group/md-rad relative inline-flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-m3-full outline-none focus-visible:ring-2 focus-visible:ring-m3-primary disabled:pointer-events-none disabled:opacity-38"
             @onclick="() => group?.Select(Value.Value)"
             @attributes="Attributes">
-        <span aria-hidden="true" class="@("pointer-events-none absolute inset-0 rounded-m3-full opacity-0 transition-opacity duration-150 ease-m3-fast-effects group-hover/md-rad:opacity-[0.08] group-active/md-rad:opacity-[0.12] " + (IsSelected() ? "bg-m3-primary" : "bg-m3-on-surface"))"></span>
+        <span aria-hidden="true" class="@("pointer-events-none absolute inset-0 rounded-m3-full opacity-0 transition-opacity duration-150 ease-m3-fast-effects motion-reduce:transition-none group-hover/md-rad:opacity-[0.08] group-focus-visible/md-rad:opacity-[0.10] group-active/md-rad:opacity-[0.12] " + (IsSelected() ? "bg-m3-primary" : "bg-m3-on-surface"))"></span>
         <span class="@("relative inline-flex size-5 items-center justify-center rounded-m3-full border-2 transition-colors duration-150 ease-m3-fast-effects " + (IsSelected() ? "border-m3-primary" : "border-m3-on-surface-variant"))">
-            <span class="@("size-2.5 rounded-m3-full bg-m3-primary transition-transform duration-350 ease-m3-fast-spatial motion-reduce:transition-none " + (IsSelected() ? "scale-100" : "scale-0"))"></span>
+            <span class="@("size-2.5 rounded-m3-full bg-m3-primary transition-[transform,scale] duration-350 ease-m3-fast-spatial motion-reduce:transition-none " + (IsSelected() ? "scale-100" : "scale-0"))"></span>
         </span>
     </button>
     @if (ChildContent is not null) {

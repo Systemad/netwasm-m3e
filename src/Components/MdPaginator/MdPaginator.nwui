@@ -11,7 +11,7 @@
                 data-slot="md-paginator-first"
                 aria-label="First page"
                 disabled="@(CurrentPage() <= 1)"
-                class="inline-flex size-9 cursor-pointer items-center justify-center rounded-[18px] text-m3-on-surface-variant transition-[background-color,color,transform] duration-150 ease-m3-fast-effects hover:bg-m3-on-surface/8 hover:text-m3-on-surface active:scale-92 focus-visible:ring-2 focus-visible:ring-m3-primary disabled:pointer-events-none disabled:opacity-38"
+                class="inline-flex size-9 cursor-pointer items-center justify-center rounded-[18px] text-m3-on-surface-variant transition-[background-color,color,transform,scale] duration-150 ease-m3-fast-effects motion-reduce:transition-none hover:bg-m3-on-surface/8 hover:text-m3-on-surface active:scale-92 focus-visible:ring-2 focus-visible:ring-m3-primary disabled:pointer-events-none disabled:opacity-38"
                 @onclick="() => GoTo(1)">
             <svg aria-hidden="true" viewBox="0 0 24 24" class="size-4 fill-none stroke-current rtl:rotate-180" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="m11 17-5-5 5-5" /><path d="m18 17-5-5 5-5" />
@@ -21,7 +21,7 @@
                 data-slot="md-paginator-prev"
                 aria-label="Previous page"
                 disabled="@(CurrentPage() <= 1)"
-                class="inline-flex size-9 cursor-pointer items-center justify-center rounded-[18px] text-m3-on-surface-variant transition-[background-color,color,transform] duration-150 ease-m3-fast-effects hover:bg-m3-on-surface/8 hover:text-m3-on-surface active:scale-92 focus-visible:ring-2 focus-visible:ring-m3-primary disabled:pointer-events-none disabled:opacity-38"
+                class="inline-flex size-9 cursor-pointer items-center justify-center rounded-[18px] text-m3-on-surface-variant transition-[background-color,color,transform,scale] duration-150 ease-m3-fast-effects motion-reduce:transition-none hover:bg-m3-on-surface/8 hover:text-m3-on-surface active:scale-92 focus-visible:ring-2 focus-visible:ring-m3-primary disabled:pointer-events-none disabled:opacity-38"
                 @onclick="() => GoTo(CurrentPage() - 1)">
             <svg aria-hidden="true" viewBox="0 0 24 24" class="size-4 fill-none stroke-current rtl:rotate-180" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="m15 18-6-6 6-6" />
@@ -32,7 +32,7 @@
                 data-slot="md-paginator-next"
                 aria-label="Next page"
                 disabled="@(CurrentPage() >= TotalPages())"
-                class="inline-flex size-9 cursor-pointer items-center justify-center rounded-[18px] text-m3-on-surface-variant transition-[background-color,color,transform] duration-150 ease-m3-fast-effects hover:bg-m3-on-surface/8 hover:text-m3-on-surface active:scale-92 focus-visible:ring-2 focus-visible:ring-m3-primary disabled:pointer-events-none disabled:opacity-38"
+                class="inline-flex size-9 cursor-pointer items-center justify-center rounded-[18px] text-m3-on-surface-variant transition-[background-color,color,transform,scale] duration-150 ease-m3-fast-effects motion-reduce:transition-none hover:bg-m3-on-surface/8 hover:text-m3-on-surface active:scale-92 focus-visible:ring-2 focus-visible:ring-m3-primary disabled:pointer-events-none disabled:opacity-38"
                 @onclick="() => GoTo(CurrentPage() + 1)">
             <svg aria-hidden="true" viewBox="0 0 24 24" class="size-4 fill-none stroke-current rtl:rotate-180" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="m9 18 6-6-6-6" />
@@ -42,7 +42,7 @@
                 data-slot="md-paginator-last"
                 aria-label="Last page"
                 disabled="@(CurrentPage() >= TotalPages())"
-                class="inline-flex size-9 cursor-pointer items-center justify-center rounded-[18px] text-m3-on-surface-variant transition-[background-color,color,transform] duration-150 ease-m3-fast-effects hover:bg-m3-on-surface/8 hover:text-m3-on-surface active:scale-92 focus-visible:ring-2 focus-visible:ring-m3-primary disabled:pointer-events-none disabled:opacity-38"
+                class="inline-flex size-9 cursor-pointer items-center justify-center rounded-[18px] text-m3-on-surface-variant transition-[background-color,color,transform,scale] duration-150 ease-m3-fast-effects motion-reduce:transition-none hover:bg-m3-on-surface/8 hover:text-m3-on-surface active:scale-92 focus-visible:ring-2 focus-visible:ring-m3-primary disabled:pointer-events-none disabled:opacity-38"
                 @onclick="() => GoTo(TotalPages())">
             <svg aria-hidden="true" viewBox="0 0 24 24" class="size-4 fill-none stroke-current rtl:rotate-180" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="m6 17 5-5-5-5" /><path d="m13 17 5-5-5-5" />

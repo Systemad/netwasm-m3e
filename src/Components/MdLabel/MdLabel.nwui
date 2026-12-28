@@ -1,0 +1,38 @@
+@namespace NetWasmBlueprint
+@* Accessible Material Design 3 standalone form label with For association, Required asterisk, Error tone, Disabled state, and Size presets. *@
+<label for="@(For.Value)"
+       data-slot="md-label"
+       data-error="@(Error.Value ? "true" : null)"
+       data-disabled="@(Disabled.Value ? "true" : null)"
+       class="@(Classes(Size.Value, Error.Value, Disabled.Value, !string.IsNullOrEmpty(For.Value)))"
+       @attributes="Attributes">
+    @render(ChildContent)
+    @if (Required.Value) {
+        <span aria-hidden="true" class="ms-0.5 text-m3-error">*</span>
+    }
+</label>
+
+@prop string? For;
+@prop bool Required = false;
+@prop bool Error = false;
+@prop bool Disabled = false;
+@prop string Size = "md";
+
+@code {
+    /// <summary>Label text.</summary>
+    public Slot? ChildContent { get; set; }
+
+    /// <summary>Computes M3 label typography and state classes.</summary>
+    public static string Classes(string? size = "md", bool error = false, bool disabled = false, bool interactive = false)
+    {
+        var sizeCls = size switch
+        {
+            "sm" => "text-xs leading-4",
+            "lg" => "text-base leading-6",
+            _ => "text-sm leading-5",
+        };
+        var colorCls = error ? "text-m3-error" : "text-m3-on-surface";
+        var cursorCls = disabled ? " cursor-not-allowed opacity-38" : (interactive ? " cursor-pointer" : " cursor-default");
+        return $"inline-flex items-center font-medium select-none transition-colors duration-150 ease-m3-fast-effects {sizeCls} {colorCls}{cursorCls}";
+    }
+}

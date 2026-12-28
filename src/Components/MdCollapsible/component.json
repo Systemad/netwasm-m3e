@@ -1,0 +1,15 @@
+{
+  "name": "mdcollapsible",
+  "title": "MdCollapsible",
+  "description": "Material Design 3 Expressive single-section collapsible disclosure powered by NwUi.Primitives Disclosure.",
+  "files": [
+    "MdCollapsible.cs"
+  ],
+  "dependencies": {
+    "nuget": [
+      "NwUi",
+      "NwUi.Primitives"
+    ]
+  },
+  "registryDependencies": []
+}

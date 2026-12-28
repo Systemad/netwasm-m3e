@@ -2,12 +2,14 @@
 @using System
 @* Material Design 3 Expressive list item supporting overline, headline, supporting text, leading/trailing slots, selected state, and segmented card corner morphing. *@
 <div role="listitem"
+     tabindex="@(Interactive.Value && !Disabled.Value ? "0" : null)"
      data-slot="md-list-item"
      data-interactive="@(Interactive.Value ? "true" : null)"
      data-selected="@(Selected.Value ? "true" : "false")"
      data-disabled="@(Disabled.Value ? "" : null)"
      class="@(Classes(Interactive.Value, Selected.Value, Disabled.Value, IsSegmented()))"
      @onclick="() => HandleClick()"
+     @onkeydown="@(e => { if (!Disabled.Value && Interactive.Value && e.Key is "Enter" or " ") { e.PreventDefault(); HandleClick(); } })"
      @attributes="Attributes">
     @if (Leading is not null) {
         <span data-slot="md-list-leading" class="@(Selected.Value ? "inline-flex shrink-0 items-center justify-center text-m3-on-secondary-container [&>svg]:size-6" : "inline-flex shrink-0 items-center justify-center text-m3-on-surface-variant [&>svg]:size-6")">@render(Leading)</span>
@@ -72,8 +74,8 @@
 
         var interCls = interactive && !disabled
             ? (segmented
-                ? " cursor-pointer hover:bg-m3-surface-container-high active:rounded-m3-md"
-                : " cursor-pointer hover:bg-m3-on-surface/8 active:bg-m3-on-surface/12")
+                ? " cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-m3-primary hover:bg-m3-surface-container-high active:rounded-m3-md"
+                : " cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-m3-primary hover:bg-m3-on-surface/8 active:bg-m3-on-surface/12")
             : "";
 
         var disCls = disabled ? " pointer-events-none opacity-38" : "";

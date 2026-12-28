@@ -45,28 +45,32 @@
     public Slot? ChildContent { get; set; }
 
     private MdCarousel? carousel;
-    private int slideIndex = -1;
 
     partial void OnInit()
     {
         carousel = Use(MdCarousel.Current);
         if (carousel is not null)
         {
-            slideIndex = carousel.RegisterSlide();
+            carousel.RegisterSlide(this);
+            OnCleanup(() => carousel.UnregisterSlide(this));
         }
     }
 
+    private int SlideIndex() => carousel is null ? -1 : carousel.IndexOfSlide(this);
+
     private void HandleClick()
     {
-        if (carousel is not null && !carousel.IsPaged() && slideIndex >= 0 && slideIndex != carousel.CurrentIndex())
+        var idx = SlideIndex();
+        if (carousel is not null && !carousel.IsPaged() && idx >= 0 && idx != carousel.CurrentIndex())
         {
-            carousel.GoTo(slideIndex);
+            carousel.GoTo(idx);
         }
     }
 
     private int WindowOffset()
     {
-        if (carousel is null || slideIndex < 0) return 0;
+        var idx = SlideIndex();
+        if (carousel is null || idx < 0) return 0;
         var total = carousel.TotalSlides();
         var cur = carousel.CurrentIndex();
         var mode = carousel.NormalizedMode;
@@ -74,43 +78,45 @@
 
         // Near the end of the collection, keep the last `windowSize` items visible so previews move ahead of focal items
         var start = total <= windowSize ? 0 : Math.Min(cur, total - windowSize);
-        return slideIndex - start;
+        return idx - start;
     }
 
     private bool IsFocal()
     {
         if (carousel is null || carousel.IsPaged()) return true;
+        var idx = SlideIndex();
         var cur = carousel.CurrentIndex();
         if (carousel.NormalizedMode == MdCarousel.Modes.Hero)
         {
-            return slideIndex == cur;
+            return idx == cur;
         }
 
         // In multi-browse, the active item and its immediate neighbor are wide focal cards
-        return slideIndex == cur || slideIndex == cur + 1 || (cur == carousel.TotalSlides() - 1 && slideIndex == cur - 1);
+        return idx == cur || idx == cur + 1 || (cur == carousel.TotalSlides() - 1 && idx == cur - 1);
     }
 
     private string EffectiveTier()
     {
         if (carousel is null || carousel.IsPaged()) return NormalizeSize(Size.Value);
+        var idx = SlideIndex();
         var mode = carousel.NormalizedMode;
         var total = carousel.TotalSlides();
         var cur = carousel.CurrentIndex();
         var winSize = mode == MdCarousel.Modes.Hero ? 3 : 4;
         var start = total <= winSize ? 0 : Math.Min(cur, total - winSize);
-        var pos = slideIndex - start;
+        var pos = idx - start;
 
         if (pos < 0 || pos >= winSize) return "hidden";
         if (mode == MdCarousel.Modes.Hero)
         {
-            if (slideIndex == cur) return Sizes.Hero;
-            if (Math.Abs(slideIndex - cur) == 1) return Sizes.Medium;
+            if (idx == cur) return Sizes.Hero;
+            if (Math.Abs(idx - cur) == 1) return Sizes.Medium;
             return Sizes.Small;
         }
 
         // Multi-browse: 2 focal large cards + 1 medium + 1 narrow sliver
         if (IsFocal()) return Sizes.Large;
-        if (Math.Abs(slideIndex - cur) <= 2) return Sizes.Medium;
+        if (Math.Abs(idx - cur) <= 2) return Sizes.Medium;
         return Sizes.Small;
     }
 

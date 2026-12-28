@@ -27,7 +27,7 @@
             <MdSlider Size="xs" DefaultValue="@(45.0)" AriaLabel="XS slider" />
             <MdSlider Size="sm" DefaultValue="@(55.0)" AriaLabel="SM slider" />
             <MdSlider Size="md" DefaultValue="@(65.0)" AriaLabel="MD slider" />
-            <MdSlider Size="lg" DefaultValue="@(70.0)" Discrete="@(true)" Step="@(20.0)" AriaLabel="LG slider" />
+            <MdSlider Size="lg" DefaultValue="@(60.0)" Discrete="@(true)" Step="@(20.0)" AriaLabel="LG slider" />
             <MdSlider Size="xl" DefaultValue="@(60.0)" AriaLabel="XL slider" />
         </div>
     </Example>

@@ -1,0 +1,17 @@
+{
+  "name": "mdalertdialog",
+  "title": "MdAlertDialog",
+  "description": "Material Design 3 Expressive confirmation and destructive alert dialog powered by NwUi.Primitives AlertDialog.",
+  "files": [
+    "MdAlertDialog.cs"
+  ],
+  "dependencies": {
+    "nuget": [
+      "NwUi",
+      "NwUi.Primitives"
+    ]
+  },
+  "registryDependencies": [
+    "mdbutton"
+  ]
+}

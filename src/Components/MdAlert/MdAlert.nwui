@@ -1,0 +1,101 @@
+@namespace NetWasmBlueprint
+@using System
+@* Material Design 3 Expressive inline alert/callout banner with M3 tonal roles, optional title, icon slot, action slot, and dismiss button. *@
+<div class="contents">
+    @if (!dismissed.Value) {
+        <div role="@(NormalizeVariant(Variant.Value) == Variants.Error ? "alert" : "status")"
+             data-slot="md-alert"
+             data-variant="@(NormalizeVariant(Variant.Value))"
+             class="@(Classes(Variant.Value))"
+             @attributes="Attributes">
+            @if (Icon is not null) {
+                <span data-slot="md-alert-icon" aria-hidden="true" class="mt-0.5 inline-flex shrink-0 items-center justify-center [&>svg]:size-5">@render(Icon)</span>
+            }
+            <div class="flex min-w-0 flex-1 flex-col gap-1">
+                @if (!string.IsNullOrWhiteSpace(Title.Value)) {
+                    <div data-slot="md-alert-title" class="text-sm font-semibold leading-5">@(Title.Value!)</div>
+                }
+                @if (ChildContent is not null) {
+                    <div data-slot="md-alert-body" class="text-sm leading-5 opacity-90">@render(ChildContent)</div>
+                }
+                @if (Actions is not null) {
+                    <div data-slot="md-alert-actions" class="mt-2 flex flex-wrap items-center gap-2">@render(Actions)</div>
+                }
+            </div>
+            @if (Dismissible.Value) {
+                <button type="button"
+                        data-slot="md-alert-dismiss"
+                        aria-label="@(DismissLabel.Value)"
+                        class="inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-[16px] opacity-80 transition-[opacity,background-color] duration-150 ease-m3-fast-effects hover:bg-current/10 hover:opacity-100 focus-visible:ring-2 focus-visible:ring-current outline-none"
+                        @onclick="() => HandleDismiss()">
+                    <svg aria-hidden="true" viewBox="0 0 24 24" class="size-4 fill-none stroke-current" stroke-width="2" stroke-linecap="round">
+                        <path d="M18 6 6 18M6 6l12 12" />
+                    </svg>
+                </button>
+            }
+        </div>
+    }
+</div>
+
+@prop string Variant = "info";
+@prop string? Title;
+@prop bool Dismissible = false;
+@prop string DismissLabel = "Dismiss";
+
+@code {
+    /// <summary>Supported <see cref="Variant"/> tonal roles for <see cref="MdAlert"/>.</summary>
+    public static class Variants
+    {
+        public const string Info = "info";
+        public const string Primary = "primary";
+        public const string Secondary = "secondary";
+        public const string Tertiary = "tertiary";
+        public const string Error = "error";
+        public const string Surface = "surface";
+    }
+
+    /// <summary>Optional leading icon slot.</summary>
+    public Slot? Icon { get; set; }
+
+    /// <summary>Alert description body.</summary>
+    public Slot? ChildContent { get; set; }
+
+    /// <summary>Optional trailing/bottom action buttons.</summary>
+    public Slot? Actions { get; set; }
+
+    /// <summary>Callback invoked when dismissed.</summary>
+    public Action? OnDismiss { get; set; }
+
+    private readonly Signal<bool> dismissed = new(false);
+
+    /// <summary>Normalizes variant to a canonical M3 role.</summary>
+    public static string NormalizeVariant(string? variant) => variant switch
+    {
+        "primary" => Variants.Primary,
+        "secondary" => Variants.Secondary,
+        "tertiary" => Variants.Tertiary,
+        "error" => Variants.Error,
+        "surface" => Variants.Surface,
+        _ => Variants.Info,
+    };
+
+    /// <summary>Computes M3 tonal alert classes.</summary>
+    public static string Classes(string? variant = "info")
+    {
+        var tone = NormalizeVariant(variant) switch
+        {
+            Variants.Primary => "bg-m3-primary-container text-m3-on-primary-container",
+            Variants.Tertiary => "bg-m3-tertiary-container text-m3-on-tertiary-container",
+            Variants.Error => "bg-m3-error-container text-m3-on-error-container",
+            Variants.Surface => "border border-m3-outline-variant bg-m3-surface-container-low text-m3-on-surface",
+            _ => "bg-m3-secondary-container text-m3-on-secondary-container",
+        };
+        return "flex w-full items-start gap-3 rounded-m3-lg px-4 py-3.5 text-start animate-[m3-snackbar-in_250ms_var(--m3-ease-fast-spatial)] motion-reduce:animate-none " + tone;
+    }
+
+    private void HandleDismiss()
+    {
+        dismissed.Value = true;
+        OnDismiss?.Invoke();
+    }
+}

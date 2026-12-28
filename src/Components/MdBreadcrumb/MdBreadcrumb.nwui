@@ -1,0 +1,17 @@
+@namespace NetWasmBlueprint
+@* Material Design 3 semantic breadcrumb navigation trail with RTL-safe separators. Compose with MdBreadcrumbItem children. *@
+<nav aria-label="@(Label.Value)"
+     data-slot="md-breadcrumb"
+     class="flex w-full items-center"
+     @attributes="Attributes">
+    <ol data-slot="md-breadcrumb-list" class="flex flex-wrap items-center gap-1.5 text-sm text-m3-on-surface-variant">
+        @render(ChildContent)
+    </ol>
+</nav>
+
+@prop string Label = "Breadcrumb";
+
+@code {
+    /// <summary><see cref="MdBreadcrumbItem"/> children.</summary>
+    public Slot? ChildContent { get; set; }
+}

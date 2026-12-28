@@ -1,0 +1,59 @@
+@namespace NetWasmBlueprint.Docs.Pages
+@using NetWasmBlueprint
+@using NetWasmBlueprint.Docs.Shared
+@using NwUi.Icons
+<DocPage RegistryName="mdalert" Title="Alert">
+    <Example Title="M3 tonal alert variants" Source="@VariantsSource">
+        <MdVStack Gap="sm" FullWidth="@(true)">
+            <MdAlert Variant="info" Title="Dynamic color active">
+                <template slot="Icon"><Icon Of="@Lucide.Info" /></template>
+                All tonal surfaces adapt automatically when you switch seed hue or contrast level.
+            </MdAlert>
+
+            <MdAlert Variant="primary" Title="Update available" Dismissible="@(true)">
+                <template slot="Icon"><Icon Of="@Lucide.Sparkles" /></template>
+                NetWasm M3E registry now includes 55 Material Design 3 Expressive components.
+                <template slot="Actions">
+                    <MdButton Variant="filled" Size="xs">View changelog</MdButton>
+                </template>
+            </MdAlert>
+
+            <MdAlert Variant="tertiary" Title="Expressive motion enabled">
+                <template slot="Icon"><Icon Of="@Lucide.Zap" /></template>
+                Toggle between Expressive and Standard spring physics from the Dynamic Theme page.
+            </MdAlert>
+
+            <MdAlert Variant="error" Title="Build failed" Dismissible="@(true)">
+                <template slot="Icon"><Icon Of="@Lucide.Bell" /></template>
+                Check your component manifest before publishing the registry.
+            </MdAlert>
+
+            <MdAlert Variant="surface" Title="Neutral notice">
+                Outlined surface-container-low callout for low-emphasis notes.
+            </MdAlert>
+        </MdVStack>
+    </Example>
+
+    <ApiTable Title="MdAlert Props" Rows="@Props" />
+</DocPage>
+
+@code {
+    private static readonly ApiTable.ApiRow[] Props =
+    [
+        new("Variant", "string", "\"info\"", "M3 tonal role: info (secondary-container), primary, tertiary, error, surface."),
+        new("Title", "string?", "null", "Optional bold alert heading."),
+        new("Icon", "Slot?", "null", "Optional leading icon slot (<template slot=\"Icon\">)."),
+        new("Actions", "Slot?", "null", "Optional bottom action buttons (<template slot=\"Actions\">)."),
+        new("Dismissible", "bool", "false", "Shows a close button that hides the alert and invokes OnDismiss."),
+    ];
+
+    private const string VariantsSource = """
+        <MdAlert Variant="primary" Title="Update available" Dismissible="@(true)">
+            <template slot="Icon"><Icon Of="@Lucide.Sparkles" /></template>
+            New M3E components are ready to install.
+            <template slot="Actions">
+                <MdButton Variant="filled" Size="xs">View changelog</MdButton>
+            </template>
+        </MdAlert>
+        """;
+}

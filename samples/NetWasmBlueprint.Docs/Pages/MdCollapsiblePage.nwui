@@ -1,0 +1,60 @@
+@namespace NetWasmBlueprint.Docs.Pages
+@using NetWasmBlueprint
+@using NetWasmBlueprint.Docs.Shared
+<DocPage RegistryName="mdcollapsible" Title="Collapsible">
+    <Example Title="Smooth height expand & collapse" Source="@BasicSource">
+        <MdVStack Gap="sm" FullWidth="@(true)" class="max-w-lg">
+            <MdCollapsible DefaultOpen="@(true)" Title="Show advanced build flags">
+                <p>Uses smooth CSS <code class="font-mono text-xs">grid-template-rows: 0fr → 1fr</code> animation with keyboard toggle, <code class="font-mono text-xs">aria-expanded</code>, and M3 corner morphing.</p>
+            </MdCollapsible>
+
+            <MdCollapsible>
+                <template slot="Trigger"><span>Custom trigger slot (<code class="font-mono text-xs">m3.css</code>)</span></template>
+                <p>Import <code class="font-mono text-xs">src/Styles/m3.css</code> after Tailwind v4 and override any <code class="font-mono text-xs">--m3-*</code> variable at runtime.</p>
+            </MdCollapsible>
+
+            <MdCollapsible Disabled="@(true)" Title="Disabled section">
+                <p>Cannot be toggled while disabled.</p>
+            </MdCollapsible>
+        </MdVStack>
+    </Example>
+
+    <Example Title="Clamped preview text with ellipsis (PreviewLines)" Source="@PreviewSource">
+        <MdVStack Gap="sm" FullWidth="@(true)" class="max-w-lg">
+            <MdCollapsible Title="Release notes (PreviewLines=2)" PreviewLines="@(2)">
+                <p>Material Design 3 Expressive introduces physics-based motion tokens, 9 HCT dynamic color algorithms, tonal surface container tiers, and RTL-safe logical layout primitives. Clicking the header toggles between a 2-line clamped preview with an ellipsis and the complete full-length description.</p>
+            </MdCollapsible>
+
+            <MdCollapsible Title="One-line summary (PreviewLines=1)" PreviewLines="@(1)">
+                <p>This single-line preview truncates cleanly with an ellipsis when collapsed and reveals the rest of the details as soon as you expand the section.</p>
+            </MdCollapsible>
+        </MdVStack>
+    </Example>
+
+    <ApiTable Title="MdCollapsible Props" Rows="@Props" />
+</DocPage>
+
+@code {
+    private static readonly ApiTable.ApiRow[] Props =
+    [
+        new("Title", "string?", "null", "Plain text trigger heading (alternative to Trigger slot)."),
+        new("Trigger", "Slot?", "null", "Custom trigger header slot (<template slot=\"Trigger\">)."),
+        new("PreviewLines", "int?", "null", "Optional clamped preview lines (1–4) with ellipsis when collapsed. Null collapses to 0 height."),
+        new("Open", "Signal<bool>?", "null", "Controlled open state signal."),
+        new("DefaultOpen", "bool", "false", "Initial open state when uncontrolled."),
+        new("OnOpenChange", "Action<bool>?", "null", "Callback invoked when toggled."),
+        new("Disabled", "Prop<bool>", "false", "Disables toggling."),
+    ];
+
+    private const string BasicSource = """
+        <MdCollapsible DefaultOpen="@(true)" Title="Show advanced build flags">
+            <p>Smoothly animated disclosure body.</p>
+        </MdCollapsible>
+        """;
+
+    private const string PreviewSource = """
+        <MdCollapsible Title="Release notes" PreviewLines="@(2)">
+            <p>Shows 2 lines with an ellipsis when collapsed, and expands to full text when opened.</p>
+        </MdCollapsible>
+        """;
+}

@@ -1,0 +1,15 @@
+{
+  "name": "mdbreadcrumb",
+  "title": "MdBreadcrumb",
+  "description": "Material Design 3 semantic breadcrumb navigation trail (MdBreadcrumb and MdBreadcrumbItem) with RTL-safe chevron separators.",
+  "files": [
+    "MdBreadcrumb.nwui",
+    "MdBreadcrumbItem.nwui"
+  ],
+  "dependencies": {
+    "nuget": [
+      "NwUi"
+    ]
+  },
+  "registryDependencies": []
+}

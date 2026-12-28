@@ -215,17 +215,17 @@ public sealed class MdSlider : Component
                                 Style(() => "inset-inline-start:" + (t == 0 ? "6px" : (t == 100 ? "calc(100% - 6px)" : t.ToString() + "%"))))) )),
                 Div(
                     Attr("data-slot", "md-slider-handle"),
-                    Attr("class", () => "absolute top-1/2 w-1 -translate-y-1/2 rounded-m3-full bg-m3-primary transition-[width] duration-150 ease-m3-fast-effects group-active/md-sl:w-0.5 " + ControlHeightH()),
+                    Attr("class", () => "absolute top-1/2 w-1 -translate-y-1/2 rounded-m3-full bg-m3-primary transition-[width,box-shadow] duration-150 ease-m3-fast-effects motion-reduce:transition-none group-active/md-sl:w-0.5 group-has-[:focus-visible]/md-sl:ring-4 group-has-[:focus-visible]/md-sl:ring-m3-primary/35 " + ControlHeightH()),
                     Style(() => "inset-inline-start:calc(" + Pct().ToString() + "% - 2px)"))),
             Input(
                 Type("range"),
                 Attr("data-slot", "md-slider-input"),
-                Attr("min", () => ((int)Math.Round(Min.Value)).ToString()),
-                Attr("max", () => ((int)Math.Round(Max.Value)).ToString()),
-                Attr("step", () => Step.Value <= 0 ? "1" : ((int)Math.Round(Step.Value)).ToString()),
+                Attr("min", () => FmtNum(Min.Value)),
+                Attr("max", () => FmtNum(Max.Value)),
+                Attr("step", () => Step.Value <= 0 ? "any" : FmtNum(Step.Value)),
                 Attr("aria-label", () => string.IsNullOrWhiteSpace(AriaLabel.Value) ? "Slider" : AriaLabel.Value),
                 Attr("disabled", () => Disabled.Value ? "" : null),
-                Html.Value(() => ((int)Math.Round(Math.Clamp(active.Value, Min.Value, Max.Value))).ToString()),
+                Html.Value(() => FmtNum(Math.Clamp(active.Value, Min.Value, Max.Value))),
                 OnInput(Apply),
                 OnChange(Apply),
                 Class("absolute inset-0 m-0 h-full w-full cursor-pointer appearance-none opacity-0 disabled:pointer-events-none disabled:cursor-not-allowed [&::-webkit-slider-thumb]:h-11 [&::-webkit-slider-thumb]:w-1 [&::-webkit-slider-thumb]:appearance-none [&::-moz-range-thumb]:h-11 [&::-moz-range-thumb]:w-1")));
@@ -247,18 +247,18 @@ public sealed class MdSlider : Component
                     Style(() => "height:max(0px,calc(" + Pct().ToString() + "% - 8px))")),
                 Div(
                     Attr("data-slot", "md-slider-handle"),
-                    Attr("class", () => "absolute inset-x-0 mx-auto h-1 rounded-m3-full bg-m3-primary transition-[height] duration-150 ease-m3-fast-effects group-active/md-sl:h-0.5 " + ControlWidthV()),
+                    Attr("class", () => "absolute inset-x-0 mx-auto h-1 rounded-m3-full bg-m3-primary transition-[height,box-shadow] duration-150 ease-m3-fast-effects motion-reduce:transition-none group-active/md-sl:h-0.5 group-has-[:focus-visible]/md-sl:ring-4 group-has-[:focus-visible]/md-sl:ring-m3-primary/35 " + ControlWidthV()),
                     Style(() => "bottom:calc(" + Pct().ToString() + "% - 2px)"))),
             Input(
                 Type("range"),
                 Attr("data-slot", "md-slider-input"),
                 Attr("aria-orientation", "vertical"),
-                Attr("min", () => ((int)Math.Round(Min.Value)).ToString()),
-                Attr("max", () => ((int)Math.Round(Max.Value)).ToString()),
-                Attr("step", () => Step.Value <= 0 ? "1" : ((int)Math.Round(Step.Value)).ToString()),
+                Attr("min", () => FmtNum(Min.Value)),
+                Attr("max", () => FmtNum(Max.Value)),
+                Attr("step", () => Step.Value <= 0 ? "any" : FmtNum(Step.Value)),
                 Attr("aria-label", () => string.IsNullOrWhiteSpace(AriaLabel.Value) ? "Slider" : AriaLabel.Value),
                 Attr("disabled", () => Disabled.Value ? "" : null),
-                Html.Value(() => ((int)Math.Round(Math.Clamp(active.Value, Min.Value, Max.Value))).ToString()),
+                Html.Value(() => FmtNum(Math.Clamp(active.Value, Min.Value, Max.Value))),
                 OnInput(Apply),
                 OnChange(Apply),
                 Style("writing-mode:vertical-lr;direction:rtl"),
@@ -283,8 +283,11 @@ public sealed class MdSlider : Component
                 () => Span(
                     Attr("data-slot", "md-slider-value"),
                     Class("min-w-9 shrink-0 text-center text-sm font-medium text-m3-on-surface-variant tabular-nums"),
-                    Text(() => ((int)Math.Round(Math.Clamp(active.Value, Min.Value, Max.Value))).ToString()))));
+                    Text(() => FmtNum(Math.Clamp(active.Value, Min.Value, Max.Value))))));
     }
+
+    private static string FmtNum(double v) =>
+        v.ToString("0.####", System.Globalization.CultureInfo.InvariantCulture);
 
     private static bool TryParseDouble(string? text, out double result)
     {

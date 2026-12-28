@@ -10,7 +10,7 @@
         class="@(Classes())"
         @onclick="() => tabs?.Select(Value.Value)"
         @attributes="Attributes">
-    <span aria-hidden="true" class="pointer-events-none absolute inset-0 bg-current opacity-0 transition-opacity duration-150 ease-m3-fast-effects group-hover/md-tab:opacity-[0.08] group-active/md-tab:opacity-[0.12]"></span>
+    <span aria-hidden="true" class="pointer-events-none absolute inset-0 bg-current opacity-0 transition-opacity duration-150 ease-m3-fast-effects motion-reduce:transition-none group-hover/md-tab:opacity-[0.08] group-focus-visible/md-tab:opacity-[0.10] group-active/md-tab:opacity-[0.12]"></span>
     <span class="@(ContentClasses())">
         @if (Icon is not null) {
             <span data-slot="md-tab-icon" aria-hidden="true" class="inline-flex shrink-0 items-center justify-center [&>svg]:size-5">@render(Icon)</span>

@@ -134,30 +134,32 @@ public sealed class MdTheme
         var h = ((hue % 360) + 360) % 360;
         var baseC = Math.Clamp(chroma, 0, 220);
 
-        // Derive the 5 M3 key color palettes (hue + chroma) per official M3 Dynamic Color variant rules
-        int pHue = h, sHue = h, tHue = (h + 60) % 360, nHue = h;
+        // Derive the 5 M3 key color palettes (hue + chroma) per official M3 Dynamic Color 2025 spec
+        int pHue = h, sHue = h;
+        int tHue = RotateHue(h, [0, 20, 71, 161, 333, 360], [-40, 48, -32, 40, -32]);
+        int nHue = h;
         int pC = baseC, sC = baseC / 3, tC = (baseC * 2) / 3, nC = 10, nvC = 18;
 
         switch (v)
         {
             case "expressive":
-                // Detached, playful hue rotations & expressive chroma
-                pHue = (h + 240) % 360;
-                sHue = (h + 45) % 360;
-                tHue = (h + 120) % 360;
-                nHue = (h + 15) % 360;
-                pC = Math.Max(baseC, 150);
-                sC = Math.Max(baseC * 55 / 100, 75);
+                // Official M3 Expressive 2025 spec: primary stays on source hue; secondary/tertiary use piecewise hue rotations
+                pHue = h;
+                sHue = RotateHue(h, [0, 105, 140, 204, 253, 278, 300, 333, 360], [-160, 155, -100, 96, -96, -156, -165, -160]);
+                tHue = RotateHue(h, [0, 105, 140, 204, 253, 278, 300, 333, 360], [-165, 160, -105, 101, -101, -160, -170, -165]);
+                nHue = RotateHue(h, [0, 71, 124, 253, 278, 300, 360], [10, 0, 10, 0, 10, 0]);
+                pC = Math.Max(baseC, dark ? 120 : 145);
+                sC = Math.Max(baseC * 45 / 100, dark ? 55 : 72);
                 tC = Math.Max(baseC * 80 / 100, 115);
-                nC = 18;
-                nvC = 28;
+                nC = dark ? 14 : 18;
+                nvC = dark ? 22 : 26;
                 break;
 
             case "vibrant":
                 pHue = h;
-                sHue = (h + 18) % 360;
-                tHue = (h + 50) % 360;
-                nHue = h;
+                sHue = RotateHue(h, [0, 38, 105, 140, 333, 360], [-14, 10, -14, 10, -14]);
+                tHue = RotateHue(h, [0, 38, 71, 105, 140, 161, 253, 333, 360], [-72, 35, 24, -24, 62, 50, 62, -72]);
+                nHue = RotateHue(h, [0, 38, 105, 140, 333, 360], [-14, 10, -14, 10, -14]);
                 pC = Math.Min(210, Math.Max(baseC + 35, 175));
                 sC = Math.Max(baseC * 65 / 100, 85);
                 tC = Math.Max(baseC * 85 / 100, 120);
@@ -166,6 +168,7 @@ public sealed class MdTheme
                 break;
 
             case "neutral":
+                tHue = RotateHue(h, [0, 38, 105, 161, 204, 278, 333, 360], [-32, 26, 10, -39, 24, -15, -32]);
                 pC = Math.Min(baseC, 55);
                 sC = Math.Min(baseC / 3, 35);
                 tC = Math.Min(baseC / 2, 55);
@@ -331,6 +334,18 @@ public sealed class MdTheme
 
     private static double SrgbToLinear(double c) =>
         c <= 0.04045 ? c / 12.92 : Math.Pow((c + 0.055) / 1.055, 2.4);
+
+    private static int RotateHue(int hue, int[] breakpoints, int[] rotations)
+    {
+        for (var i = 0; i < breakpoints.Length - 1; i++)
+        {
+            if (hue >= breakpoints[i] && hue < breakpoints[i + 1])
+            {
+                return (((hue + rotations[i]) % 360) + 360) % 360;
+            }
+        }
+        return hue;
+    }
 
     private static bool TryHexByte(string s, int offset, out int value)
     {

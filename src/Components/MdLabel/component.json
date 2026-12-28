@@ -1,0 +1,14 @@
+{
+  "name": "mdlabel",
+  "title": "MdLabel",
+  "description": "Accessible Material Design 3 standalone form label with For binding, Required indicator, Error state, Disabled state, and Size presets.",
+  "files": [
+    "MdLabel.nwui"
+  ],
+  "dependencies": {
+    "nuget": [
+      "NwUi"
+    ]
+  },
+  "registryDependencies": []
+}
