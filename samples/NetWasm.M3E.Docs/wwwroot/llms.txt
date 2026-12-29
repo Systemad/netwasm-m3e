@@ -68,7 +68,7 @@ Read the guide first. In an app with `@m3e` registered, `dotnet nwui view @m3e/<
 - [MdCard (Card)](https://systemad.github.io/netwasm-m3e/llms/mdcard.md): Material Design 3 card and clickable card containers with elevated, filled, and outlined surface-container variants and M3 corner tokens.
 - [MdCarousel (Carousel)](https://systemad.github.io/netwasm-m3e/llms/mdcarousel.md): Material Design 3 Expressive snap-scrolling multi-browse and hero carousel with rounded-m3-xl slides.
 - [MdCenter (Center)](https://systemad.github.io/netwasm-m3e/llms/mdcenter.md): Layout primitive that centers its children along both axes with optional inline, full-width, and full-height modes.
-- [MdDataTable (Data Table)](https://systemad.github.io/netwasm-m3e/llms/mddatatable.md): Material Design 3 typed data table with sorting, filtering, and pagination powered by MdPaginator.
+- [MdDataTable (Data Table)](https://systemad.github.io/netwasm-m3e/llms/mddatatable.md): Material Design 3 typed data table with templated cells, avatars, status labels, row menus, sorting, filtering, pagination and virtualization.
 - [MdDivider (Divider)](https://systemad.github.io/netwasm-m3e/llms/mddivider.md): Material Design 3 horizontal, vertical, and inset divider styled with outline-variant.
 - [MdGrid (Grid)](https://systemad.github.io/netwasm-m3e/llms/mdgrid.md): Responsive typed CSS grid layout wrapper (MdGrid and MdGridItem) with column counts, spans, gaps, and alignment.
 - [MdList (List)](https://systemad.github.io/netwasm-m3e/llms/mdlist.md): Material Design 3 list container and list item with headline, supporting text, leading, and trailing slots.

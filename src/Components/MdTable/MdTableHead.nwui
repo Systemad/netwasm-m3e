@@ -1,13 +1,68 @@
 @namespace NetWasm.M3E
-@* Table header cell (<th/>) with logical start alignment. *@
+@using System
+@* Table header cell (<th/>) with logical start alignment and optional clickable SortDirection indicator. *@
 <th data-slot="md-table-head"
     scope="@(Scope.Value)"
-    class="h-11 px-4 text-start align-middle font-medium whitespace-nowrap text-m3-on-surface-variant"
-    @attributes="Attributes">@render(ChildContent)</th>
+    aria-sort="@(AriaSort())"
+    class="@("h-11 px-4 align-middle font-medium whitespace-nowrap text-m3-on-surface-variant " + AlignTextClass())"
+    @attributes="Attributes">
+    @if (IsSortable()) {
+        <button type="button"
+                data-slot="md-table-sort"
+                class="@("group/md-tsort inline-flex cursor-pointer items-center gap-1.5 font-medium text-m3-on-surface-variant transition-colors duration-150 ease-m3-fast-effects hover:text-m3-on-surface outline-none focus-visible:underline " + SortButtonAlignClass())"
+                @onclick="() => OnSort?.Invoke()">
+            <span>@render(ChildContent)</span>
+            @if (IsActiveSort()) {
+                <svg aria-hidden="true" viewBox="0 0 24 24" class="@("size-3.5 shrink-0 fill-none stroke-current text-m3-primary transition-transform duration-250 ease-m3-fast-spatial motion-reduce:transition-none " + (IsDescending() ? "rotate-180" : "rotate-0"))" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m5 12 7-7 7 7" />
+                    <path d="M12 19V5" />
+                </svg>
+            } else {
+                <svg aria-hidden="true" viewBox="0 0 24 24" class="size-3.5 shrink-0 fill-none stroke-current opacity-40 transition-opacity duration-150 group-hover/md-tsort:opacity-80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m7 15 5 5 5-5" />
+                    <path d="m7 9 5-5 5 5" />
+                </svg>
+            }
+        </button>
+    } else {
+        <span class="contents">@render(ChildContent)</span>
+    }
+</th>
 
 @prop string Scope = "col";
+@prop string Align = "start";
+@prop string? SortDirection;
 
 @code {
     /// <summary>Column heading content.</summary>
     public Slot? ChildContent { get; set; }
+
+    /// <summary>Optional click callback when sorting this column header.</summary>
+    public Action? OnSort { get; set; }
+
+    private string AlignTextClass() => Align.Value switch
+    {
+        "center" => "text-center",
+        "end" => "text-end",
+        _ => "text-start",
+    };
+
+    private string SortButtonAlignClass() => Align.Value switch
+    {
+        "center" => "justify-center",
+        "end" => "flex-row-reverse",
+        _ => "",
+    };
+
+    private bool IsSortable() => OnSort is not null || !string.IsNullOrEmpty(SortDirection.Value);
+
+    private bool IsAscending() => SortDirection.Value is "asc" or "ascending";
+
+    private bool IsDescending() => SortDirection.Value is "desc" or "descending";
+
+    private bool IsActiveSort() => IsAscending() || IsDescending();
+
+    private string? AriaSort() => !IsSortable()
+        ? null
+        : (IsDescending() ? "descending" : (IsAscending() ? "ascending" : "none"));
 }

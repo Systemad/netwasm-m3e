@@ -2,33 +2,90 @@
 @using NetWasm.M3E
 @using NetWasm.M3E.Docs.Shared
 <DocPage RegistryName="mddatatable" Title="Data Table">
-    <Example Title="Sortable, filterable & paginated data table" Source="@BasicSource">
+    <Example Title="Alphabetical & numeric sorting, filtering & pagination" Source="@BasicSource">
         @render(TableSlot)
     </Example>
 
+    <Example Title="Virtualized 500-row table (native TargetScroll, zero JS)" Source="@VirtualSource">
+        @render(VirtualTableSlot)
+    </Example>
+
+    <Example Title="Team members" Source="@TeamSource">
+        <div class="w-full min-w-0" data-testid="team-table">
+            @render(TeamTable)
+            <p role="status" class="mt-3 text-sm text-m3-on-surface-variant">@(notice.Value)</p>
+        </div>
+    </Example>
+    <ApiTable Title="Column templates and search" Rows="@ColumnProps" />
     <ApiTable Title="MdDataTable<TItem> Props" Rows="@Props" />
 </DocPage>
 
 @code {
-    private sealed record ComponentEntry(string Name, string Tier, string Primitive);
+    private sealed record Member(string Name, string Initials, string Email, string Status, int Projects);
+    private readonly Signal<string> notice = new("Search by name, email or status.");
+    private Slot TeamTable => new(() => new MdDataTable<Member>
+    {
+        Items = [
+            new("Alice Johnson", "AJ", "alice@north.example", "Active", 128),
+            new("James Smith", "JS", "james@south.example", "Pending", 9),
+            new("Sarah Wilson", "SW", "sarah@north.example", "Active", 42),
+        ],
+        Filterable = true, FilterPlaceholder = "Search team", PaginatorLabel = "Team pagination",
+        Columns = [
+            MdDataColumn<Member>.Avatar("member", "Member", m => m.Name, m => m.Initials,
+                filterBy: m => m.Name + " " + m.Email),
+            MdDataColumn<Member>.Status("status", "Status", m => m.Status, m => m.Status == "Active"),
+            new() { Key = "projects", Header = "Projects", CellClass = "tabular-nums",
+                Value = m => m.Projects.ToString(), SortBy = m => m.Projects, Filterable = false },
+            MdDataColumn<Member>.Actions(m => "Actions for " + m.Name, new(m => new MdMenuItem
+            {
+                ChildContent = new Slot("Show email"), OnSelect = _ => notice.Value = m.Email,
+            })),
+        ],
+    });
+
+    private static readonly ApiTable.ApiRow[] ColumnProps = [
+        new("Align", "string", "auto", "First column starts at the leading edge, others center. Override with start, center or end."),
+        new("CellTemplate", "Slot<TItem>?", "Value", "Render components for each visible row. Keep virtual rows within RowHeight."),
+        new("HeaderTemplate", "Slot?", "Header", "Non-interactive content inside the header. Include an accessible label."),
+        new("Filterable", "bool", "true", "Include column when table filtering is enabled."),
+        new("FilterBy", "Func<TItem, string?>", "Value", "Search text independent of display and SortBy."),
+    ];
+    private const string TeamSource = """
+        Columns = [
+            MdDataColumn<Member>.Avatar("member", "Member", m => m.Name, m => m.Initials,
+                filterBy: m => m.Name + " " + m.Email),
+            MdDataColumn<Member>.Status("status", "Status", m => m.Status, m => m.Status == "Active"),
+            new() { Key = "projects", Header = "Projects", CellClass = "tabular-nums",
+                Value = m => m.Projects.ToString(), SortBy = m => m.Projects, Filterable = false },
+            MdDataColumn<Member>.Actions(m => "Actions for " + m.Name, new(m => new MdMenuItem
+            {
+                ChildContent = new Slot("Show email"), OnSelect = _ => notice.Value = m.Email,
+            })),
+        ]
+        """;
+
+    private sealed record ComponentEntry(string Name, string Category, int PropsCount, string Backing);
 
     private static readonly ComponentEntry[] Entries =
     [
-        new("MdButton", "Core", "Native button"),
-        new("MdDialog", "Batch B", "NwUi.Primitives Dialog"),
-        new("MdBottomSheet", "Batch B", "NwUi.Primitives Dialog"),
-        new("MdMenu", "Batch C", "NwUi.Primitives Menu"),
-        new("MdSelect", "Batch C", "NwUi.Primitives Select"),
-        new("MdTooltip", "Batch C", "NwUi.Primitives Tooltip"),
-        new("MdAccordion", "Batch C", "NwUi.Primitives Accordion"),
-        new("MdSearchBar", "Batch C", "NwUi.Primitives Command"),
+        new("MdButton", "Actions", 16, "Native button"),
+        new("MdSlider", "Inputs", 21, "Native range"),
+        new("MdFloatingNavBar", "Navigation", 14, "Native nav + GetRect"),
+        new("MdDialog", "Overlays", 8, "NwUi.Primitives Dialog"),
+        new("MdBottomSheet", "Overlays", 6, "NwUi.Primitives Dialog"),
+        new("MdMenu", "Overlays", 9, "NwUi.Primitives Menu"),
+        new("MdSelect", "Inputs", 13, "NwUi.Primitives Select"),
+        new("MdAccordion", "Overlays", 7, "NwUi.Primitives Accordion"),
+        new("MdDataTable", "Data", 11, "Native table + TargetScroll"),
     ];
 
     private static readonly MdDataColumn<ComponentEntry>[] Cols =
     [
-        new() { Key = "name", Header = "Component", Value = x => x.Name, CellClass = "font-mono text-xs font-medium" },
-        new() { Key = "tier", Header = "Batch", Value = x => x.Tier },
-        new() { Key = "primitive", Header = "Backing", Value = x => x.Primitive, CellClass = "text-m3-on-surface-variant" },
+        new() { Key = "name", Header = "Component", Value = x => x.Name, Width = "w-[26%]", CellClass = "font-mono font-medium" },
+        new() { Key = "category", Header = "Category", Value = x => x.Category, Width = "w-[20%]" },
+        new() { Key = "props", Header = "Props", Value = x => x.PropsCount.ToString(), SortBy = x => x.PropsCount, Width = "w-[16%]", CellClass = "tabular-nums font-medium" },
+        new() { Key = "backing", Header = "Backing", Value = x => x.Backing, Sortable = false, Width = "w-[38%]", CellClass = "text-m3-on-surface-variant" },
     ];
 
     private static readonly Slot TableSlot = new(() => new MdDataTable<ComponentEntry>
@@ -36,20 +93,101 @@
         Items = Entries,
         Columns = Cols,
         Filterable = true,
-        PageSize = 4,
+        PageSize = 5,
+        DefaultSortKey = "props",
+        DefaultSortDescending = true,
         Attributes = [NetWasm.UI.Html.Attr("data-testid", "md-data-table")],
+    }.Render());
+
+    private sealed record MetricRow(int Id, string Service, double LatencyMs, int Requests);
+
+    private static readonly MetricRow[] LargeDataset = BuildLargeDataset();
+
+    private static MetricRow[] BuildLargeDataset()
+    {
+        string[] services = ["Auth Gateway", "Theme Engine", "Registry CDN", "WASM Compiler", "Search Index", "Telemetry Hub", "Asset Pipeline", "Edge Router"];
+        var rows = new MetricRow[500];
+        for (var i = 0; i < rows.Length; i++)
+        {
+            var id = i + 1;
+            var service = $"{services[i % services.Length]} #{(i / services.Length) + 1}";
+            var latency = System.Math.Round(12.4 + ((i * 37) % 180) + ((i % 7) * 0.3), 1);
+            var requests = 250 + ((i * 913) % 9500);
+            rows[i] = new MetricRow(id, service, latency, requests);
+        }
+        return rows;
+    }
+
+    private static readonly MdDataColumn<MetricRow>[] MetricCols =
+    [
+        new() { Key = "id", Header = "#", Value = x => x.Id.ToString(), SortBy = x => x.Id, Width = "w-20", CellClass = "font-mono text-m3-on-surface-variant tabular-nums" },
+        new() { Key = "service", Header = "Service", Value = x => x.Service, Width = "w-[40%]", CellClass = "font-medium" },
+        new() { Key = "latency", Header = "Latency (ms)", Value = x => x.LatencyMs.ToString("0.0") + " ms", SortBy = x => x.LatencyMs, Width = "w-[22%]", CellClass = "tabular-nums" },
+        new() { Key = "requests", Header = "Requests/min", Value = x => x.Requests.ToString("N0"), SortBy = x => x.Requests, CellClass = "tabular-nums font-medium" },
+    ];
+
+    private static readonly Slot VirtualTableSlot = new(() => new MdDataTable<MetricRow>
+    {
+        Items = LargeDataset,
+        Columns = MetricCols,
+        Filterable = true,
+        FilterPlaceholder = "Filter 500 services...",
+        Virtualize = true,
+        ViewportHeight = 320,
+        RowHeight = 44,
+        DefaultSortKey = "requests",
+        DefaultSortDescending = true,
     }.Render());
 
     private static readonly ApiTable.ApiRow[] Props =
     [
         new("Items", "IReadOnlyList<TItem>", "Empty", "Data rows to display."),
-        new("Columns", "IReadOnlyList<MdDataColumn<TItem>>", "Empty", "Column definitions (Key, Header, Value, SortBy)."),
+        new("MinWidthClass", "string?", "null", "Defaults to 11rem per column. Override with a width utility such as min-w-0."),
+        new("Columns", "IReadOnlyList<MdDataColumn<TItem>>", "Empty", "Column definitions (Key, Header, Value, SortBy, Sortable, Width, Align)."),
+        new("DefaultSortKey", "string?", "null", "Optional initial column key to sort by."),
+        new("DefaultSortDescending", "bool", "false", "Starts DefaultSortKey in descending order when true."),
         new("Filterable", "bool", "false", "Shows pill search filter above the table."),
-        new("PageSize", "int", "5", "Rows per page passed to MdPaginator."),
+        new("PaginatorLabel", "string", "Pagination", "Accessible name for the pagination landmark."),
+        new("PageSize", "int", "5", "Rows per page passed to MdPaginator when not virtualized."),
+        new("Virtualize", "bool", "false", "Enables zero-JS windowed row virtualization using native DomEvent.TargetScroll."),
+        new("ViewportHeight", "int", "320", "Scroll container height in px when Virtualize is true."),
+        new("RowHeight", "int", "44", "Row height in px used to calculate the virtual window."),
+        new("Overscan", "int", "4", "Buffer rows rendered above and below the visible viewport."),
         new("EmptyText", "string", "\"No matching rows.\"", "Fallback message when filter yields no rows."),
     ];
 
     private const string BasicSource = """
-        <MdDataTable TItem="ComponentEntry" Items="@Entries" Columns="@Cols" Filterable="@(true)" PageSize="@(4)" />
+        // Numeric SortBy + DefaultSortDescending + per-column Sortable:
+        var cols = new MdDataColumn<ComponentEntry>[]
+        {
+            new() { Key = "name", Header = "Component", Value = x => x.Name },
+            new() { Key = "props", Header = "Props", Value = x => x.PropsCount.ToString(), SortBy = x => x.PropsCount },
+            new() { Key = "backing", Header = "Backing", Value = x => x.Backing, Sortable = false },
+        };
+
+        new MdDataTable<ComponentEntry>
+        {
+            Items = Entries,
+            Columns = cols,
+            Filterable = true,
+            PageSize = 5,
+            DefaultSortKey = "props",
+            DefaultSortDescending = true,
+        }
+        """;
+
+    private const string VirtualSource = """
+        // Windowed virtualization over 500+ rows (only ~15 DOM rows rendered at once):
+        new MdDataTable<MetricRow>
+        {
+            Items = LargeDataset,
+            Columns = MetricCols,
+            Filterable = true,
+            Virtualize = true,
+            ViewportHeight = 320,
+            RowHeight = 44,
+            DefaultSortKey = "requests",
+            DefaultSortDescending = true,
+        }
         """;
 }

@@ -217,6 +217,75 @@ public sealed class AccessibilityTests
         return text.ToString();
     }
 
+    [Test]
+    public async Task MobileDataTablesScrollInsideTheirOwnViewport()
+    {
+        using var playwright = await Playwright.CreateAsync();
+        await using var browser = await LaunchChromiumAsync(playwright);
+        var page = await browser.NewPageAsync(new() { ViewportSize = new() { Width = 390, Height = 844 }, HasTouch = true });
+        var url = Environment.GetEnvironmentVariable("NWB_BASE_URL") ?? "http://localhost:8765";
+        await page.GotoAsync(url.TrimEnd('/') + "/mddatatable");
+        var tables = page.Locator("[data-slot=md-data-table-viewport]");
+        await Assertions.Expect(tables).ToHaveCountAsync(3);
+        foreach (var viewport in await tables.AllAsync())
+        {
+            await Assert.That(await viewport.EvaluateAsync<bool>("""
+                el => {
+                    el.scrollLeft = el.scrollWidth;
+                    return el.scrollLeft > 0 &&
+                        el.getBoundingClientRect().right <= innerWidth + 1 &&
+                        [...el.querySelectorAll('th')].every(th => th.scrollWidth <= th.clientWidth + 1);
+                }
+                """)).IsTrue();
+        }
+    }
+
+    [Test]
+    public async Task TeamTableTemplates()
+    {
+        using var playwright = await Playwright.CreateAsync();
+        await using var browser = await LaunchChromiumAsync(playwright);
+        var page = await browser.NewPageAsync();
+        var url = Environment.GetEnvironmentVariable("NWB_BASE_URL") ?? "http://localhost:8765";
+        await page.GotoAsync(url.TrimEnd('/') + "/mddatatable");
+        var table = page.GetByTestId("md-data-table");
+        await table.Locator("td").First.WaitForAsync();
+        foreach (var first in new[] { "th:first-child", "td:first-child" })
+            await Assertions.Expect(page.Locator($"[data-slot=md-data-table] table {first}:not(.text-start):not([colspan])")).ToHaveCountAsync(0);
+        foreach (var column in new[] { 2, 3, 4 })
+        {
+            var offset = await table.EvaluateAsync<double>("""
+                (root, i) => {
+                    const mid = el => {
+                        const range = document.createRange();
+                        range.selectNodeContents(el);
+                        const rect = range.getBoundingClientRect();
+                        return rect.x + rect.width / 2;
+                    };
+                    const label = root.querySelector('th:nth-child(' + i + ') span');
+                    return Math.abs(mid(label) - mid(root.querySelector('tbody td:nth-child(' + i + ')')));
+                }
+                """, column);
+            await Assert.That(offset).IsLessThan(1.0);
+        }
+        var team = page.GetByTestId("team-table");
+        await Assertions.Expect(team.Locator("td:nth-child(2) button")).ToHaveCountAsync(0);
+        var rows = team.Locator("[data-slot=md-data-table-row]");
+        await Assertions.Expect(rows).ToHaveCountAsync(3);
+        await team.Locator("[data-column=projects]").ClickAsync();
+        await Assertions.Expect(rows.First).ToContainTextAsync("James Smith");
+        await team.GetByPlaceholder("Search team").FillAsync("north.example");
+        await Assertions.Expect(rows).ToHaveCountAsync(2);
+        await team.GetByRole(AriaRole.Button, new() { Name = "Actions for Sarah Wilson" }).ClickAsync();
+        var menu = page.GetByRole(AriaRole.Menu);
+        await Assertions.Expect(menu).ToBeVisibleAsync();
+        await Assert.That(await menu.EvaluateAsync<int>("el => el.offsetWidth")).IsLessThan(176);
+        await page.GetByRole(AriaRole.Menuitem, new() { Name = "Show email" }).ClickAsync();
+        await Assertions.Expect(team.GetByRole(AriaRole.Status)).ToHaveTextAsync("sarah@north.example");
+        var result = await page.RunAxe();
+        await Assert.That(result.Violations.Length).IsEqualTo(0).Because(Describe("/mddatatable", "light", "ltr", result.Violations));
+    }
+
     private static async Task<IBrowser> LaunchChromiumAsync(IPlaywright playwright)
     {
         var preferredChannel = Environment.GetEnvironmentVariable("PW_CHANNEL");

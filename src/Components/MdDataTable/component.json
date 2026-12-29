@@ -1,7 +1,7 @@
 {
   "name": "mddatatable",
   "title": "MdDataTable",
-  "description": "Material Design 3 typed data table with sorting, filtering, and pagination powered by MdPaginator.",
+  "description": "Material Design 3 typed data table with templated cells, avatars, status labels, row menus, sorting, filtering, pagination and virtualization.",
   "files": [
     "MdDataTable.cs"
   ],
@@ -11,6 +11,8 @@
     ]
   },
   "registryDependencies": [
-    "mdpaginator"
+    "mdpaginator",
+    "mdavatar",
+    "mdmenu"
   ]
 }
