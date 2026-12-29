@@ -39,15 +39,13 @@ public sealed class App : Component
         ("Navigation & Shell", [
             ("/mdappshell", "App Shell", () => new MdAppShellPage().Render()),
             ("/mdbreadcrumb", "Breadcrumb", () => new MdBreadcrumbPage().Render()),
+            ("/mdfloatingnavbar", "Floating Nav Bar", () => new MdFloatingNavBarPage().Render()),
             ("/mdnavigationbar", "Navigation Bar", () => new MdNavigationBarPage().Render()),
             ("/mdnavigationdrawer", "Navigation Drawer", () => new MdNavigationDrawerPage().Render()),
             ("/mdnavigationrail", "Navigation Rail", () => new MdNavigationRailPage().Render()),
             ("/mdtabs", "Tabs", () => new MdTabsPage().Render()),
             ("/mdtoolbar", "Toolbar", () => new MdToolbarPage().Render()),
             ("/mdtopappbar", "Top App Bar", () => new MdTopAppBarPage().Render()),
-        ]),
-        ("Mobile Only", [
-            ("/mdfloatingnavbar", "Floating Nav Bar", () => new MdFloatingNavBarPage().Render()),
         ]),
         ("Overlays & Feedback", [
             ("/mdaccordion", "Accordion", () => new MdAccordionPage().Render()),

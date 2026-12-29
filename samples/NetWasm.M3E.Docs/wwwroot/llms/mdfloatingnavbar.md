@@ -15,6 +15,36 @@ dotnet nwui add @m3e/mdfloatingnavbar
 
 ## Examples
 
+### Expressive Shape Toolbar (morphing & spinning shapes)
+
+```nwui
+<MdFloatingNavBar Value="@tab" Variant="shape" Shape="mix" Spin="@(true)">
+    <MdFloatingNavBarItem Value="home" Label="Home">
+        <template slot="Icon"><Icon Of="@Lucide.House" /></template>
+    </MdFloatingNavBarItem>
+    <MdFloatingNavBarItem Value="explore" Label="Explore">
+        <template slot="Icon"><Icon Of="@Lucide.Compass" /></template>
+    </MdFloatingNavBarItem>
+    <MdFloatingNavBarItem Value="favorites" Label="Favorites">
+        <template slot="Icon"><Icon Of="@Lucide.Heart" /></template>
+    </MdFloatingNavBarItem>
+</MdFloatingNavBar>
+```
+
+### Connected Button Group & Glow variants
+
+```nwui
+<MdFloatingNavBar Value="@groupTab" Variant="group" LabelMode="none">
+    <MdFloatingNavBarItem Value="home" Label="Home"><template slot="Icon"><Icon Of="@Lucide.House" /></template></MdFloatingNavBarItem>
+    <MdFloatingNavBarItem Value="search" Label="Search"><template slot="Icon"><Icon Of="@Lucide.Search" /></template></MdFloatingNavBarItem>
+    <MdFloatingNavBarItem Value="profile" Label="Profile"><template slot="Icon"><Icon Of="@Lucide.User" /></template></MdFloatingNavBarItem>
+</MdFloatingNavBar>
+
+<MdFloatingNavBar Value="@glowTab" Variant="glow" Tone="soft" LabelMode="active">
+    ...
+</MdFloatingNavBar>
+```
+
 ### Floating pill tabs (traveling indicator)
 
 ```nwui
@@ -31,10 +61,10 @@ dotnet nwui add @m3e/mdfloatingnavbar
 </MdFloatingNavBar>
 ```
 
-### Essentials icon-only + detached Search companion
+### Essentials icon-only + detached Search companion & Folded mode
 
 ```nwui
-<MdFloatingNavBar Value="@tab" LabelMode="none" MobileOnly="@(true)" Floating="@(true)">
+<MdFloatingNavBar Value="@tab" Folded="@folded" LabelMode="none" MobileOnly="@(true)" Floating="@(true)">
     <MdFloatingNavBarItem Value="home" Label="Home">
         <template slot="Icon"><Icon Of="@Lucide.House" /></template>
     </MdFloatingNavBarItem>
@@ -57,15 +87,37 @@ dotnet nwui add @m3e/mdfloatingnavbar
         <template slot="Icon"><Icon Of="@Lucide.Inbox" /></template>
     </MdFloatingNavBarItem>
     <template slot="Companion">
-        <MdFab Variant="primary" Size="md" aria-label="Compose"><Icon Of="@Lucide.Plus" /></MdFab>
+        <MdFloatingNavBarAction Shape="rounded" Variant="tertiary" aria-label="Compose">
+            <Icon Of="@Lucide.Plus" />
+        </MdFloatingNavBarAction>
     </template>
 </MdFloatingNavBar>
 ```
 
-### Live bottom-floating viewport preview
+### Desktop Vertical Floating Rail (pill, shape & group)
 
 ```nwui
-<MdFloatingNavBar Value="@tab" Floating="@(true)" MobileOnly="@(true)" LabelMode="active">
+<MdFloatingNavBar Value="@tab" Orientation="vertical" Variant="shape" Floating="@(true)" Position="start">
+    <MdFloatingNavBarItem Value="home" Label="Home"><template slot="Icon"><Icon Of="@Lucide.House" /></template></MdFloatingNavBarItem>
+    <MdFloatingNavBarItem Value="explore" Label="Explore"><template slot="Icon"><Icon Of="@Lucide.Compass" /></template></MdFloatingNavBarItem>
+</MdFloatingNavBar>
+```
+
+### Custom Width (desktop top bar / full-width)
+
+```nwui
+<MdFloatingNavBar Value="@tab" Width="460px" LabelMode="always" Position="top" Floating="@(true)">
+    ...
+</MdFloatingNavBar>
+<MdFloatingNavBar Value="@tab" Variant="group" Width="100%" LabelMode="always">
+    ...
+</MdFloatingNavBar>
+```
+
+### Live viewport floating preview (bottom, top, start, end)
+
+```nwui
+<MdFloatingNavBar Value="@tab" Variant="shape" Floating="@(true)" Position="bottom">
     ...
 </MdFloatingNavBar>
 ```
@@ -79,9 +131,16 @@ dotnet nwui add @m3e/mdfloatingnavbar
 | `Value` | `Signal<string>?` | `null` | Controlled active item value. |
 | `DefaultValue` | `string` | `""` | Initial active value when uncontrolled. |
 | `OnValueChange` | `Action<string>?` | `null` | Callback when the active destination changes. |
-| `Tone` | `string` | `"standard"` | Container palette: standard (surface-container-high) or vibrant (primary-container). |
+| `Variant` | `string` | `"pill"` | Bar style: pill (traveling pill), shape (morphing/spinning M3E shapes), group (connected stretching tiles), or glow (tonal accent halo). |
+| `Orientation` | `string` | `"horizontal"` | Layout axis: horizontal or vertical (auto-vertical when Position is start/end). |
+| `Position` | `string` | `"bottom"` | Viewport anchor when Floating is true: bottom, top, start, or end. |
+| `Width` | `string?` | `null` | Optional CSS width for horizontal bars (e.g. "460px", "100%", "32rem"); distributes items evenly. |
+| `Shape` | `string` | `"mix"` | Indicator shape when Variant="shape": mix, cookie, flower, clover, sun, square, or circle. |
+| `Spin` | `bool` | `true` | Rotates the traveling M3E shape smoothly as it moves between tabs. |
+| `Folded` | `bool` | `false` | Collapses inactive tabs down to just the active tab pill (for scroll-collapse). |
+| `Tone` | `string` | `"standard"` | Container palette: standard (surface-container-high), soft (subtle translucent container), or vibrant (primary-container). |
 | `LabelMode` | `string` | `"active"` | Label visibility: active (expands on active item), always (Pixel style), or none (icon-only). |
-| `ActiveIconOnly` | `bool` | `false` | When true with LabelMode="always", hides icons on inactive items (Pixel style). |
+| `ActiveIconOnly` | `bool` | `false` | When true with LabelMode="always", hides icons on inactive items. |
 | `Floating` | `bool` | `false` | Pins the bar to fixed bottom-4 inset-x-0 z-40 over page content. |
 | `MobileOnly` | `bool` | `false` | Applies md:hidden so the bar only renders on mobile viewports. |
 | `Label` | `string` | `"Floating navigation"` | Accessible aria-label for the <nav> landmark. |
@@ -93,7 +152,7 @@ dotnet nwui add @m3e/mdfloatingnavbar
 |------|------|---------|-------------|
 | `Value` | `string` | `""` | Unique destination key. |
 | `Label` | `string` | `""` | Visible text label (and aria-label in icon-only mode). |
-| `Icon` | `Slot?` | `null` | Leading/center icon slot (<template slot="Icon">). |
+| `Icon` | `Slot?` | `null` | Leading/center icon slot (<template slot="Icon">). Automatically fills when active. |
 | `BadgeCount` | `int?` | `null` | Optional numeric badge on the icon. |
 | `BadgeDot` | `bool` | `false` | Optional small indicator dot on the icon. |
 | `Disabled` | `bool` | `false` | Disables interaction at 38% opacity. |

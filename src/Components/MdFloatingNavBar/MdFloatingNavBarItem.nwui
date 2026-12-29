@@ -1,6 +1,6 @@
 @namespace NetWasm.M3E
 @using System
-@* Individual destination button inside MdFloatingNavBar. Sits above the traveling pill indicator with smooth color transitions and no press-in scale distortion. *@
+@* Individual destination button inside MdFloatingNavBar. Adapts to horizontal & vertical orientations, custom width distribution, traveling pill, morphing M3E shapes, connected tiles, second-half label reveal, filled active icons, and folded compact mode. *@
 <button @ref="btnEl"
         type="button"
         data-slot="md-floating-nav-item"
@@ -8,6 +8,8 @@
         data-active="@(IsActive() ? "true" : "false")"
         aria-current="@(IsActive() ? "page" : null)"
         aria-label="@(AccessibleLabel())"
+        tabindex="@(IsFoldedHidden() ? "-1" : null)"
+        aria-hidden="@(IsFoldedHidden() ? "true" : null)"
         disabled="@(Disabled.Value)"
         class="@(ButtonClasses())"
         @onclick="() => HandleClick()"
@@ -62,9 +64,17 @@
 
     private bool IsActive() => ctx is not null && ctx.ActiveValue() == Value.Value;
 
+    private string Variant() => ctx?.Variant() ?? "pill";
+
     private string LabelMode() => ctx?.LabelMode() ?? "active";
 
     private string Tone() => ctx?.Tone() ?? "standard";
+
+    private bool IsVertical() => (ctx?.Orientation() ?? "horizontal") == "vertical";
+
+    private bool HasCustomWidth() => ctx?.HasCustomWidth() ?? false;
+
+    private bool IsFoldedHidden() => (ctx?.Folded() ?? false) && !IsActive();
 
     private bool ShowIcon()
     {
@@ -76,6 +86,8 @@
     private bool ShowLabel()
     {
         if (string.IsNullOrEmpty(Label.Value)) return false;
+        if (Variant() == "shape") return false;
+        if (IsVertical() && LabelMode() != "always") return false;
         return LabelMode() switch
         {
             "always" => true,
@@ -93,13 +105,14 @@
         var anim = (ctx is not null && ctx.ActiveIconOnly() && IsActive())
             ? " motion-safe:animate-[m3-nav-fade-in_220ms_cubic-bezier(0.2,0,0,1)]"
             : "";
-        return "relative inline-flex shrink-0 items-center justify-center [&>svg]:size-5 [&>svg]:shrink-0" + anim;
+        var fill = IsActive() ? " [&>svg]:fill-current" : "";
+        return "relative inline-flex shrink-0 items-center justify-center [&>svg]:size-5 [&>svg]:shrink-0 [&>svg]:transition-[fill] [&>svg]:duration-150" + fill + anim;
     }
 
     private string LabelClasses()
     {
         var anim = LabelMode() == "active"
-            ? " motion-safe:animate-[m3-nav-fade-in_220ms_cubic-bezier(0.2,0,0,1)]"
+            ? " motion-safe:animate-[m3-nav-fade-in_200ms_cubic-bezier(0.2,0,0,1)_60ms_both]"
             : "";
         return "whitespace-nowrap text-sm font-medium tracking-tight" + anim;
     }
@@ -108,14 +121,71 @@
 
     private string ButtonClasses()
     {
+        var vertical = IsVertical();
+        if (IsFoldedHidden())
+        {
+            return vertical
+                ? "pointer-events-none relative z-10 inline-flex h-0 w-12 shrink-0 items-center justify-center overflow-hidden py-0 opacity-0 transition-[height,opacity,padding] duration-250 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none"
+                : "pointer-events-none relative z-10 inline-flex h-12 w-0 shrink-0 items-center justify-center overflow-hidden px-0 opacity-0 transition-[width,opacity,padding] duration-250 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none";
+        }
+
         var active = IsActive();
         var showLabel = ShowLabel();
+        var variant = Variant();
         var vibrant = Tone() == "vibrant";
         var pillActive = ctx?.PillActive() ?? false;
+        var customWidth = HasCustomWidth();
 
-        var sizing = showLabel
-            ? "h-12 gap-2 px-4"
-            : "h-12 w-12 px-0";
+        if (variant == "group")
+        {
+            string tileSize;
+            string tileShape;
+            if (vertical)
+            {
+                tileSize = active ? "h-20 w-13 py-0" : "h-13 w-13 py-0";
+                tileShape = active
+                    ? "rounded-[26px]"
+                    : "rounded-m3-md first:rounded-t-[26px] last:rounded-b-[26px] active:rounded-m3-sm";
+            }
+            else
+            {
+                tileSize = customWidth
+                    ? (active ? "h-13 flex-[1.5] gap-2 px-4" : "h-13 flex-1 gap-1.5 px-3")
+                    : (active
+                        ? (showLabel ? "h-13 gap-2 px-5" : "h-13 w-20 px-0")
+                        : (showLabel ? "h-13 gap-1.5 px-3.5" : "h-13 w-13 px-0"));
+                tileShape = active
+                    ? "rounded-[26px]"
+                    : "rounded-m3-md first:rounded-s-[26px] last:rounded-e-[26px] active:rounded-m3-sm";
+            }
+
+            var tileColors = active
+                ? (vibrant
+                    ? "bg-m3-primary text-m3-on-primary shadow-m3-2"
+                    : "bg-m3-secondary-container text-m3-on-secondary-container shadow-m3-2")
+                : (vibrant
+                    ? "bg-m3-primary-container text-m3-on-primary-container hover:brightness-95 shadow-m3-1"
+                    : "bg-m3-surface-container-high text-m3-on-surface-variant hover:text-m3-on-surface shadow-m3-1");
+            return $"relative z-10 inline-flex shrink-0 cursor-pointer items-center justify-center outline-none transition-[width,height,padding,border-radius,background-color,color,box-shadow,flex-grow] duration-300 ease-m3-fast-spatial focus-visible:ring-2 focus-visible:ring-m3-primary disabled:pointer-events-none disabled:opacity-38 motion-reduce:transition-none {tileSize} {tileShape} {tileColors}";
+        }
+
+        string sizing;
+        if (vertical)
+        {
+            sizing = variant == "shape"
+                ? "h-14 w-12 px-0"
+                : (showLabel ? "h-12 w-full justify-start gap-2.5 px-4" : "h-12 w-12 px-0");
+        }
+        else if (customWidth)
+        {
+            sizing = showLabel ? "h-12 flex-1 gap-2 px-4" : "h-12 flex-1 px-2";
+        }
+        else
+        {
+            sizing = variant == "shape"
+                ? "h-12 w-14 px-0"
+                : (showLabel ? "h-12 gap-2 px-4" : "h-12 w-12 px-0");
+        }
 
         string colors;
         if (active)
@@ -133,7 +203,7 @@
                 : "bg-transparent text-m3-on-surface-variant hover:bg-m3-on-surface/8 hover:text-m3-on-surface";
         }
 
-        return $"relative z-10 inline-flex shrink-0 cursor-pointer items-center justify-center rounded-[24px] outline-none transition-colors duration-250 ease-m3-default-effects focus-visible:ring-2 focus-visible:ring-m3-primary disabled:pointer-events-none disabled:opacity-38 motion-reduce:transition-none {sizing} {colors}";
+        return $"relative z-10 inline-flex shrink-0 cursor-pointer items-center justify-center rounded-[24px] outline-none transition-[background-color,color,opacity] duration-250 ease-m3-default-effects focus-visible:ring-2 focus-visible:ring-m3-primary disabled:pointer-events-none disabled:opacity-38 motion-reduce:transition-none {sizing} {colors}";
     }
 
     private void HandleClick()

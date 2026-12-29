@@ -1,21 +1,39 @@
 @namespace NetWasm.M3E
 @using System
-@* Material Design 3 Expressive floating pill navigation bar for mobile with traveling indicator pill, standard/vibrant tones, icon-only or active-expanding labels, and optional detached companion slot. *@
+@* Material Design 3 Expressive floating navigation bar for mobile & desktop with horizontal/vertical orientations, top/bottom/side floating positions, custom width, pill/shape/group/glow variants, traveling & spinning M3E indicator, fold mode, and optional companion slot. *@
 <div data-slot="md-floating-nav-wrapper"
+     data-variant="@(NormalizeVariant(Variant.Value))"
+     data-orientation="@(EffectiveOrientation())"
+     data-position="@(NormalizePosition(Position.Value))"
      data-floating="@(Floating.Value ? "true" : "false")"
      data-mobile-only="@(MobileOnly.Value ? "true" : "false")"
+     data-folded="@(Folded.Value ? "true" : "false")"
      class="@(WrapperClasses())">
-    <div class="@(RowClasses())">
+    <div class="@(RowClasses())" style="@(RowWidthStyle())">
         <nav @ref="navEl"
              role="navigation"
              aria-label="@(Label.Value)"
              data-slot="md-floating-nav"
+             data-variant="@(NormalizeVariant(Variant.Value))"
+             data-orientation="@(EffectiveOrientation())"
              data-tone="@(NormalizeTone(Tone.Value))"
              data-label-mode="@(NormalizeLabelMode(LabelMode.Value))"
+             data-folded="@(Folded.Value ? "true" : "false")"
              class="@(PillClasses())"
-             style="@(NavWidthStyle())"
+             style="@(NavSizeStyle())"
              @attributes="Attributes">
-            @if (pillReady.Value) {
+            @if (UsesTravelingIndicator() && pillReady.Value && IsShapeVariant()) {
+                <span aria-hidden="true"
+                      data-slot="md-floating-nav-pill"
+                      class="@(ShapeIndicatorWrapperClasses())"
+                      style="@(IndicatorStyle())">
+                    <svg viewBox="0 0 100 100"
+                         class="@(ShapeSvgClasses())"
+                         style="@(ShapeRotateStyle())">
+                        <path d="@(CurrentShapePath())" fill="currentColor" />
+                    </svg>
+                </span>
+            } else if (UsesTravelingIndicator() && pillReady.Value) {
                 <span aria-hidden="true"
                       data-slot="md-floating-nav-pill"
                       class="@(IndicatorClasses())"
@@ -33,18 +51,51 @@
 
 @prop Signal<string>? Value;
 @prop string DefaultValue = "";
+@prop string Variant = "pill";
+@prop string Orientation = "horizontal";
+@prop string Position = "bottom";
+@prop string? Width;
 @prop string Tone = "standard";
 @prop string LabelMode = "active";
+@prop string Shape = "mix";
+@prop bool Spin = true;
+@prop bool Folded = false;
 @prop bool ActiveIconOnly = false;
 @prop bool Floating = false;
 @prop bool MobileOnly = false;
 @prop string Label = "Floating navigation";
 
 @code {
+    /// <summary>Supported <see cref="Variant"/> styles for <see cref="MdFloatingNavBar"/>.</summary>
+    public static class Variants
+    {
+        public const string Pill = "pill";
+        public const string Shape = "shape";
+        public const string Group = "group";
+        public const string Glow = "glow";
+    }
+
+    /// <summary>Supported <see cref="Orientation"/> values.</summary>
+    public static class Orientations
+    {
+        public const string Horizontal = "horizontal";
+        public const string Vertical = "vertical";
+    }
+
+    /// <summary>Supported viewport <see cref="Position"/> presets when <see cref="Floating"/> is <c>true</c>.</summary>
+    public static class Positions
+    {
+        public const string Bottom = "bottom";
+        public const string Top = "top";
+        public const string Start = "start";
+        public const string End = "end";
+    }
+
     /// <summary>Supported <see cref="Tone"/> values for <see cref="MdFloatingNavBar"/>.</summary>
     public static class Tones
     {
         public const string Standard = "standard";
+        public const string Soft = "soft";
         public const string Vibrant = "vibrant";
     }
 
@@ -56,6 +107,27 @@
         public const string None = "none";
     }
 
+    /// <summary>Supported <see cref="Shape"/> presets when <see cref="Variant"/> is <c>shape</c>.</summary>
+    public static class Shapes
+    {
+        public const string Mix = "mix";
+        public const string Cookie = "cookie";
+        public const string Flower = "flower";
+        public const string Clover = "clover";
+        public const string Sun = "sun";
+        public const string Square = "square";
+        public const string Circle = "circle";
+    }
+
+    private const string PathCircle = "M 50,4 A 46,46 0 1,1 49.99,4 Z";
+    private const string PathSquare = "M 28,6 L 72,6 Q 94,6 94,28 L 94,72 Q 94,94 72,94 L 28,94 Q 6,94 6,72 L 6,28 Q 6,6 28,6 Z";
+    private const string PathClover = "M 50,12 C 63,-1 88,6 88,26 C 88,36 82,44 76,50 C 82,56 88,64 88,74 C 88,94 63,101 50,88 C 37,101 12,94 12,74 C 12,64 18,56 24,50 C 18,44 12,36 12,26 C 12,6 37,-1 50,12 Z";
+    private const string PathCookie = "M 50,4 C 58,4 62,12 69,14 C 76,16 84,12 88,18 C 92,24 88,32 90,39 C 92,46 98,50 96,57 C 94,64 86,66 83,73 C 80,80 82,88 76,91 C 70,94 62,89 55,91 C 48,93 44,98 37,96 C 30,94 28,86 22,82 C 16,78 8,79 6,72 C 4,65 11,59 10,52 C 9,45 3,40 6,33 C 9,26 17,25 22,20 C 27,15 27,7 34,5 C 41,3 44,4 50,4 Z";
+    private const string PathFlower = "M 50,5 C 60,5 64,16 73,19 C 82,22 92,18 95,28 C 98,38 89,44 89,53 C 89,62 98,68 94,77 C 90,86 80,82 72,86 C 64,90 60,97 50,97 C 40,97 36,90 28,86 C 20,82 10,86 6,77 C 2,68 11,62 11,53 C 11,44 2,38 5,28 C 8,18 18,22 27,19 C 36,16 40,5 50,5 Z";
+    private const string PathSun = "M 50,3 L 60,14 L 75,10 L 79,25 L 94,29 L 89,44 L 98,55 L 87,65 L 90,80 L 75,83 L 70,96 L 56,90 L 44,96 L 36,84 L 21,85 L 20,70 L 6,64 L 13,50 L 6,36 L 20,30 L 21,15 L 36,16 L 44,4 Z";
+
+    private static readonly string[] MixPaths = [PathCookie, PathSun, PathClover, PathSquare, PathFlower, PathCircle];
+
     /// <summary>Callback invoked when the selected item changes.</summary>
     public Action<string>? OnValueChange { get; set; }
 
@@ -66,12 +138,15 @@
     public Slot? Companion { get; set; }
 
     private readonly Dictionary<string, Element> itemEls = new();
+    private readonly List<string> itemOrder = new();
     private readonly Signal<string> internalValue = new("");
     private readonly Signal<bool> pillReady = new(false);
     private readonly Signal<bool> pillAnimate = new(false);
     private readonly Signal<double> pillOffset = new(0);
-    private readonly Signal<double> pillWidth = new(0);
+    private readonly Signal<double> pillExtent = new(0);
     private readonly Signal<double> minNavWidth = new(0);
+    private readonly Signal<int> spinAngle = new(0);
+    private int lastActiveIdx = -1;
 
     partial void OnInit()
     {
@@ -81,24 +156,65 @@
             new MdFloatingNavBarContext(
                 GetActiveValue,
                 SelectValue,
+                () => NormalizeVariant(Variant.Value),
                 () => NormalizeTone(Tone.Value),
                 () => NormalizeLabelMode(LabelMode.Value),
+                EffectiveOrientation,
+                HasCustomWidth,
                 () => ActiveIconOnly.Value,
-                () => pillReady.Value,
+                () => Folded.Value,
+                () => UsesTravelingIndicator() && pillReady.Value,
                 RegisterItem,
                 UnregisterItem));
         OnMount(() =>
         {
+            var prevFolded = Folded.Value;
             _ = new Effect(() =>
             {
                 _ = GetActiveValue();
+                var nowFolded = Folded.Value;
+                _ = Variant.Value;
+                _ = Orientation.Value;
+                _ = Position.Value;
+                _ = Width.Value;
                 Scheduler.AfterFlush(() => MeasurePill(animate: pillReady.Value));
+                if (nowFolded != prevFolded)
+                {
+                    prevFolded = nowFolded;
+                    Html.After(260, () => MeasurePill(animate: false));
+                }
             });
         });
     }
 
-    /// <summary>Normalizes tone to <c>standard</c> or <c>vibrant</c>.</summary>
-    public static string NormalizeTone(string? t) => t == "vibrant" ? "vibrant" : "standard";
+    /// <summary>Normalizes variant to <c>pill</c>, <c>shape</c>, <c>group</c>, or <c>glow</c>.</summary>
+    public static string NormalizeVariant(string? v) => v switch
+    {
+        "shape" => Variants.Shape,
+        "group" => Variants.Group,
+        "glow" => Variants.Glow,
+        _ => Variants.Pill,
+    };
+
+    /// <summary>Normalizes orientation to <c>horizontal</c> or <c>vertical</c>.</summary>
+    public static string NormalizeOrientation(string? o) => o == "vertical" ? Orientations.Vertical : Orientations.Horizontal;
+
+    /// <summary>Normalizes floating position to <c>bottom</c>, <c>top</c>, <c>start</c>, or <c>end</c>.</summary>
+    public static string NormalizePosition(string? p) => p switch
+    {
+        "top" => Positions.Top,
+        "start" => Positions.Start,
+        "end" => Positions.End,
+        _ => Positions.Bottom,
+    };
+
+    /// <summary>Normalizes tone to <c>standard</c>, <c>soft</c>, or <c>vibrant</c>.</summary>
+    public static string NormalizeTone(string? t) => t switch
+    {
+        "vibrant" => Tones.Vibrant,
+        "soft" => Tones.Soft,
+        _ => Tones.Standard,
+    };
 
     /// <summary>Normalizes label mode to <c>active</c>, <c>always</c>, or <c>none</c>.</summary>
     public static string NormalizeLabelMode(string? m) => m switch
@@ -108,14 +224,38 @@
         _ => "active",
     };
 
+    private string EffectiveOrientation()
+    {
+        if (NormalizeOrientation(Orientation.Value) == Orientations.Vertical) return Orientations.Vertical;
+        var pos = NormalizePosition(Position.Value);
+        return pos is Positions.Start or Positions.End ? Orientations.Vertical : Orientations.Horizontal;
+    }
+
+    private bool IsVertical() => EffectiveOrientation() == Orientations.Vertical;
+
+    private bool HasCustomWidth() => !IsVertical() && !string.IsNullOrWhiteSpace(Width.Value);
+
+    private bool IsShapeVariant() => NormalizeVariant(Variant.Value) == Variants.Shape;
+
+    private bool UsesTravelingIndicator() => NormalizeVariant(Variant.Value) != Variants.Group;
+
     private string GetActiveValue() =>
         Value.Value is not null ? Value.Value.Value : internalValue.Value;
+
+    private int ActiveIndex()
+    {
+        var active = GetActiveValue();
+        var idx = itemOrder.IndexOf(active);
+        return idx < 0 ? 0 : idx;
+    }
 
     private void RegisterItem(string val, Element el)
     {
         itemEls[val] = el;
+        if (!itemOrder.Contains(val)) itemOrder.Add(val);
         if (val == GetActiveValue())
         {
+            lastActiveIdx = ActiveIndex();
             Scheduler.AfterFlush(() => MeasurePill(animate: pillReady.Value));
         }
     }
@@ -123,10 +263,12 @@
     private void UnregisterItem(string val)
     {
         itemEls.Remove(val);
+        itemOrder.Remove(val);
     }
 
     private void SelectValue(string next)
     {
+        var prevIdx = lastActiveIdx;
         if (Value.Value is not null)
         {
             Value.Value.Value = next;
@@ -135,13 +277,21 @@
         {
             internalValue.Value = next;
         }
+
+        var nextIdx = itemOrder.IndexOf(next);
+        if (nextIdx >= 0 && prevIdx >= 0 && nextIdx != prevIdx && Spin.Value && IsShapeVariant())
+        {
+            spinAngle.Value += (nextIdx - prevIdx) * 90;
+        }
+        if (nextIdx >= 0) lastActiveIdx = nextIdx;
+
         OnValueChange?.Invoke(next);
         Scheduler.AfterFlush(() => MeasurePill(animate: true));
     }
 
     private void MeasurePill(bool animate)
     {
-        if (navEl is null) return;
+        if (navEl is null || !UsesTravelingIndicator()) return;
         var active = GetActiveValue();
         if (!itemEls.TryGetValue(active, out var activeEl))
         {
@@ -153,17 +303,27 @@
         {
             var navRect = navEl.GetRect();
             var itemRect = activeEl.GetRect();
-            if (itemRect.Width <= 0) return;
-
-            if (NormalizeLabelMode(LabelMode.Value) == "active" && navRect.Width > minNavWidth.Value)
+            if (IsVertical())
             {
-                minNavWidth.Value = navRect.Width;
+                if (itemRect.Height <= 0) return;
+                pillAnimate.Value = animate && pillReady.Value;
+                pillOffset.Value = itemRect.Y - navRect.Y;
+                pillExtent.Value = itemRect.Height;
+                pillReady.Value = true;
             }
+            else
+            {
+                if (itemRect.Width <= 0) return;
+                if (!Folded.Value && !HasCustomWidth() && NormalizeLabelMode(LabelMode.Value) == "active" && navRect.Width > minNavWidth.Value)
+                {
+                    minNavWidth.Value = navRect.Width;
+                }
 
-            pillAnimate.Value = animate && pillReady.Value;
-            pillOffset.Value = itemRect.X - navRect.X;
-            pillWidth.Value = itemRect.Width;
-            pillReady.Value = true;
+                pillAnimate.Value = animate && pillReady.Value;
+                pillOffset.Value = itemRect.X - navRect.X;
+                pillExtent.Value = itemRect.Width;
+                pillReady.Value = true;
+            }
         }
         catch (NotSupportedException)
         {
@@ -171,22 +331,79 @@
         }
     }
 
-    private string IndicatorClasses()
+    private string CurrentShapePath()
     {
-        var color = NormalizeTone(Tone.Value) == "vibrant"
-            ? "bg-m3-surface-container-lowest shadow-m3-1"
-            : "bg-m3-secondary-container";
-        var motion = pillAnimate.Value
-            ? "transition-[transform,width] duration-350 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none"
-            : "";
-        return $"pointer-events-none absolute inset-y-1.5 z-0 rounded-[24px] {color} {motion}";
+        var s = Shape.Value;
+        if (string.IsNullOrEmpty(s) || s == Shapes.Mix)
+        {
+            return MixPaths[ActiveIndex() % MixPaths.Length];
+        }
+        return s switch
+        {
+            Shapes.Cookie => PathCookie,
+            Shapes.Flower => PathFlower,
+            Shapes.Clover => PathClover,
+            Shapes.Sun => PathSun,
+            Shapes.Square => PathSquare,
+            _ => PathCircle,
+        };
     }
 
-    private string IndicatorStyle() =>
-        $"left:0;transform:translateX({Fmt(pillOffset.Value)}px);width:{Fmt(pillWidth.Value)}px";
+    private string ShapeIndicatorWrapperClasses()
+    {
+        var color = NormalizeTone(Tone.Value) == Tones.Vibrant
+            ? "text-m3-surface-container-lowest drop-shadow-sm"
+            : "text-m3-secondary-container";
+        var axis = IsVertical() ? "inset-x-1" : "inset-y-1";
+        var motion = pillAnimate.Value
+            ? (IsVertical()
+                ? "transition-[transform,height] duration-350 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none"
+                : "transition-[transform,width] duration-350 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none")
+            : "";
+        return $"pointer-events-none absolute {axis} z-0 flex items-center justify-center {color} {motion}";
+    }
 
-    private string? NavWidthStyle() =>
-        minNavWidth.Value > 0 ? $"min-width:{Fmt(minNavWidth.Value)}px" : null;
+    private string ShapeSvgClasses() =>
+        "size-[52px] shrink-0 transition-transform duration-400 ease-m3-fast-spatial group-active/md-fnav:scale-92 motion-reduce:transition-none";
+
+    private string ShapeRotateStyle() =>
+        $"transform:rotate({spinAngle.Value}deg)";
+
+    private string IndicatorClasses()
+    {
+        var tone = NormalizeTone(Tone.Value);
+        var variant = NormalizeVariant(Variant.Value);
+        var color = tone == Tones.Vibrant
+            ? "bg-m3-surface-container-lowest shadow-m3-1"
+            : "bg-m3-secondary-container";
+        var glow = variant == Variants.Glow
+            ? " shadow-[0_0_20px_-2px_var(--m3-primary)]"
+            : "";
+        var axis = IsVertical() ? "inset-x-1.5 group-active/md-fnav:scale-x-95" : "inset-y-1.5 group-active/md-fnav:scale-y-95";
+        var motion = pillAnimate.Value
+            ? (IsVertical()
+                ? "transition-[transform,height] duration-350 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none"
+                : "transition-[transform,width] duration-350 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none")
+            : "";
+        return $"pointer-events-none absolute {axis} z-0 rounded-[24px] {color}{glow} {motion}";
+    }
+
+    private string IndicatorStyle() => IsVertical()
+        ? $"top:0;transform:translateY({Fmt(pillOffset.Value)}px);height:{Fmt(pillExtent.Value)}px"
+        : $"left:0;transform:translateX({Fmt(pillOffset.Value)}px);width:{Fmt(pillExtent.Value)}px";
+
+    private string? RowWidthStyle() =>
+        HasCustomWidth() ? $"width:{Width.Value};max-width:100%" : null;
+
+    private string? NavSizeStyle()
+    {
+        if (HasCustomWidth()) return "width:100%";
+        if (!IsVertical() && !Folded.Value && UsesTravelingIndicator() && minNavWidth.Value > 0)
+        {
+            return $"min-width:{Fmt(minNavWidth.Value)}px";
+        }
+        return null;
+    }
 
     private static string Fmt(double v)
     {
@@ -201,20 +418,47 @@
         var mobile = MobileOnly.Value ? " md:hidden" : "";
         if (Floating.Value)
         {
-            return "pointer-events-none fixed inset-x-0 bottom-4 z-40 flex justify-center px-4" + mobile;
+            var anchor = NormalizePosition(Position.Value) switch
+            {
+                Positions.Top => "pointer-events-none fixed inset-x-0 top-4 z-40 flex justify-center px-4",
+                Positions.Start => "pointer-events-none fixed start-4 top-1/2 z-40 flex -translate-y-1/2",
+                Positions.End => "pointer-events-none fixed end-4 top-1/2 z-40 flex -translate-y-1/2",
+                _ => "pointer-events-none fixed inset-x-0 bottom-4 z-40 flex justify-center px-4",
+            };
+            return anchor + mobile;
         }
-        return "inline-flex max-w-full justify-center" + mobile;
+        return (HasCustomWidth() ? "flex w-full justify-center" : "inline-flex max-w-full justify-center") + mobile;
     }
 
-    private static string RowClasses() =>
-        "flex max-w-full items-center gap-2";
+    private string RowClasses() => IsVertical()
+        ? "flex flex-col items-center gap-2"
+        : "flex max-w-full items-center gap-2";
 
     private string PillClasses()
     {
-        var surface = NormalizeTone(Tone.Value) == "vibrant"
-            ? "bg-m3-primary-container text-m3-on-primary-container shadow-m3-3"
-            : "bg-m3-surface-container-high text-m3-on-surface shadow-m3-3";
-        var justify = NormalizeLabelMode(LabelMode.Value) == "active" ? "justify-between " : "";
-        return "pointer-events-auto relative inline-flex h-15 items-center gap-1 rounded-m3-full p-1.5 transition-colors duration-200 ease-m3-default-effects " + justify + surface;
+        var variant = NormalizeVariant(Variant.Value);
+        var vertical = IsVertical();
+
+        if (variant == Variants.Group)
+        {
+            var dir = vertical ? "flex-col w-15" : "h-15";
+            var stretch = HasCustomWidth() ? " w-full" : "";
+            return $"group/md-fnav pointer-events-auto relative inline-flex {dir}{stretch} items-center gap-1 transition-all duration-300 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none";
+        }
+
+        var tone = NormalizeTone(Tone.Value);
+        var surface = tone switch
+        {
+            Tones.Vibrant => "bg-m3-primary-container text-m3-on-primary-container shadow-m3-3",
+            Tones.Soft => "bg-m3-surface-container-low/95 text-m3-on-surface border border-m3-outline-variant/60 shadow-m3-2 backdrop-blur-sm",
+            _ => "bg-m3-surface-container-high text-m3-on-surface shadow-m3-3",
+        };
+        var glow = variant == Variants.Glow
+            ? " ring-1 ring-m3-primary/35 shadow-[0_6px_28px_-6px_var(--m3-primary)]"
+            : "";
+        var layout = vertical
+            ? "flex-col w-auto py-1.5 px-1.5"
+            : ("h-15 p-1.5 " + ((HasCustomWidth() || (!Folded.Value && NormalizeLabelMode(LabelMode.Value) == "active")) ? "justify-between " : ""));
+        return "group/md-fnav pointer-events-auto relative inline-flex items-center gap-1 rounded-m3-full transition-[background-color,box-shadow,width,padding] duration-250 ease-m3-default-effects motion-reduce:transition-none " + layout + surface + glow;
     }
 }

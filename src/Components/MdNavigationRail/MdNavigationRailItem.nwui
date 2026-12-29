@@ -13,7 +13,7 @@
     {
         <span class="contents">
             <span aria-hidden="true" class="pointer-events-none absolute inset-0 rounded-[inherit] bg-current opacity-0 transition-opacity duration-150 ease-m3-fast-effects group-hover/md-rail-item:opacity-[0.08] group-focus-visible/md-rail-item:opacity-[0.10] group-active/md-rail-item:opacity-[0.12]"></span>
-            <span class="relative inline-flex shrink-0 items-center justify-center [&>svg]:size-5">@render(Icon)</span>
+            <span class="@("relative inline-flex shrink-0 items-center justify-center [&>svg]:size-5 [&>svg]:transition-[fill] [&>svg]:duration-150" + (IsActive() ? " [&>svg]:fill-current" : ""))">@render(Icon)</span>
             <span class="relative min-w-0 flex-1 truncate text-start text-sm font-medium">@(Label.Value)</span>
             @if (Badge is not null)
             {
@@ -27,7 +27,7 @@
             <span class="@(CollapsedPillClasses(IsActive()))">
                 <span aria-hidden="true" class="@(CollapsedPillBgClasses(IsActive()))"></span>
                 <span aria-hidden="true" class="pointer-events-none absolute inset-0 rounded-[inherit] bg-current opacity-0 transition-opacity duration-150 ease-m3-fast-effects group-hover/md-rail-item:opacity-[0.08] group-focus-visible/md-rail-item:opacity-[0.10] group-active/md-rail-item:opacity-[0.12]"></span>
-                <span class="relative inline-flex items-center justify-center [&>svg]:size-5">@render(Icon)</span>
+                <span class="@("relative inline-flex items-center justify-center [&>svg]:size-5 [&>svg]:transition-[fill] [&>svg]:duration-150" + (IsActive() ? " [&>svg]:fill-current" : ""))">@render(Icon)</span>
                 @if (Badge is not null)
                 {
                     <span class="pointer-events-none absolute -top-0.5 end-2">@render(Badge)</span>
@@ -90,5 +90,5 @@
     private static string CollapsedPillBgClasses(bool active) =>
         "pointer-events-none absolute inset-0 origin-center rounded-[16px] bg-m3-secondary-container " +
         "transition-[transform,scale,opacity] duration-250 ease-m3-fast-spatial motion-reduce:transition-none " +
-        (active ? "scale-x-100 opacity-100" : "scale-x-50 opacity-0");
+        (active ? "scale-x-100 opacity-100 group-active/md-rail-item:scale-x-95" : "scale-x-[0.35] opacity-0");
 }

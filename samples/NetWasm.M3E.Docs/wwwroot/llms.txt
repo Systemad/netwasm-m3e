@@ -35,16 +35,13 @@ Read the guide first. In an app with `@m3e` registered, `dotnet nwui view @m3e/<
 
 - [MdAppShell (App Shell)](https://systemad.github.io/netwasm-m3e/llms/mdappshell.md): Material Design 3 adaptive application shell composing TopBar, NavigationRail, NavigationBar, Main content, and FAB slots.
 - [MdBreadcrumb (Breadcrumb)](https://systemad.github.io/netwasm-m3e/llms/mdbreadcrumb.md): Material Design 3 semantic breadcrumb navigation trail (MdBreadcrumb and MdBreadcrumbItem) with RTL-safe chevron separators.
+- [MdFloatingNavBar (Floating Nav Bar)](https://systemad.github.io/netwasm-m3e/llms/mdfloatingnavbar.md): Material Design 3 Expressive floating pill navigation bar for mobile with standard/vibrant tones, icon-only or active-expanding labels, and detached companion action/search slot.
 - [MdNavigationBar (Navigation Bar)](https://systemad.github.io/netwasm-m3e/llms/mdnavigationbar.md): Material Design 3 Expressive mobile bottom navigation bar with active indicator pill and badge slot.
 - [MdNavigationDrawer (Navigation Drawer)](https://systemad.github.io/netwasm-m3e/llms/mdnavigationdrawer.md): Material Design 3 Expressive modal navigation drawer powered by NwUi.Primitives native dialog.
 - [MdNavigationRail (Navigation Rail)](https://systemad.github.io/netwasm-m3e/llms/mdnavigationrail.md): Material Design 3 Expressive desktop/tablet navigation rail supporting collapsed and expanded states with header and footer slots.
 - [MdTabs (Tabs)](https://systemad.github.io/netwasm-m3e/llms/mdtabs.md): Material Design 3 primary and secondary tabs with rounded-top and full-width active indicators.
 - [MdToolbar (Toolbar)](https://systemad.github.io/netwasm-m3e/llms/mdtoolbar.md): Material Design 3 Expressive floating and docked toolbar with standard and vibrant tonal surfaces.
 - [MdTopAppBar (Top App Bar)](https://systemad.github.io/netwasm-m3e/llms/mdtopappbar.md): Material Design 3 Expressive top app bar with small, center-aligned, medium, and large layouts and scrolled tonal elevation.
-
-## Mobile Only
-
-- [MdFloatingNavBar (Floating Nav Bar)](https://systemad.github.io/netwasm-m3e/llms/mdfloatingnavbar.md): Material Design 3 Expressive floating pill navigation bar for mobile with standard/vibrant tones, icon-only or active-expanding labels, and detached companion action/search slot.
 
 ## Overlays & Feedback
 
