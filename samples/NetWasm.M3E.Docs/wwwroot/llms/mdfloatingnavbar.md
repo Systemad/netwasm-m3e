@@ -162,6 +162,7 @@ dotnet nwui add @m3e/mdfloatingnavbar
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `Shape` | `string` | `"round"` | Button shape: round (circle, morphs to squircle on active/press) or rounded (squircle). |
+| `Size` | `string` | `"lg"` | Button size: sm (44px), md (52px), or lg (60px, matches bar height). |
 | `Variant` | `string` | `"surface"` | Color token: surface (matches navbar), primary, secondary, tertiary, or filled. |
 | `Selected` | `bool` | `false` | Toggled/active state (morphs shape and applies secondary-container tint). |
 | `Toggleable` | `bool` | `false` | Emits aria-pressed for toggle actions like Search. |

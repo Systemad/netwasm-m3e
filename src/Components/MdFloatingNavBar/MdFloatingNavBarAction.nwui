@@ -16,6 +16,7 @@
 
 @prop string Shape = "round";
 @prop string Variant = "surface";
+@prop string Size = "lg";
 @prop bool Selected = false;
 @prop bool Toggleable = false;
 @prop bool Disabled = false;
@@ -57,9 +58,15 @@
     private string ButtonClasses()
     {
         var isRound = NormalizeShape(Shape.Value) == "round";
+        var (sizeCls, roundR, sqR) = Size.Value switch
+        {
+            "sm" => ("size-11 [&>svg]:size-4", "rounded-[22px]", "rounded-[12px]"),
+            "md" => ("size-13 [&>svg]:size-5", "rounded-[26px]", "rounded-[14px]"),
+            _ => ("size-15 [&>svg]:size-5", "rounded-[30px]", "rounded-[16px]"),
+        };
         var shapeClasses = Selected.Value
-            ? (isRound ? "rounded-[16px]" : "rounded-[28px]")
-            : (isRound ? "rounded-[28px] active:rounded-[16px]" : "rounded-[16px] active:rounded-[12px]");
+            ? (isRound ? sqR : roundR)
+            : (isRound ? $"{roundR} active:{sqR}" : $"{sqR} active:rounded-[12px]");
 
         var colors = Selected.Value
             ? "bg-m3-secondary-container text-m3-on-secondary-container"
@@ -72,7 +79,7 @@
                 _ => "bg-m3-surface-container-high text-m3-on-surface",
             };
 
-        return $"relative inline-flex size-15 shrink-0 cursor-pointer items-center justify-center overflow-hidden shadow-m3-3 outline-none transition-[border-radius,background-color,color,box-shadow] duration-300 ease-m3-fast-spatial after:pointer-events-none after:absolute after:inset-0 after:bg-current after:opacity-0 after:transition-opacity hover:after:opacity-8 active:after:opacity-12 focus-visible:ring-2 focus-visible:ring-m3-primary disabled:pointer-events-none disabled:opacity-38 motion-reduce:transition-none [&>svg]:size-5 {shapeClasses} {colors}";
+        return $"relative inline-flex {sizeCls} shrink-0 cursor-pointer items-center justify-center overflow-hidden shadow-m3-3 outline-none transition-[border-radius,background-color,color,box-shadow] duration-300 ease-m3-fast-spatial after:pointer-events-none after:absolute after:inset-0 after:bg-current after:opacity-0 after:transition-opacity hover:after:opacity-8 active:after:opacity-12 focus-visible:ring-2 focus-visible:ring-m3-primary disabled:pointer-events-none disabled:opacity-38 motion-reduce:transition-none {shapeClasses} {colors}";
     }
 
     private void HandleClick()

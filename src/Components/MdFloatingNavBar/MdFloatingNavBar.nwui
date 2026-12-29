@@ -169,15 +169,28 @@
         OnMount(() =>
         {
             var prevFolded = Folded.Value;
+            var prevOrientation = EffectiveOrientation();
             _ = new Effect(() =>
             {
                 _ = GetActiveValue();
                 var nowFolded = Folded.Value;
+                var nowOrientation = EffectiveOrientation();
                 _ = Variant.Value;
-                _ = Orientation.Value;
                 _ = Position.Value;
                 _ = Width.Value;
-                Scheduler.AfterFlush(() => MeasurePill(animate: pillReady.Value));
+
+                var orientationChanged = nowOrientation != prevOrientation;
+                if (orientationChanged)
+                {
+                    prevOrientation = nowOrientation;
+                    pillAnimate.Value = false;
+                }
+
+                Scheduler.AfterFlush(() => MeasurePill(animate: !orientationChanged && pillReady.Value));
+                if (orientationChanged)
+                {
+                    Html.After(60, () => MeasurePill(animate: false));
+                }
                 if (nowFolded != prevFolded)
                 {
                     prevFolded = nowFolded;
@@ -314,7 +327,7 @@
             else
             {
                 if (itemRect.Width <= 0) return;
-                if (!Folded.Value && !HasCustomWidth() && NormalizeLabelMode(LabelMode.Value) == "active" && navRect.Width > minNavWidth.Value)
+                if (!Folded.Value && !HasCustomWidth() && !IsShapeVariant() && NormalizeLabelMode(LabelMode.Value) == "active" && navRect.Width > minNavWidth.Value)
                 {
                     minNavWidth.Value = navRect.Width;
                 }
@@ -398,7 +411,7 @@
     private string? NavSizeStyle()
     {
         if (HasCustomWidth()) return "width:100%";
-        if (!IsVertical() && !Folded.Value && UsesTravelingIndicator() && minNavWidth.Value > 0)
+        if (!IsVertical() && !Folded.Value && !IsShapeVariant() && UsesTravelingIndicator() && minNavWidth.Value > 0)
         {
             return $"min-width:{Fmt(minNavWidth.Value)}px";
         }
@@ -456,9 +469,10 @@
         var glow = variant == Variants.Glow
             ? " ring-1 ring-m3-primary/35 shadow-[0_6px_28px_-6px_var(--m3-primary)]"
             : "";
+        var gap = Folded.Value ? "gap-0 " : "gap-1 ";
         var layout = vertical
-            ? "flex-col w-auto py-1.5 px-1.5"
-            : ("h-15 p-1.5 " + ((HasCustomWidth() || (!Folded.Value && NormalizeLabelMode(LabelMode.Value) == "active")) ? "justify-between " : ""));
-        return "group/md-fnav pointer-events-auto relative inline-flex items-center gap-1 rounded-m3-full transition-[background-color,box-shadow,width,padding] duration-250 ease-m3-default-effects motion-reduce:transition-none " + layout + surface + glow;
+            ? "flex-col w-auto py-1.5 px-1.5 "
+            : ("h-15 p-1.5 " + ((HasCustomWidth() || (!Folded.Value && !IsShapeVariant() && NormalizeLabelMode(LabelMode.Value) == "active")) ? "justify-between " : ""));
+        return "group/md-fnav pointer-events-auto relative inline-flex items-center rounded-m3-full transition-[gap,background-color,box-shadow] duration-250 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none " + gap + layout + surface + glow;
     }
 }

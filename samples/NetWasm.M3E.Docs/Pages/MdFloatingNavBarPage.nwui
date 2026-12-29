@@ -241,7 +241,7 @@
                         <template slot="Icon"><Icon Of="@Lucide.MessageCircle" /></template>
                     </MdFloatingNavBarItem>
                     <template slot="Companion">
-                        <MdFloatingNavBarAction Shape="round" Variant="surface" aria-label="Dismiss floating bar" OnClick="@(() => showFloating.Value = false)">
+                        <MdFloatingNavBarAction Shape="round" Size="sm" Variant="surface" aria-label="Dismiss floating bar" OnClick="@(() => showFloating.Value = false)">
                             <Icon Of="@Lucide.X" />
                         </MdFloatingNavBarAction>
                     </template>
@@ -306,6 +306,7 @@
     private static readonly ApiTable.ApiRow[] ActionProps =
     [
         new("Shape", "string", "\"round\"", "Button shape: round (circle, morphs to squircle on active/press) or rounded (squircle)."),
+        new("Size", "string", "\"lg\"", "Button size: sm (44px), md (52px), or lg (60px, matches bar height)."),
         new("Variant", "string", "\"surface\"", "Color token: surface (matches navbar), primary, secondary, tertiary, or filled."),
         new("Selected", "bool", "false", "Toggled/active state (morphs shape and applies secondary-container tint)."),
         new("Toggleable", "bool", "false", "Emits aria-pressed for toggle actions like Search."),

@@ -1,46 +1,86 @@
 @namespace NetWasm.M3E
 @using System
 @* Individual destination button inside MdFloatingNavBar. Adapts to horizontal & vertical orientations, custom width distribution, traveling pill, morphing M3E shapes, connected tiles, second-half label reveal, filled active icons, and folded compact mode. *@
-<button @ref="btnEl"
-        type="button"
-        data-slot="md-floating-nav-item"
-        data-value="@(Value.Value)"
-        data-active="@(IsActive() ? "true" : "false")"
-        aria-current="@(IsActive() ? "page" : null)"
-        aria-label="@(AccessibleLabel())"
-        tabindex="@(IsFoldedHidden() ? "-1" : null)"
-        aria-hidden="@(IsFoldedHidden() ? "true" : null)"
-        disabled="@(Disabled.Value)"
-        class="@(ButtonClasses())"
-        @onclick="() => HandleClick()"
-        @attributes="Attributes">
-    @if (ShowIcon()) {
-        <span data-slot="md-floating-nav-icon" class="@(IconClasses())">
-            @render(Icon)
-            @if (BadgeDot.Value) {
-                <span aria-hidden="true" class="absolute -end-0.5 -top-0.5 size-2 rounded-m3-full bg-m3-error"></span>
-            } else if (HasBadgeCount()) {
-                <span class="absolute -end-2 -top-1.5 inline-flex h-4 min-w-4 items-center justify-center rounded-m3-full bg-m3-error px-1 text-[10px] font-semibold leading-none text-m3-on-error">
-                    @(BadgeText())
-                </span>
-            }
-        </span>
-    }
-    @if (ShowLabel()) {
-        <span data-slot="md-floating-nav-label" class="@(LabelClasses())">
-            @(Label.Value)
-        </span>
-    }
-    @render(ChildContent)
-</button>
+<div class="contents">
+@if (!string.IsNullOrEmpty(Href.Value)) {
+    <a @ref="btnEl"
+       href="@(Disabled.Value ? null : Href.Value)"
+       data-slot="md-floating-nav-item"
+       data-value="@(Value.Value)"
+       data-active="@(IsActive() ? "true" : "false")"
+       aria-current="@(IsActive() ? "page" : null)"
+       aria-label="@(AccessibleLabel())"
+       aria-disabled="@(Disabled.Value ? "true" : null)"
+       tabindex="@(IsFoldedHidden() || Disabled.Value ? "-1" : null)"
+       aria-hidden="@(IsFoldedHidden() ? "true" : null)"
+       class="@(ButtonClasses() + " no-underline")"
+       @onclick="() => HandleClick()"
+       @attributes="Attributes">
+        @if (ShowIcon()) {
+            <span data-slot="md-floating-nav-icon" class="@(IconClasses())">
+                @render(Icon)
+                @if (BadgeDot.Value) {
+                    <span aria-hidden="true" class="absolute -end-0.5 -top-0.5 size-2 rounded-m3-full bg-m3-error"></span>
+                } else if (HasBadgeCount()) {
+                    <span class="absolute -end-2 -top-1.5 inline-flex h-4 min-w-4 items-center justify-center rounded-m3-full bg-m3-error px-1 text-[10px] font-semibold leading-none text-m3-on-error">
+                        @(BadgeText())
+                    </span>
+                }
+            </span>
+        }
+        @if (ShowLabel()) {
+            <span data-slot="md-floating-nav-label" class="@(LabelClasses())">
+                @(Label.Value)
+            </span>
+        }
+        @render(ChildContent)
+    </a>
+} else {
+    <button @ref="btnEl"
+            type="button"
+            data-slot="md-floating-nav-item"
+            data-value="@(Value.Value)"
+            data-active="@(IsActive() ? "true" : "false")"
+            aria-current="@(IsActive() ? "page" : null)"
+            aria-label="@(AccessibleLabel())"
+            tabindex="@(IsFoldedHidden() ? "-1" : null)"
+            aria-hidden="@(IsFoldedHidden() ? "true" : null)"
+            disabled="@(Disabled.Value)"
+            class="@(ButtonClasses())"
+            @onclick="() => HandleClick()"
+            @attributes="Attributes">
+        @if (ShowIcon()) {
+            <span data-slot="md-floating-nav-icon" class="@(IconClasses())">
+                @render(Icon)
+                @if (BadgeDot.Value) {
+                    <span aria-hidden="true" class="absolute -end-0.5 -top-0.5 size-2 rounded-m3-full bg-m3-error"></span>
+                } else if (HasBadgeCount()) {
+                    <span class="absolute -end-2 -top-1.5 inline-flex h-4 min-w-4 items-center justify-center rounded-m3-full bg-m3-error px-1 text-[10px] font-semibold leading-none text-m3-on-error">
+                        @(BadgeText())
+                    </span>
+                }
+            </span>
+        }
+        @if (ShowLabel()) {
+            <span data-slot="md-floating-nav-label" class="@(LabelClasses())">
+                @(Label.Value)
+            </span>
+        }
+        @render(ChildContent)
+    </button>
+}
+</div>
 
 @prop string Value = "";
 @prop string Label = "";
+@prop string? Href;
 @prop int? BadgeCount;
 @prop bool BadgeDot = false;
 @prop bool Disabled = false;
 
 @code {
+    /// <summary>Optional click callback invoked when activated.</summary>
+    public Action? OnClick { get; set; }
     /// <summary>Optional icon slot rendered inside the pill.</summary>
     public Slot? Icon { get; set; }
 
@@ -203,11 +243,19 @@
                 : "bg-transparent text-m3-on-surface-variant hover:bg-m3-on-surface/8 hover:text-m3-on-surface";
         }
 
-        return $"relative z-10 inline-flex shrink-0 cursor-pointer items-center justify-center rounded-[24px] outline-none transition-[background-color,color,opacity] duration-250 ease-m3-default-effects focus-visible:ring-2 focus-visible:ring-m3-primary disabled:pointer-events-none disabled:opacity-38 motion-reduce:transition-none {sizing} {colors}";
+        var motion = (!showLabel && !customWidth)
+            ? (vertical
+                ? "transition-[height,opacity,background-color,color] duration-250 ease-[cubic-bezier(0.2,0,0,1)]"
+                : "transition-[width,opacity,background-color,color] duration-250 ease-[cubic-bezier(0.2,0,0,1)]")
+            : "transition-[background-color,color,opacity] duration-250 ease-m3-default-effects";
+
+        return $"relative z-10 inline-flex shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-[24px] outline-none {motion} focus-visible:ring-2 focus-visible:ring-m3-primary disabled:pointer-events-none disabled:opacity-38 motion-reduce:transition-none {sizing} {colors}";
     }
 
     private void HandleClick()
     {
-        if (!Disabled.Value) ctx?.Select(Value.Value);
+        if (Disabled.Value) return;
+        if (!string.IsNullOrEmpty(Value.Value)) ctx?.Select(Value.Value);
+        OnClick?.Invoke();
     }
 }
