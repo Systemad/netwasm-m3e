@@ -1,4 +1,0 @@
-interface:
-  display_name: "Port Blueprint"
-  short_description: "Check Kit coverage and plan or verify registry extensions"
-  default_prompt: "Use $port-blueprint to check NetWasm.UI.Kit coverage and plan a Blueprint registry extension."

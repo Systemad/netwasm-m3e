@@ -15,7 +15,7 @@ dotnet nwui add @m3e/mdtheme @m3e/mdbutton
 
 ## Highlights
 
-- **55 M3 Expressive registry components** (`src/Components/`): actions, inputs & selection, adaptive navigation & shell, mobile-only floating nav, overlays & feedback, and data & layout (`MdGrid`, `MdStack`, `MdSurface`, `MdDataTable`, `MdCarousel`, wavy `MdProgress`, etc.).
+- **62 M3 Expressive registry components** (`src/Components/`): actions, inputs & selection, dates & time (`MdCalendar`, `MdDatePicker`, `MdTimeField`), adaptive navigation & shell, floating nav, overlays & feedback, and data & visualization (`MdChart`, `MdGrid`, `MdStack`, `MdSurface`, `MdDataTable`, `MdCarousel`, `MdDescriptionList`, `MdImage`, `MdIcon`, wavy `MdProgress`, etc.).
 - **Pure M3 tokens** ([src/Styles/m3.css](src/Styles/m3.css)): 26 tonal OKLCH color roles, 10-step Expressive corner radii, 6 spatial/effects spring curves (`expressive` & `standard`), elevations, and RTL logical properties.
 - **Dynamic Theme Engine** (`MdTheme`): pure C# OKLCH generator (zero JS) supporting any hex seed, all 9 official M3 scheme variants, 3 contrast levels, and light/dark modes.
 
@@ -33,4 +33,4 @@ dotnet nwui registry build src/Components artifacts/registry
 dotnet run --project tools/NetWasm.M3E.LlmsGen/NetWasm.M3E.LlmsGen.csproj
 ```
 
-[Roadmap](TODO.md) · [Architecture](docs/architecture/README.md) · [Inventory](docs/components/inventory.md) · [Porting](docs/porting-guidelines/README.md) · [Verification](docs/porting-guidelines/verification.md) · [Upstream](docs/upstream/README.md)
+[Architecture & Verification](docs/architecture.md) · [Roadmap](TODO.md)
