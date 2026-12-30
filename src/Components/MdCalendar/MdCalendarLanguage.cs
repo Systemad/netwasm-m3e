@@ -39,6 +39,9 @@ public sealed class MdCalendarLanguage
     /// <summary>The name of the column of week numbers.</summary>
     public string Week { get; set; } = "Week";
 
+    /// <summary>Short visible header label for the week numbers column (e.g. <c>"W"</c>, <c>"V"</c>, <c>"KW"</c>).</summary>
+    public string WeekShort { get; set; } = "W";
+
     /// <summary>The button that empties a date picker.</summary>
     public string Clear { get; set; } = "Clear";
 

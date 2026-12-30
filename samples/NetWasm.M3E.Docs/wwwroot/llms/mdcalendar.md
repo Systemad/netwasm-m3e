@@ -47,6 +47,7 @@ new MdRangeCalendar
 | `Min / Max` | `Prop<DateTime?>` | `null` | Earliest and latest selectable dates. |
 | `IsDisabled` | `Func<DateTime, bool>?` | `null` | Predicate disabling specific dates (e.g. weekends). |
 | `Dropdowns` | `bool` | `false` | Renders month and year select dropdowns in the header. |
-| `ShowWeekNumbers` | `bool` | `false` | Displays ISO week numbers along the leading edge. |
-| `Language` | `MdCalendarLanguage?` | `Default` | Localized month/weekday names and date formatting. |
+| `ShowWeekNumbers` | `bool` | `false` | Displays ISO week numbers along the leading edge with a W header. |
+| `ShowOutsideDays` | `bool` | `true` | Shows dimmed days from adjacent months (set false to hide them). |
+| `Language` | `MdCalendarLanguage?` | `Default` | Localized month/weekday names, FirstDayOfWeek, WeekShort, and date formatting. |
 

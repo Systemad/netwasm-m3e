@@ -25,21 +25,20 @@
 </DocPage>
 
 @code {
-    private readonly Signal<DateTime?> selectedDay = new(new DateTime(2026, 6, 15));
-    private readonly Signal<MdDateRange?> selectedRange = new(new MdDateRange(new DateTime(2026, 6, 10), new DateTime(2026, 6, 18)));
+    private static readonly DateTime Today = MdCalendarClock.Today();
+    private readonly Signal<DateTime?> selectedDay = new(null);
+    private readonly Signal<MdDateRange?> selectedRange = new(new MdDateRange(Today.AddDays(-5), Today));
 
     private Slot SingleCalendarSlot => new(() => new MdCalendar
     {
         Value = selectedDay,
         Dropdowns = true,
-        Today = new DateTime(2026, 6, 15),
     }.Render());
 
     private Slot RangeCalendarSlot => new(() => new MdRangeCalendar
     {
         Value = selectedRange,
         ShowWeekNumbers = true,
-        Today = new DateTime(2026, 6, 15),
     }.Render());
 
     private string FormatRange() => selectedRange.Value is { } r
@@ -54,8 +53,9 @@
         new("Min / Max", "Prop<DateTime?>", "null", "Earliest and latest selectable dates."),
         new("IsDisabled", "Func<DateTime, bool>?", "null", "Predicate disabling specific dates (e.g. weekends)."),
         new("Dropdowns", "bool", "false", "Renders month and year select dropdowns in the header."),
-        new("ShowWeekNumbers", "bool", "false", "Displays ISO week numbers along the leading edge."),
-        new("Language", "MdCalendarLanguage?", "Default", "Localized month/weekday names and date formatting."),
+        new("ShowWeekNumbers", "bool", "false", "Displays ISO week numbers along the leading edge with a W header."),
+        new("ShowOutsideDays", "bool", "true", "Shows dimmed days from adjacent months (set false to hide them)."),
+        new("Language", "MdCalendarLanguage?", "Default", "Localized month/weekday names, FirstDayOfWeek, WeekShort, and date formatting."),
     ];
 
     private const string SingleSource = """

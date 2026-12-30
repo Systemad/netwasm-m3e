@@ -18,13 +18,16 @@ internal sealed class CalendarOptions(
     bool dropdowns,
     bool showWeekNumbers,
     MdCalendarLanguage? language,
-    Prop<string?> dir)
+    Prop<string?> dir,
+    bool showOutsideDays = true)
 {
     public DateTime Today { get; } = (today ?? MdCalendarClock.Today()).Date;
 
     public bool Dropdowns => dropdowns;
 
     public bool ShowWeekNumbers => showWeekNumbers;
+
+    public bool ShowOutsideDays => showOutsideDays;
 
     public MdCalendarLanguage Language { get; } = language ?? MdCalendarLanguage.Default;
 
@@ -176,9 +179,9 @@ internal sealed class CalendarGrid
 
         return Div(
             Attr("data-slot", "md-" + slot),
-            Splat(attributes, "w-fit p-3 text-sm"),
+            Splat(attributes, "w-fit px-2.5 pt-2.5 pb-2 text-sm"),
             Div(
-                Class("mb-2 flex items-center justify-between gap-1"),
+                Class("mb-1.5 flex items-center justify-between gap-1"),
                 Step(-1, language.PreviousMonth, Lucide.ChevronLeft),
                 // The lists don't say the month and the year together, so the heading is still there to name the grid.
                 Div(
@@ -192,7 +195,7 @@ internal sealed class CalendarGrid
             Html.Table(
                 Attr("role", "grid"),
                 Attr("aria-labelledby", captionId),
-                Class("border-collapse"),
+                Class("w-full border-collapse"),
                 On(
                     "keydown",
                     OnKey,
@@ -215,7 +218,7 @@ internal sealed class CalendarGrid
             Attr("aria-label", label),
             Attr("aria-disabled", () => isAtEnd() ? "true" : null),
             Class(
-                "inline-flex size-8 shrink-0 items-center justify-center rounded-m3-full outline-none transition-colors hover:bg-m3-on-surface/8 hover:text-m3-on-surface " +
+                "inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-m3-full outline-none transition-colors hover:bg-m3-on-surface/8 hover:text-m3-on-surface " +
                 "focus-visible:ring-2 focus-visible:ring-m3-primary aria-disabled:pointer-events-none aria-disabled:opacity-50"),
             OnClick(() => MoveMonths(months)),
             new Icon { Of = icon, Attributes = [Class("size-4 rtl:rotate-180")] });
@@ -245,24 +248,31 @@ internal sealed class CalendarGrid
         }
 
         return Div(
-            Class("flex gap-1"),
+            Class("flex items-center gap-1"),
             List(language.Month, months, month => month - current.Peek().Month),
             List(language.Year, years, year => (year - current.Peek().Year) * 12));
     }
 
-    private Element List(string label, List<Content> items, Func<int, int> monthsTo) => Html.Select(
-        Attr("aria-label", label),
-        Class(
-            "h-8 cursor-pointer rounded-m3-sm border border-m3-outline-variant bg-m3-surface-container-high ps-3 pe-2.5 text-sm text-m3-on-surface outline-none " +
-            "focus-visible:border-m3-primary focus-visible:ring-2 focus-visible:ring-m3-primary"),
-        OnChange(e =>
-        {
-            if (int.TryParse(e.Value, out var picked))
+    private Element List(string label, List<Content> items, Func<int, int> monthsTo) => Div(
+        Class("relative inline-flex items-center"),
+        Html.Select(
+            Attr("aria-label", label),
+            Class(
+                "h-8 cursor-pointer appearance-none rounded-m3-sm border border-m3-outline-variant bg-m3-surface-container-high ps-2.5 pe-6 text-xs font-medium text-m3-on-surface outline-none transition-colors [field-sizing:content] hover:bg-m3-surface-container-highest " +
+                "focus-visible:border-m3-primary focus-visible:ring-2 focus-visible:ring-m3-primary"),
+            OnChange(e =>
             {
-                MoveMonths(monthsTo(picked));
-            }
-        }),
-        Spread(items.ToArray()));
+                if (int.TryParse(e.Value, out var picked))
+                {
+                    MoveMonths(monthsTo(picked));
+                }
+            }),
+            Spread(items.ToArray())),
+        new Icon
+        {
+            Of = Lucide.ChevronDown,
+            Attributes = [Class("pointer-events-none absolute end-1.5 size-3.5 text-m3-on-surface-variant")],
+        });
 
     private Element Weekdays()
     {
@@ -272,8 +282,9 @@ internal sealed class CalendarGrid
         {
             cells.Add(Th(
                 Attr("scope", "col"),
-                Class("size-8 text-xs font-normal text-m3-on-surface-variant"),
-                Span(Class("sr-only"), language.Week)));
+                Attr("aria-label", language.Week),
+                Class("size-8 text-xs font-medium text-m3-on-surface-variant/70"),
+                language.WeekShort));
         }
 
         for (var i = 0; i < 7; i++)
@@ -310,6 +321,7 @@ internal sealed class CalendarGrid
 
     private Element Cell(int index)
     {
+        var column = index % 7;
         var date = new Computed<DateTime>(() => firstCell.Value.AddDays(index));
         var mark = new Computed<CalendarMark>(() => selection.Mark(date.Value));
         var canPick = new Computed<bool>(() => options.CanPick(date.Value));
@@ -332,7 +344,7 @@ internal sealed class CalendarGrid
                 }
             }),
             On("mouseover", () => selection.Preview(date.Peek())),
-            Class(() => DayClasses(mark.Value, canPick.Value, date.Value.Month != current.Value.Month, date.Value == options.Today)),
+            Class(() => DayClasses(mark.Value, canPick.Value, date.Value.Month != current.Value.Month, date.Value == options.Today, options.ShowOutsideDays)),
             Text(() => date.Value.Day.ToString()));
         days[index] = button;
         return Td(
@@ -347,27 +359,45 @@ internal sealed class CalendarGrid
             }),
             Class("p-0 py-0.5 text-center"),
             Div(
-                Class(() => mark.Value switch
+                Class(() =>
                 {
-                    CalendarMark.Start => "relative before:pointer-events-none before:absolute before:inset-y-0 before:end-0 before:w-1/2 before:bg-m3-primary-container/60",
-                    CalendarMark.Middle => "bg-m3-primary-container/60",
-                    CalendarMark.End => "relative before:pointer-events-none before:absolute before:inset-y-0 before:start-0 before:w-1/2 before:bg-m3-primary-container/60",
-                    _ => null,
+                    var isOutside = date.Value.Month != current.Value.Month;
+                    if (isOutside && !options.ShowOutsideDays)
+                    {
+                        return null;
+                    }
+
+                    var band = isOutside ? "bg-m3-primary-container/25" : "bg-m3-primary-container/60";
+                    var beforeBand = isOutside ? "before:bg-m3-primary-container/25" : "before:bg-m3-primary-container/60";
+                    return mark.Value switch
+                    {
+                        CalendarMark.Start when column < 6 => "relative before:pointer-events-none before:absolute before:inset-y-0 before:end-0 before:w-1/2 " + beforeBand,
+                        CalendarMark.Middle => band + (column == 0 ? " rounded-s-m3-full" : "") + (column == 6 ? " rounded-e-m3-full" : ""),
+                        CalendarMark.End when column > 0 => "relative before:pointer-events-none before:absolute before:inset-y-0 before:start-0 before:w-1/2 " + beforeBand,
+                        _ => null,
+                    };
                 }),
                 button));
     }
 
-    private static string DayClasses(CalendarMark mark, bool canPick, bool isOutside, bool isToday)
+    private static string DayClasses(CalendarMark mark, bool canPick, bool isOutside, bool isToday, bool showOutsideDays)
     {
+        if (isOutside && !showOutsideDays)
+        {
+            return "invisible pointer-events-none size-9";
+        }
+
         const string Base =
             "relative z-10 inline-flex size-9 items-center justify-center rounded-m3-full border border-transparent tabular-nums outline-none transition-colors " +
             "focus-visible:z-20 focus-visible:border-m3-primary focus-visible:ring-2 focus-visible:ring-m3-primary ";
         var look = mark switch
         {
-            CalendarMark.None when !canPick => "text-m3-on-surface-variant line-through opacity-50 cursor-not-allowed",
-            CalendarMark.None when isOutside => "text-m3-on-surface-variant hover:bg-m3-on-surface/8 hover:text-m3-on-surface",
-            CalendarMark.None => "hover:bg-m3-on-surface/8 hover:text-m3-on-surface",
+            CalendarMark.None when !canPick => "text-m3-on-surface-variant/35 line-through cursor-not-allowed",
+            CalendarMark.None when isOutside => "text-m3-on-surface-variant/35 hover:bg-m3-on-surface/8 hover:text-m3-on-surface",
+            CalendarMark.None => "text-m3-on-surface hover:bg-m3-on-surface/8",
+            CalendarMark.Middle when isOutside => "text-m3-on-surface-variant/50",
             CalendarMark.Middle => "text-m3-on-primary-container",
+            _ when isOutside => "bg-m3-primary/35 text-m3-on-surface/75 hover:bg-m3-primary/50",
             _ => "bg-m3-primary text-m3-on-primary hover:opacity-90",
         };
         return Base + look + (isToday && mark is CalendarMark.None or CalendarMark.Middle ? " border-m3-primary! font-semibold text-m3-primary" : (isToday ? " font-semibold" : ""));

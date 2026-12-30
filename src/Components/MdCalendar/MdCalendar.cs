@@ -42,6 +42,9 @@ public sealed class MdCalendar : Component
     /// <summary>Shows the ISO week number before each week.</summary>
     public bool ShowWeekNumbers { get; set; }
 
+    /// <summary>Shows leading/trailing days from adjacent months (dimmed). Defaults to <c>true</c>.</summary>
+    public bool ShowOutsideDays { get; set; } = true;
+
     /// <summary>The names, the first day of the week and the date formats; null for <see cref="MdCalendarLanguage.Default"/>.</summary>
     public MdCalendarLanguage? Language { get; set; }
 
@@ -53,7 +56,7 @@ public sealed class MdCalendar : Component
         var value = Value ?? new Signal<DateTime?>(DefaultValue);
         var picked = OnValueChange;
         return new CalendarGrid(
-            new CalendarOptions(Min, Max, IsDisabled, Today, Dropdowns, ShowWeekNumbers, Language, Dir),
+            new CalendarOptions(Min, Max, IsDisabled, Today, Dropdowns, ShowWeekNumbers, Language, Dir, ShowOutsideDays),
             new CalendarSingle(
                 () => value.Value,
                 day =>
@@ -98,6 +101,9 @@ public sealed class MdRangeCalendar : Component
     /// <summary>Shows the ISO week number before each week.</summary>
     public bool ShowWeekNumbers { get; set; }
 
+    /// <summary>Shows leading/trailing days from adjacent months (dimmed). Defaults to <c>true</c>.</summary>
+    public bool ShowOutsideDays { get; set; } = true;
+
     /// <summary>The names, the first day of the week and the date formats; null for <see cref="MdCalendarLanguage.Default"/>.</summary>
     public MdCalendarLanguage? Language { get; set; }
 
@@ -109,7 +115,7 @@ public sealed class MdRangeCalendar : Component
         var value = Value ?? new Signal<MdDateRange?>(DefaultValue);
         var picked = OnValueChange;
         return new CalendarGrid(
-            new CalendarOptions(Min, Max, IsDisabled, Today, Dropdowns, ShowWeekNumbers, Language, Dir),
+            new CalendarOptions(Min, Max, IsDisabled, Today, Dropdowns, ShowWeekNumbers, Language, Dir, ShowOutsideDays),
             new CalendarPeriod(
                 () => value.Value,
                 range =>

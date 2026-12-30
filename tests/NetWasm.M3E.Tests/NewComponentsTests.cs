@@ -109,15 +109,34 @@ public sealed class NewComponentsTests
         calView.Dispose();
 
         var range = new Signal<MdDateRange?>(new MdDateRange(new DateTime(2026, 6, 10), new DateTime(2026, 6, 18)));
-        using var rangeView = TestRenderer.Render(new MdDateRangePicker { Label = "Sprint", Value = range });
+        using var rangeView = TestRenderer.Render(new MdDateRangePicker
+        {
+            Label = "Sprint",
+            Value = range,
+            Clearable = true,
+            Presets = [MdDateRangePreset.LastDays(7, new DateTime(2026, 6, 15))],
+        });
         await Assert.That(rangeView.Find("[data-slot=md-date-range-picker-value]").Text).Contains("Jun 10, 2026");
         await Assert.That(rangeView.Find("[data-slot=md-date-range-picker-value]").Text).Contains("Jun 18, 2026");
+        rangeView.Click(rangeView.Find("[data-slot=md-date-range-picker-clear]"));
+        await Assert.That(range.Value).IsNull();
         rangeView.Dispose();
 
         var dt = new Signal<DateTime?>(new DateTime(2026, 6, 15, 14, 30, 0));
-        using var dtView = TestRenderer.Render(new MdDateTimePicker { Label = "Deploy", Value = dt });
-        await Assert.That(dtView.Find("[data-slot=md-date-time-picker-value]").Text).Contains("Jun 15, 2026");
-        await Assert.That(dtView.Find("[data-slot=md-date-time-picker-value]").Text).Contains("14:30");
+        using var dtView = TestRenderer.Render(new MdDateTimePicker { Label = "Deploy", Value = dt, Clearable = true });
+        await Assert.That(dtView.Find("[data-slot=md-date-time-picker-date]").Text).Contains("Jun 15, 2026");
+        await Assert.That(dtView.Find("[data-slot=md-date-time-picker-time]").Text).Contains("14:30");
+        dtView.Click(dtView.Find("[data-slot=md-date-time-picker-clear]"));
+        await Assert.That(dt.Value).IsNull();
+        dtView.Dispose();
+
+        var typed = new Signal<DateTime?>(new DateTime(2026, 6, 15));
+        using var edView = TestRenderer.Render(new MdDatePicker { Label = "ISO", Editable = true, Format = "iso", Value = typed });
+        var edInput = edView.Find("[data-slot=md-date-picker]");
+        await Assert.That(edInput.Tag).IsEqualTo("input");
+        edView.Input(edInput, "2026-07-04");
+        edView.KeyDown(edInput, "Enter");
+        await Assert.That(typed.Value).IsEqualTo(new DateTime(2026, 7, 4));
     }
 
     [Test]

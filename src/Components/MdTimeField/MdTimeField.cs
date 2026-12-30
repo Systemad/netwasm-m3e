@@ -352,7 +352,8 @@ public sealed class MdTimeField : Component
                 Attr("data-slot", "md-time-field"),
                 Attr("aria-invalid", () => errorProp.Value ? "true" : null),
                 Attr("disabled", () => disabledProp.Value ? "" : null),
-                Attr("class", () => MdTextField.ContainerClasses(variantProp.Value, errorProp.Value, disabledProp.Value) + " cursor-pointer text-start"),
+                Class("flex min-w-0 flex-1 cursor-pointer items-center gap-2 bg-transparent text-start outline-none disabled:cursor-not-allowed"),
+                On("keydown", e => { if (e.Key == "ArrowDown" && !disabledProp.Value) open.Value = true; }),
                 .. Attributes,
             ],
         };
@@ -411,7 +412,28 @@ public sealed class MdTimeField : Component
             new P.Popover
             {
                 Open = open,
-                ChildContent = new Slot(() => Spread(triggerButton, panel)),
+                ChildContent = new Slot(() => Spread(
+                    Div(
+                        Attr("class", () => MdTextField.ContainerClasses(variantProp.Value, errorProp.Value, disabledProp.Value)),
+                        triggerButton,
+                        When(
+                            () => clearableProp.Value && !disabledProp.Value && TryParseTime(signal.Value, out _, out _),
+                            () => Button(
+                                Type("button"),
+                                Attr("data-slot", "md-time-field-clear"),
+                                Attr("aria-label", "Clear time"),
+                                Class("inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-m3-full text-m3-on-surface-variant transition-colors duration-150 hover:bg-m3-on-surface/8 focus-visible:ring-2 focus-visible:ring-m3-primary"),
+                                On("click", () => { SetValue(""); open.Value = false; }),
+                                SvgEl("svg",
+                                    Attr("viewBox", "0 0 24 24"),
+                                    Attr("fill", "none"),
+                                    Attr("stroke", "currentColor"),
+                                    Attr("stroke-width", "2"),
+                                    Attr("stroke-linecap", "round"),
+                                    Attr("aria-hidden", "true"),
+                                    Class("size-4"),
+                                    SvgEl("path", Attr("d", "M6 6l12 12M18 6 6 18")))))),
+                    panel)),
             },
             When(
                 () => !string.IsNullOrWhiteSpace(supportingProp.Value),
