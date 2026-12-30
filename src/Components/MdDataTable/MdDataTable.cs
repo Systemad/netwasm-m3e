@@ -87,13 +87,24 @@ public sealed class MdDataTable<TItem> : Component
 {
     /// <summary>Override the default minimum of 11rem per column with a Tailwind utility. Use min-w-0 to allow compression.</summary>
     public string? MinWidthClass { get; set; }
-    public IReadOnlyList<TItem> Items { get; set; } = Array.Empty<TItem>();
+    /// <summary>Static or reactive list of rows to display.</summary>
+    public Prop<IReadOnlyList<TItem>> Items { get; set; } = Array.Empty<TItem>();
     public IReadOnlyList<MdDataColumn<TItem>> Columns { get; set; } = Array.Empty<MdDataColumn<TItem>>();
     public bool Filterable { get; set; }
     public string FilterPlaceholder { get; set; } = "Filter rows...";
     /// <summary>Accessible name distinguishing pagination landmarks on multi-table pages.</summary>
     public string PaginatorLabel { get; set; } = "Pagination";
     public int PageSize { get; set; } = 5;
+    /// <summary>Optional controlled 1-based current page signal (e.g. reset to 1 when external filters change).</summary>
+    public Signal<int>? CurrentPage { get; set; }
+    /// <summary>Initial 1-based page when <see cref="CurrentPage"/> is not provided.</summary>
+    public int DefaultPage { get; set; } = 1;
+    /// <summary>Optional callback invoked when the active page changes.</summary>
+    public Action<int>? OnPageChange { get; set; }
+    /// <summary>Optional predicate returning <c>true</c> to visually highlight selected rows.</summary>
+    public Func<TItem, bool>? RowSelected { get; set; }
+    /// <summary>Optional stable key selector for row identity across reactive <see cref="Items"/> updates.</summary>
+    public Func<TItem, object>? RowKey { get; set; }
     public string EmptyText { get; set; } = "No matching rows.";
 
     /// <summary>Optional initial column key to sort by.</summary>
@@ -111,11 +122,41 @@ public sealed class MdDataTable<TItem> : Component
     public int Overscan { get; set; } = 4;
 
     private readonly Signal<string> query = new("");
-    private readonly Signal<string?> sortKey = new(null);
+    private readonly Signal<string> sortKey = new("");
     private readonly Signal<bool> sortDesc = new(false);
-    private readonly Signal<int> page = new(1);
+    private Signal<int>? localPage;
     private readonly Signal<double> scrollTop = new(0);
+    private Selector<string>? sortSelector;
+    private Computed<List<TItem>>? filteredAndSorted;
+    private Computed<WindowSlice>? visibleWindow;
     private bool initialized;
+
+    private readonly struct WindowSlice
+    {
+        public WindowSlice(IReadOnlyList<TItem> rows, int startIdx, int endIdx, int total, int topPad, int bottomPad)
+        {
+            Rows = rows; StartIdx = startIdx; EndIdx = endIdx; Total = total; TopPad = topPad; BottomPad = bottomPad;
+        }
+        public IReadOnlyList<TItem> Rows { get; }
+        public int StartIdx { get; }
+        public int EndIdx { get; }
+        public int Total { get; }
+        public int TopPad { get; }
+        public int BottomPad { get; }
+    }
+
+    private Signal<int> ActivePage() => CurrentPage ?? (localPage ??= new Signal<int>(Math.Max(1, DefaultPage)));
+
+    private void ResetToFirstPage()
+    {
+        var active = ActivePage();
+        if (active.Peek() != 1)
+        {
+            active.Value = 1;
+            OnPageChange?.Invoke(1);
+        }
+        scrollTop.Value = 0;
+    }
 
     private void EnsureDefaults()
     {
@@ -126,13 +167,15 @@ public sealed class MdDataTable<TItem> : Component
             sortKey.Value = DefaultSortKey;
             sortDesc.Value = DefaultSortDescending;
         }
+        sortSelector = new Selector<string>(sortKey);
+        filteredAndSorted = new Computed<List<TItem>>(ComputeFilteredAndSorted);
+        visibleWindow = new Computed<WindowSlice>(ComputeVisibleWindow);
     }
 
-    private List<TItem> FilteredAndSorted()
+    private List<TItem> ComputeFilteredAndSorted()
     {
-        EnsureDefaults();
         var q = (query.Value ?? "").Trim();
-        IEnumerable<TItem> seq = Items;
+        IEnumerable<TItem> seq = Items.Value ?? Array.Empty<TItem>();
 
         if (Filterable && q.Length > 0)
         {
@@ -154,20 +197,20 @@ public sealed class MdDataTable<TItem> : Component
         return seq.ToList();
     }
 
-    private (IReadOnlyList<TItem> Rows, int StartIdx, int EndIdx, int Total, int TopPad, int BottomPad) VisibleWindow()
+    private WindowSlice ComputeVisibleWindow()
     {
-        var all = FilteredAndSorted();
+        var all = filteredAndSorted!.Value;
         var total = all.Count;
-        if (total == 0) return (Array.Empty<TItem>(), 0, 0, 0, 0, 0);
+        if (total == 0) return new WindowSlice(Array.Empty<TItem>(), 0, 0, 0, 0, 0);
 
         if (!Virtualize)
         {
             var size = Math.Max(1, PageSize);
             var totalPages = Math.Max(1, (total + size - 1) / size);
-            var cur = Math.Clamp(page.Value, 1, totalPages);
+            var cur = Math.Clamp(ActivePage().Value, 1, totalPages);
             var skip = (cur - 1) * size;
             var slice = all.Skip(skip).Take(size).ToList();
-            return (slice, skip, skip + slice.Count, total, 0, 0);
+            return new WindowSlice(slice, skip, skip + slice.Count, total, 0, 0);
         }
 
         var rowH = Math.Max(24, RowHeight);
@@ -179,7 +222,7 @@ public sealed class MdDataTable<TItem> : Component
         var topPad = start * rowH;
         var bottomPad = Math.Max(0, (total - end) * rowH);
         var rows = all.GetRange(start, end - start);
-        return (rows, start, end, total, topPad, bottomPad);
+        return new WindowSlice(rows, start, end, total, topPad, bottomPad);
     }
 
     private void ToggleSort(string key)
@@ -194,12 +237,11 @@ public sealed class MdDataTable<TItem> : Component
             sortDesc.Value = false;
         }
 
-        page.Value = 1;
-        scrollTop.Value = 0;
+        ResetToFirstPage();
     }
 
     private Content RenderSortIcon(string colKey) => new Show(
-        () => sortKey.Value == colKey,
+        () => sortSelector!.Is(colKey),
         () => SvgEl("svg",
             Attr("aria-hidden", "true"),
             Attr("viewBox", "0 0 24 24"),
@@ -260,14 +302,14 @@ public sealed class MdDataTable<TItem> : Component
                         Attr("placeholder", FilterPlaceholder),
                         Attr("aria-label", FilterPlaceholder),
                         Attr("value", () => query.Value),
-                        OnInput(e => { query.Value = e.Value ?? ""; page.Value = 1; scrollTop.Value = 0; }),
+                        OnInput(e => { query.Value = e.Value ?? ""; ResetToFirstPage(); }),
                         Class("h-10 w-full max-w-xs rounded-m3-full border border-m3-outline-variant bg-m3-surface-container-low px-4 text-sm text-m3-on-surface placeholder:text-m3-on-surface-variant outline-none focus-visible:border-m3-primary focus-visible:ring-2 focus-visible:ring-m3-primary/30")),
                     Virtualize
                         ? Span(
                             Class("text-xs text-m3-on-surface-variant tabular-nums"),
                             Text(() =>
                             {
-                                var w = VisibleWindow();
+                                var w = visibleWindow!.Value;
                                 return w.Total == 0
                                     ? "0 rows"
                                     : $"Rendering {w.Rows.Count} of {w.Total} rows (rows {w.StartIdx + 1}–{w.EndIdx})";
@@ -296,7 +338,7 @@ public sealed class MdDataTable<TItem> : Component
                         El("tr",
                             Spread(Columns.Select((col, index) => (Content)El("th",
                                 Attr("scope", "col"),
-                                Attr("aria-sort", () => !col.Sortable ? null : (sortKey.Value == col.Key ? (sortDesc.Value ? "descending" : "ascending") : "none")),
+                                Attr("aria-sort", () => !col.Sortable ? null : (sortSelector!.Is(col.Key) ? (sortDesc.Value ? "descending" : "ascending") : "none")),
                                 Class("h-11 px-4 align-middle font-medium whitespace-nowrap " + AlignTextClass(col.ResolveAlignment(index)) + (string.IsNullOrEmpty(col.Width) ? "" : " " + col.Width)),
                                 col.Sortable
                                     ? Button(
@@ -311,48 +353,52 @@ public sealed class MdDataTable<TItem> : Component
                     El("tbody",
                         Class("divide-y divide-m3-outline-variant/60"),
                         new Show(
-                            () => FilteredAndSorted().Count == 0,
+                            () => filteredAndSorted!.Value.Count == 0,
                             () => El("tr",
                                 El("td",
                                     Attr("colspan", Columns.Count.ToString()),
                                     Class("px-4 py-8 text-center text-sm text-m3-on-surface-variant"),
                                     EmptyText))),
                         When(
-                            () => Virtualize && VisibleWindow().TopPad > 0,
+                            () => Virtualize && visibleWindow!.Value.TopPad > 0,
                             () => El("tr",
                                 Attr("aria-hidden", "true"),
                                 Class("border-0"),
                                 El("td",
                                     Attr("colspan", Columns.Count.ToString()),
                                     Class("p-0"),
-                                    Style(() => $"height:{VisibleWindow().TopPad}px")))),
-                        new For<TItem, int>(
-                            () => VisibleWindow().Rows,
-                            item => System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(item),
+                                    Style(() => $"height:{visibleWindow!.Value.TopPad}px")))),
+                        new For<TItem, object>(
+                            () => visibleWindow!.Value.Rows,
+                            item => RowKey?.Invoke(item) ?? (object)System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(item),
                             item => El("tr",
                                 Attr("data-slot", "md-data-table-row"),
+                                Attr("data-selected", () => RowSelected?.Invoke(item) == true ? "true" : null),
                                 Style(Virtualize ? $"height:{Math.Max(24, RowHeight)}px" : ""),
-                                Class("transition-colors duration-150 ease-m3-fast-effects hover:bg-m3-on-surface/5"),
+                                Attr("class", () => RowSelected?.Invoke(item) == true
+                                    ? "bg-m3-secondary-container/45 transition-colors duration-150 ease-m3-fast-effects hover:bg-m3-secondary-container/60"
+                                    : "transition-colors duration-150 ease-m3-fast-effects hover:bg-m3-on-surface/5"),
                                 Spread(Columns.Select((col, index) => (Content)El("td",
                                     Class((col.CellTemplate is null ? "truncate " : "") + "h-11 px-4 align-middle leading-5 " + AlignTextClass(col.ResolveAlignment(index)) + " " + (col.CellClass ?? "text-m3-on-surface")),
                                     col.CellTemplate is { } template ? template.With(item) : (Content)(col.Value(item) ?? ""))).ToArray()))),
                         When(
-                            () => Virtualize && VisibleWindow().BottomPad > 0,
+                            () => Virtualize && visibleWindow!.Value.BottomPad > 0,
                             () => El("tr",
                                 Attr("aria-hidden", "true"),
                                 Class("border-0"),
                                 El("td",
                                     Attr("colspan", Columns.Count.ToString()),
                                     Class("p-0"),
-                                    Style(() => $"height:{VisibleWindow().BottomPad}px"))))))),
+                                    Style(() => $"height:{visibleWindow!.Value.BottomPad}px"))))))),
             Virtualize
                 ? Spread()
                 : new MdPaginator
                 {
                     Label = PaginatorLabel,
-                    Page = page,
+                    Page = ActivePage(),
                     PageSize = PageSize,
-                    TotalItems = new Prop<int>(() => FilteredAndSorted().Count),
+                    TotalItems = new Prop<int>(() => filteredAndSorted!.Value.Count),
+                    OnPageChange = OnPageChange,
                 });
     }
 }

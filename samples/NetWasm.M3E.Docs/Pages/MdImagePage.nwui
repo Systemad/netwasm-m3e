@@ -1,0 +1,70 @@
+@namespace NetWasm.M3E.Docs.Pages
+@using NetWasm.M3E
+@using NetWasm.M3E.Docs.Shared
+<DocPage RegistryName="mdimage" Title="Image">
+    <Example Title="Aspect ratios, M3 shapes & figure caption" Source="@BasicSource">
+        <div class="grid w-full max-w-2xl grid-cols-1 gap-4 sm:grid-cols-2">
+            <MdImage Src="@SampleSvg"
+                     Alt="Abstract Material 3 geometric wave"
+                     AspectRatio="16:9"
+                     Shape="lg">
+                <template slot="Caption">16:9 aspect ratio with lg M3 shape and semantic &lt;figcaption&gt;.</template>
+            </MdImage>
+            <MdImage Src="@SampleSvgAlt"
+                     Alt="Abstract Material 3 tonal spheres"
+                     AspectRatio="16:9"
+                     Shape="xl"
+                     Loading="eager" />
+        </div>
+    </Example>
+
+    <Example Title="Fallback & automatic error recovery" Source="@FallbackSource">
+        <div class="flex w-full max-w-md flex-col gap-3">
+            <MdImage Src="@(new Prop<string?>(() => imgSrc.Value))"
+                     Alt="Recoverable preview image"
+                     AspectRatio="16:9"
+                     Shape="lg" />
+            <div class="flex flex-wrap gap-2">
+                <MdButton Variant="outlined" Size="sm" @onclick="() => imgSrc.Value = null">Show fallback</MdButton>
+                <MdButton Variant="tonal" Size="sm" @onclick="() => imgSrc.Value = SampleSvg">Restore valid image</MdButton>
+            </div>
+        </div>
+    </Example>
+
+    <ApiTable Title="MdImage Props" Rows="@Props" />
+</DocPage>
+
+@code {
+    private const string SampleSvg = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 225'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%25' stop-color='%236750A4'/><stop offset='100%25' stop-color='%23D0BCFF'/></linearGradient></defs><rect width='400' height='225' fill='url(%23g)'/><circle cx='310' cy='70' r='55' fill='%23EADDFF' opacity='0.45'/><path d='M0 175 Q110 115 210 165 T400 140 L400 225 L0 225 Z' fill='%23381E72' opacity='0.35'/></svg>";
+    private const string SampleSvgAlt = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 225'><defs><linearGradient id='g2' x1='0' y1='1' x2='1' y2='0'><stop offset='0%25' stop-color='%23006A6A'/><stop offset='100%25' stop-color='%2380D5D4'/></linearGradient></defs><rect width='400' height='225' fill='url(%23g2)'/><circle cx='120' cy='112' r='68' fill='%23FFFFFF' opacity='0.22'/><circle cx='280' cy='112' r='44' fill='%23FFFFFF' opacity='0.32'/></svg>";
+
+    private readonly Signal<string?> imgSrc = new(null);
+
+    private static readonly ApiTable.ApiRow[] Props =
+    [
+        new("Src", "string?", "null", "Image URL. Changing Src automatically resets any prior load error."),
+        new("Alt", "string", "\"\"", "Alternative text (use empty string for decorative images)."),
+        new("AspectRatio", "string", "original", "Aspect ratio preset: original, 1:1, 4:3, 3:2, 16:9, 9:16."),
+        new("Shape", "string", "md", "M3 shape token: none, xs, sm, md, lg, xl, full."),
+        new("ObjectFit", "string", "cover", "Image fit: cover, contain, fill, none."),
+        new("Loading", "string", "lazy", "Native img loading attribute: lazy or eager."),
+        new("Fallback", "Slot?", "null", "Custom fallback content when Src is missing or fails to load."),
+        new("Caption", "Slot?", "null", "Optional caption; wraps in semantic <figure> and <figcaption>."),
+    ];
+
+    private const string BasicSource = """
+        <MdImage Src="/hero.webp"
+                 Alt="Mountain landscape"
+                 AspectRatio="16:9"
+                 Shape="lg">
+            <template slot="Caption">16:9 aspect ratio with lg M3 shape.</template>
+        </MdImage>
+        """;
+
+    private const string FallbackSource = """
+        <MdImage Src="@(new Prop<string?>(() => imgSrc.Value))"
+                 Alt="Recoverable preview image"
+                 AspectRatio="16:9"
+                 Shape="lg" />
+        """;
+}

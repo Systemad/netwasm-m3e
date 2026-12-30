@@ -3,14 +3,12 @@
   "title": "MdTabs",
   "description": "Material Design 3 primary and secondary tabs with rounded-top and full-width active indicators.",
   "files": [
-    "MdTab.nwui",
-    "MdTabPanel.nwui",
-    "MdTabs.nwui",
-    "MdTabsList.nwui"
+    "MdTabs.cs"
   ],
   "dependencies": {
     "nuget": [
-      "NwUi"
+      "NwUi",
+      "NwUi.Primitives"
     ]
   },
   "registryDependencies": []

@@ -10,8 +10,8 @@ dotnet nwui add @m3e/mdtabs
 
 - **Registry ID:** `mdtabs`
 - **Live Demo:** https://systemad.github.io/netwasm-m3e/mdtabs
-- **Files:** `MdTab.nwui`, `MdTabPanel.nwui`, `MdTabs.nwui`, `MdTabsList.nwui`
-- **NuGet Dependencies:** `NwUi`
+- **Files:** `MdTabs.cs`
+- **NuGet Dependencies:** `NwUi`, `NwUi.Primitives`
 
 ## Examples
 

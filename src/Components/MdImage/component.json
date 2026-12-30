@@ -1,0 +1,14 @@
+{
+  "name": "mdimage",
+  "title": "MdImage",
+  "description": "Material Design 3 image with aspect-ratio presets, shape tokens, automatic error recovery, tonal fallback, and optional figure caption.",
+  "files": [
+    "MdImage.nwui"
+  ],
+  "dependencies": {
+    "nuget": [
+      "NwUi"
+    ]
+  },
+  "registryDependencies": []
+}

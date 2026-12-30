@@ -1,16 +1,21 @@
 @namespace NetWasm.M3E
 @using System
-@* Material Design 3 Expressive binary switch (52x32 track, 16px/24px/28px spring-animated handle, optional selected/unselected icons, 40px state layer). *@
-<button type="button"
-        role="switch"
-        data-slot="md-switch"
-        data-state="@(IsChecked() ? "checked" : "unchecked")"
-        data-disabled="@(Disabled.Value ? "" : null)"
-        aria-checked="@(IsChecked() ? "true" : "false")"
-        disabled="@(Disabled.Value)"
-        class="@(TrackClasses(IsChecked()))"
-        @onclick="() => HandleToggle()"
-        @attributes="Attributes">
+@* Material Design 3 Expressive binary switch backed by a native <input type="checkbox" role="switch"> (52x32 track, 16px/24px/28px handle, optional icons, 40px state layer). *@
+<span data-slot="md-switch-root"
+      data-state="@(IsChecked() ? "checked" : "unchecked")"
+      data-disabled="@(Disabled.Value ? "" : null)"
+      class="@(TrackClasses(IsChecked()) + (Disabled.Value ? " pointer-events-none opacity-38" : ""))">
+    <input type="checkbox"
+           role="switch"
+           data-slot="md-switch"
+           data-state="@(IsChecked() ? "checked" : "unchecked")"
+           data-disabled="@(Disabled.Value ? "" : null)"
+           aria-checked="@(IsChecked() ? "true" : "false")"
+           checked="@(IsChecked())"
+           disabled="@(Disabled.Value)"
+           class="peer absolute inset-0 z-10 m-0 size-full cursor-pointer appearance-none rounded-m3-full outline-none focus-visible:ring-2 focus-visible:ring-m3-primary focus-visible:ring-offset-2 focus-visible:ring-offset-m3-surface disabled:cursor-not-allowed"
+           @onchange="HandleChange"
+           @attributes="Attributes" />
     <span data-slot="md-switch-thumb-wrap"
           class="@(ThumbWrapperClasses(IsChecked()))">
         <span aria-hidden="true"
@@ -28,7 +33,7 @@
             }
         </span>
     </span>
-</button>
+</span>
 
 @prop bool Disabled = false;
 @prop string Icons = "selected";
@@ -44,6 +49,9 @@
 
     /// <summary>Controlled checked signal. Omit to let <see cref="MdSwitch"/> manage state from <see cref="DefaultChecked"/>.</summary>
     public Signal<bool>? Checked { get; set; }
+
+    /// <summary>Optional <c>NetWasm.UI.Forms</c> boolean field binding.</summary>
+    public Field<bool>? Field { get; set; }
 
     /// <summary>Initial checked state when <see cref="Checked"/> is not supplied.</summary>
     public bool DefaultChecked { get; set; }
@@ -61,7 +69,7 @@
 
     partial void OnInit()
     {
-        if (Checked is null)
+        if (Checked is null && Field is null)
         {
             localChecked = new Signal<bool>(DefaultChecked);
         }
@@ -77,10 +85,8 @@
 
     /// <summary>Computes the 52x32 M3 track classes.</summary>
     public static string TrackClasses(bool isChecked) =>
-        "group/md-switch relative inline-flex h-8 w-[52px] shrink-0 cursor-pointer items-center rounded-m3-full border-2 p-0 outline-none " +
+        "group/md-switch relative inline-flex h-8 w-[52px] shrink-0 items-center rounded-m3-full border-2 p-0 " +
         "transition-colors duration-150 ease-m3-fast-effects motion-reduce:transition-none " +
-        "focus-visible:ring-2 focus-visible:ring-m3-primary focus-visible:ring-offset-2 focus-visible:ring-offset-m3-surface " +
-        "disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-38 " +
         (isChecked
             ? "border-m3-primary bg-m3-primary"
             : "border-m3-outline bg-m3-surface-container-highest");
@@ -96,7 +102,7 @@
     /// <summary>Computes the 40dp hover/focus/press state layer behind the handle.</summary>
     public static string StateLayerClasses(bool isChecked) =>
         "pointer-events-none absolute size-10 rounded-m3-full opacity-0 transition-opacity duration-150 ease-m3-fast-effects " +
-        "group-hover/md-switch:opacity-[0.08] group-focus-visible/md-switch:opacity-[0.10] group-active/md-switch:opacity-[0.12] group-disabled/md-switch:opacity-0 " +
+        "group-hover/md-switch:opacity-[0.08] group-has-[:focus-visible]/md-switch:opacity-[0.10] group-active/md-switch:opacity-[0.12] " +
         (isChecked ? "bg-m3-primary" : "bg-m3-on-surface");
 
     /// <summary>Computes the M3 handle classes (16dp unchecked, 24dp checked or with icon, 28dp pressed).</summary>
@@ -119,18 +125,24 @@
 
     private Signal<bool> ActiveChecked() => Checked ?? (localChecked ??= new Signal<bool>(DefaultChecked));
 
-    private bool IsChecked() => ActiveChecked().Value;
+    private bool IsChecked() => Field is not null ? Field.Value : ActiveChecked().Value;
 
     private bool ShowCheckIcon() => IsChecked() && NormalizeIcons(Icons.Value) is "selected" or "both";
 
     private bool ShowCrossIcon() => !IsChecked() && NormalizeIcons(Icons.Value) == "both";
 
-    private void HandleToggle()
+    private void HandleChange(DomEvent e)
     {
         if (Disabled.Value) return;
-        var sig = ActiveChecked();
-        var next = !sig.Peek();
-        sig.Value = next;
+        var next = e.Checked;
+        if (Field is not null)
+        {
+            Field.Value = next;
+        }
+        else
+        {
+            ActiveChecked().Value = next;
+        }
         OnCheckedChange?.Invoke(next);
     }
 }

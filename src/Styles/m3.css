@@ -41,6 +41,14 @@
   --m3-outline-variant: oklch(0.829 0.016 295);
   --m3-scrim: oklch(0 0 0);
 
+  /* M3 Expressive Chart Palette — Light scheme */
+  --m3-chart-1: oklch(0.49 0.14 295);
+  --m3-chart-2: oklch(0.54 0.12 355);
+  --m3-chart-3: oklch(0.52 0.11 195);
+  --m3-chart-4: oklch(0.56 0.12 65);
+  --m3-chart-5: oklch(0.46 0.11 145);
+  --m3-chart-grid: var(--m3-outline-variant);
+
   /* M3 Elevation shadows */
   --m3-elevation-1: 0 1px 2px 0 rgb(0 0 0 / 0.18), 0 1px 3px 1px rgb(0 0 0 / 0.10);
   --m3-elevation-2: 0 1px 2px 0 rgb(0 0 0 / 0.20), 0 2px 6px 2px rgb(0 0 0 / 0.12);
@@ -131,6 +139,14 @@
   --m3-outline: oklch(0.657 0.015 295);
   --m3-outline-variant: oklch(0.398 0.017 295);
 
+  /* M3 Expressive Chart Palette — Dark scheme */
+  --m3-chart-1: oklch(0.78 0.11 295);
+  --m3-chart-2: oklch(0.79 0.10 355);
+  --m3-chart-3: oklch(0.77 0.09 195);
+  --m3-chart-4: oklch(0.81 0.10 65);
+  --m3-chart-5: oklch(0.75 0.09 145);
+  --m3-chart-grid: var(--m3-outline-variant);
+
   /* Stronger M3 elevation shadows in dark mode */
   --m3-elevation-1: 0 1px 3px 0 rgb(0 0 0 / 0.40), 0 1px 3px 1px rgb(0 0 0 / 0.24);
   --m3-elevation-2: 0 2px 4px 0 rgb(0 0 0 / 0.44), 0 2px 8px 2px rgb(0 0 0 / 0.28);
@@ -173,6 +189,12 @@
   --color-m3-on-surface-variant: var(--m3-on-surface-variant);
   --color-m3-outline: var(--m3-outline);
   --color-m3-outline-variant: var(--m3-outline-variant);
+  --color-m3-chart-1: var(--m3-chart-1);
+  --color-m3-chart-2: var(--m3-chart-2);
+  --color-m3-chart-3: var(--m3-chart-3);
+  --color-m3-chart-4: var(--m3-chart-4);
+  --color-m3-chart-5: var(--m3-chart-5);
+  --color-m3-chart-grid: var(--m3-chart-grid);
   --color-m3-scrim: var(--m3-scrim);
 
   /* M3 Expressive 10-step corner radius scale */

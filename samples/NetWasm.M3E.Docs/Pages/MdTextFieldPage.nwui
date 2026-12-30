@@ -23,10 +23,26 @@
         </div>
     </Example>
 
+    <Example Title="Native time input" Source="@TimeSource">
+        <div class="grid w-full max-w-xl gap-4 sm:grid-cols-2">
+            <MdTextField Type="time" Label="Start time" DefaultValue="09:00" min="08:00" max="18:00" step="900" SupportingText="Native <input type=&quot;time&quot;> with min/max/step" />
+            <MdTextField Type="time" Variant="filled" Label="Cutoff time" DefaultValue="22:30" Error="@(true)" SupportingText="Must be before 22:00" />
+        </div>
+    </Example>
+
     <ApiTable Title="MdTextField Props" Rows="@Props" />
 </DocPage>
 
 @code {
+    private const string TimeSource = """
+        <MdTextField Type="time"
+                     Label="Start time"
+                     DefaultValue="09:00"
+                     min="08:00"
+                     max="18:00"
+                     step="900" />
+        """;
+
     private static readonly ApiTable.ApiRow[] Props =
     [
         new("Variant", "string", "\"outlined\"", "Field style: outlined or filled."),

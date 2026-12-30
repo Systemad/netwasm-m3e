@@ -5,13 +5,13 @@
       data-tone="@(NormalizeTone(Tone.Value))"
       class="@(Classes(Size.Value, Tone.Value))"
       @attributes="Attributes">
-    @if (!string.IsNullOrWhiteSpace(Src.Value) && !failed.Value) {
+    @if (!string.IsNullOrWhiteSpace(Src.Value) && failedSrc.Value != Src.Value) {
         <img src="@(Src.Value!)"
              alt="@(Alt.Value ?? "")"
              class="size-full object-cover"
-             @onerror="@(() => failed.Value = true)" />
+             @onerror="@(() => failedSrc.Value = Src.Value)" />
     } else {
-        <span data-slot="md-avatar-fallback" class="select-none font-medium">@(Fallback.Value ?? "")@render(ChildContent)</span>
+        <span data-slot="md-avatar-fallback" class="inline-flex size-full items-center justify-center select-none font-medium">@(Fallback.Value ?? "")@render(ChildContent)</span>
     }
 </span>
 
@@ -25,7 +25,7 @@
     /// <summary>Optional custom fallback content.</summary>
     public Slot? ChildContent { get; set; }
 
-    private readonly Signal<bool> failed = new(false);
+    private readonly Signal<string?> failedSrc = new(null);
 
     /// <summary>Normalizes size to <c>sm</c>, <c>default</c>, or <c>lg</c>.</summary>
     public static string NormalizeSize(string? s) => s switch { "sm" => "sm", "lg" => "lg", _ => "default" };

@@ -1,6 +1,6 @@
 # NetWasm M3E — Guide for Agents
 
-NetWasm M3E is a pure **Material Design 3 Expressive** component library (55 components) and `NetWasm.UI.Kit` source registry for **NetWasm.UI** (`NwUi` 0.24.0), compiled from C# to WebAssembly with Tailwind CSS v4 and zero component JavaScript.
+NetWasm M3E is a pure **Material Design 3 Expressive** component library (62 components) and `NetWasm.UI.Kit` source registry for **NetWasm.UI** (`NwUi` 0.24.0), compiled from C# to WebAssembly with Tailwind CSS v4 and zero component JavaScript.
 
 ## Setup & Installing Components
 
@@ -394,6 +394,60 @@ dotnet nwui add @m3e/mdsplitbutton
 
 ---
 
+# MdCalendar
+
+> Material Design 3 Expressive calendar and range calendar with full keyboard navigation, month/year dropdowns, week numbers, and RTL support.
+
+## Install
+
+```bash
+dotnet nwui add @m3e/mdcalendar
+```
+
+- **Registry ID:** `mdcalendar`
+- **Live Demo:** https://systemad.github.io/netwasm-m3e/mdcalendar
+- **Files:** `MdCalendar.cs`, `MdCalendarClock.cs`, `MdCalendarGrid.cs`, `MdCalendarLanguage.cs`
+- **NuGet Dependencies:** `NwUi`, `NwUi.Icons`
+
+## Examples
+
+### Single-day M3E calendar with month/year dropdowns
+
+```nwui
+new MdCalendar
+{
+    Value = selectedDay,
+    Dropdowns = true,
+}
+```
+
+### Date range calendar with week numbers
+
+```nwui
+new MdRangeCalendar
+{
+    Value = selectedRange,
+    ShowWeekNumbers = true,
+}
+```
+
+## API Reference
+
+### MdCalendar & MdRangeCalendar Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `Value` | `Signal<DateTime?>? / Signal<MdDateRange?>?` | `null` | Controlled selected date or range. |
+| `DefaultValue` | `DateTime? / MdDateRange?` | `null` | Initial value when uncontrolled. |
+| `OnValueChange` | `Action<DateTime>? / Action<MdDateRange>?` | `null` | Callback when user selects a date or completes a range. |
+| `Min / Max` | `Prop<DateTime?>` | `null` | Earliest and latest selectable dates. |
+| `IsDisabled` | `Func<DateTime, bool>?` | `null` | Predicate disabling specific dates (e.g. weekends). |
+| `Dropdowns` | `bool` | `false` | Renders month and year select dropdowns in the header. |
+| `ShowWeekNumbers` | `bool` | `false` | Displays ISO week numbers along the leading edge. |
+| `Language` | `MdCalendarLanguage?` | `Default` | Localized month/weekday names and date formatting. |
+
+---
+
 # MdCheckbox
 
 > Material Design 3 checkbox supporting checked, unchecked, indeterminate, and error states with 40dp state layer.
@@ -406,7 +460,7 @@ dotnet nwui add @m3e/mdcheckbox
 
 - **Registry ID:** `mdcheckbox`
 - **Live Demo:** https://systemad.github.io/netwasm-m3e/mdcheckbox
-- **Files:** `MdCheckbox.nwui`
+- **Files:** `MdCheckbox.cs`
 - **NuGet Dependencies:** `NwUi`
 
 ## Examples
@@ -490,6 +544,63 @@ dotnet nwui add @m3e/mdchip
 | `Disabled` | `bool` | `false` | Disables chip interaction. |
 | `OnClick` | `Action?` | `null` | Click callback. |
 | `OnDismiss` | `Action?` | `null` | Dismiss callback when close button is clicked. |
+
+---
+
+# MdDatePicker
+
+> Material Design 3 Expressive Date, Date Range, and DateTime pickers powered by NwUi.Primitives.Popover, MdCalendar, and MdTimeField.
+
+## Install
+
+```bash
+dotnet nwui add @m3e/mddatepicker
+```
+
+- **Registry ID:** `mddatepicker`
+- **Live Demo:** https://systemad.github.io/netwasm-m3e/mddatepicker
+- **Files:** `MdDatePicker.cs`
+- **NuGet Dependencies:** `NwUi`, `NwUi.Primitives`, `NwUi.Icons`
+- **Registry Dependencies:** `mdcalendar`, `mdtextfield`, `mdtimefield`
+
+## Examples
+
+### Date, Date Range & DateTime pickers (M3E Popover)
+
+```nwui
+// Single date
+new MdDatePicker { Label = "Release date", Value = singleDate, Clearable = true, Dropdowns = true }
+
+// Date range
+new MdDateRangePicker { Label = "Sprint window", Value = dateRange, Clearable = true }
+
+// Date + Time
+new MdDateTimePicker { Label = "Deployment window", Value = dateTime, Step = 900, Clearable = true }
+```
+
+### Filled variant, dropdowns & validation states
+
+```nwui
+new MdDatePicker { Variant = "filled", Label = "Date of birth", Dropdowns = true }
+new MdDatePicker { Label = "Invoice due date", Error = true, SupportingText = "Due date is required" }
+```
+
+## API Reference
+
+### MdDatePicker, MdDateRangePicker & MdDateTimePicker Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `Value` | `Signal<DateTime?>? / Signal<MdDateRange?>?` | `null` | Controlled date, date range, or date+time signal. |
+| `Field` | `Field<DateTime?>? / Field<MdDateRange?>?` | `null` | Optional NetWasm.UI.Forms field binding. |
+| `Variant` | `string` | `outlined` | Trigger field style: outlined or filled. |
+| `Label` | `string?` | `null` | Visible field label inside the trigger. |
+| `Placeholder` | `string` | `"Pick a date"` | Placeholder text when no value is selected. |
+| `Clearable` | `bool` | `false` | Shows a Clear action inside the popover. |
+| `Dropdowns` | `bool` | `false` | Shows month and year select dropdowns in the calendar. |
+| `Use24Hour` | `bool` | `true` | MdDateTimePicker: 24-hour (default) or 12-hour AM/PM clock. |
+| `Step` | `int?` | `300` | MdDateTimePicker: minute granularity in seconds (e.g. 900 = 15 min). |
+| `Min / Max` | `Prop<DateTime?>` | `null` | Earliest and latest selectable dates. |
 
 ---
 
@@ -896,6 +1007,17 @@ dotnet nwui add @m3e/mdtextfield
 </div>
 ```
 
+### Native time input
+
+```nwui
+<MdTextField Type="time"
+             Label="Start time"
+             DefaultValue="09:00"
+             min="08:00"
+             max="18:00"
+             step="900" />
+```
+
 ## API Reference
 
 ### MdTextField Props
@@ -920,6 +1042,66 @@ dotnet nwui add @m3e/mdtextfield
 | `Value` | `Signal<string>?` | `null` | Controlled text value signal. |
 | `DefaultValue` | `string` | `""` | Initial value when uncontrolled. |
 | `OnValueChange` | `Action<string>?` | `null` | Receives the edited value or an empty string on clear. |
+
+---
+
+# MdTimeField
+
+> Material Design 3 Expressive time field powered by NwUi.Primitives.Popover with scrollable hour/minute selector and 12h/24h support.
+
+## Install
+
+```bash
+dotnet nwui add @m3e/mdtimefield
+```
+
+- **Registry ID:** `mdtimefield`
+- **Live Demo:** https://systemad.github.io/netwasm-m3e/mdtimefield
+- **Files:** `MdTimeField.cs`
+- **NuGet Dependencies:** `NwUi`, `NwUi.Primitives`
+- **Registry Dependencies:** `mdtextfield`
+
+## Examples
+
+### M3E Popover time pickers (24-hour & 12-hour AM/PM)
+
+```nwui
+<MdTimeField Label="Standup time (24h)"
+             Value="@standup"
+             Min="08:00"
+             Max="18:00"
+             Step="@(900)"
+             Clearable="@(true)" />
+
+<MdTimeField Variant="filled"
+             Label="Reminder (12h AM/PM)"
+             DefaultValue="14:30"
+             Use24Hour="@(false)" />
+```
+
+### Error & disabled states
+
+```nwui
+<MdTimeField Label="Deadline" DefaultValue="23:30" Error="@(true)" SupportingText="Must be before 22:00" />
+<MdTimeField Label="Locked schedule" DefaultValue="09:00" Disabled="@(true)" />
+```
+
+## API Reference
+
+### MdTimeField Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `Value` | `Signal<string>?` | `null` | Controlled normalized time string ("HH:mm"). |
+| `Field` | `Field<string>?` | `null` | Optional NetWasm.UI.Forms string field binding. |
+| `DefaultValue` | `string` | `""` | Initial time value when uncontrolled. |
+| `OnValueChange` | `Action<string>?` | `null` | Callback invoked when the selected time changes. |
+| `Use24Hour` | `bool` | `true` | 24-hour clock when true, or 12-hour clock with AM/PM when false. |
+| `Min / Max` | `string?` | `null` | Minimum and maximum selectable time in "HH:mm" format. |
+| `Step` | `int?` | `300` | Minute granularity in seconds (e.g. 900 for 15 minutes). |
+| `Variant` | `string` | `outlined` | Trigger field style: outlined or filled. |
+| `ShowClockIcon` | `bool` | `true` | Displays a leading clock icon inside the trigger. |
+| `Clearable` | `bool` | `false` | Shows a Clear action inside the popover. |
 
 ---
 
@@ -1355,8 +1537,8 @@ dotnet nwui add @m3e/mdtabs
 
 - **Registry ID:** `mdtabs`
 - **Live Demo:** https://systemad.github.io/netwasm-m3e/mdtabs
-- **Files:** `MdTab.nwui`, `MdTabPanel.nwui`, `MdTabs.nwui`, `MdTabsList.nwui`
-- **NuGet Dependencies:** `NwUi`
+- **Files:** `MdTabs.cs`
+- **NuGet Dependencies:** `NwUi`, `NwUi.Primitives`
 
 ## Examples
 
@@ -2711,6 +2893,115 @@ dotnet nwui add @m3e/mdcenter
 
 ---
 
+# MdChart
+
+> Pure C# SVG Material Design 3 Expressive charts (Line, Area, Bar) and MdSparkline with dynamic M3E OKLCH colors, interactive tooltips, legends, keyboard navigation, and accessible screen-reader tables.
+
+## Install
+
+```bash
+dotnet nwui add @m3e/mdchart
+```
+
+- **Registry ID:** `mdchart`
+- **Live Demo:** https://systemad.github.io/netwasm-m3e/mdchart
+- **Files:** `MdChart.cs`, `MdChartData.cs`, `MdChartFrame.cs`, `MdChartMath.cs`, `MdSparkline.cs`
+- **NuGet Dependencies:** `NwUi`
+
+## Examples
+
+### Interactive Area / Line / Bar chart (dynamic M3E OKLCH palette)
+
+```nwui
+new MdChart
+{
+    Label = "Monthly active visitors by platform",
+    Labels = ["Jan", "Feb", "Mar", "Apr", "May", "Jun"],
+    Series =
+    [
+        new("Desktop", [186, 305, 237, 273, 309, 344]),
+        new("Mobile", [80, 160, 120, 190, 210, 240]),
+    ],
+    Type = MdChartType.Area,
+    Curve = MdChartCurve.Smooth,
+    ShowLegend = true,
+}
+```
+
+### Mixed Bar + Line combo chart with custom formatting
+
+```nwui
+new MdChart
+{
+    Label = "Monthly revenue vs target",
+    Labels = ["Q1-1", "Q1-2", "Q1-3", "Q2-1", "Q2-2", "Q2-3"],
+    Series =
+    [
+        new("Revenue ($k)", [42, 58, 51, 69, 74, 88]) { Type = MdChartType.Bar },
+        new("Target ($k)", [45, 52, 55, 64, 70, 80]) { Type = MdChartType.Line },
+    ],
+    ShowDots = true,
+    Format = v => "$" + v.ToString("0") + "k",
+}
+```
+
+### Horizontal bar chart with value labels
+
+```nwui
+new MdChart
+{
+    Label = "Component adoption by category",
+    Labels = ["Data Table", "Buttons", "Navigation", "Dialogs", "Charts"],
+    Series = [new("Installs", [94, 88, 76, 68, 54])],
+    Type = MdChartType.Bar,
+    Horizontal = true,
+    ShowValues = true,
+    Format = v => v.ToString("0") + "%",
+}
+```
+
+### Curve styles & data point dots
+
+```nwui
+new MdChart
+{
+    Labels = ["00:00", "04:00", "08:00", "12:00", "16:00", "20:00"],
+    Series = [new("Edge EU", [120, 95, 310, 480, 440, 290])],
+    Type = MdChartType.Line,
+    Curve = MdChartCurve.Step,
+    ShowDots = true,
+}
+```
+
+### MdSparkline inline KPI trends
+
+```nwui
+new MdSparkline
+{
+    Label = "Active users trend",
+    Values = [8200, 9100, 8800, 10200, 11100, 12480],
+    Type = MdChartType.Area,
+}
+```
+
+## API Reference
+
+### MdChart & MdSparkline Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `Labels` | `Prop<IReadOnlyList<string>>` | `Empty` | Category labels along the primary axis. |
+| `Series` | `Prop<IReadOnlyList<MdChartSeries>>` | `Empty` | Data series rendered with --m3-chart-1..5 tokens. |
+| `Type` | `Prop<MdChartType>` | `Line` | Default series style: Line, Area, or Bar. |
+| `Curve` | `Prop<MdChartCurve>` | `Smooth` | Line interpolation: Smooth, Straight, or Step. |
+| `Stacked` | `Prop<bool>` | `false` | Stacks bars or areas vertically. |
+| `Horizontal` | `Prop<bool>` | `false` | Draws horizontal bars with categories on the Y-axis. |
+| `ShowLegend` | `Prop<bool>` | `true` | Shows interactive legend pills that toggle series visibility. |
+| `Label` | `string?` | `null` | Accessible chart name and screen-reader table caption. |
+| `MdSparkline.Values` | `Prop<double[]>` | `Empty` | Compact axis-free trend values for KPI cards. |
+
+---
+
 # MdDataTable
 
 > Material Design 3 typed data table with templated cells, avatars, status labels, row menus, sorting, filtering, pagination and virtualization.
@@ -2784,6 +3075,22 @@ Columns = [
 ]
 ```
 
+### Reactive items, row selection & controlled pagination
+
+```nwui
+// External reactive Items + RowSelected + controlled CurrentPage:
+new MdDataTable<PlaylistRow>
+{
+    Items = new Prop<IReadOnlyList<PlaylistRow>>(FilteredPlaylists),
+    CurrentPage = playlistPage,
+    PageSize = 4,
+    DefaultSortKey = "tracks",
+    DefaultSortDescending = true,
+    RowSelected = row => selectedIds.Value.Contains(row.Id),
+    Columns = cols,
+}
+```
+
 ## API Reference
 
 ### Column templates and search
@@ -2800,9 +3107,14 @@ Columns = [
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `Items` | `IReadOnlyList<TItem>` | `Empty` | Data rows to display. |
+| `Items` | `Prop<IReadOnlyList<TItem>>` | `Empty` | Static or reactive data rows; updating preserves active sort state. |
 | `MinWidthClass` | `string?` | `null` | Defaults to 11rem per column. Override with a width utility such as min-w-0. |
 | `Columns` | `IReadOnlyList<MdDataColumn<TItem>>` | `Empty` | Column definitions (Key, Header, Value, SortBy, Sortable, Width, Align). |
+| `RowSelected` | `Func<TItem, bool>?` | `null` | Reactive predicate highlighting matching rows with M3 tonal surface and data-selected. |
+| `RowKey` | `Func<TItem, object>?` | `null` | Optional stable identity key selector across reactive Items refreshes. |
+| `CurrentPage` | `Signal<int>?` | `null` | Optional controlled 1-based page signal (e.g. reset to 1 on external filter change). |
+| `DefaultPage` | `int` | `1` | Initial 1-based page when CurrentPage is not provided. |
+| `OnPageChange` | `Action<int>?` | `null` | Callback invoked whenever the active page changes. |
 | `DefaultSortKey` | `string?` | `null` | Optional initial column key to sort by. |
 | `DefaultSortDescending` | `bool` | `false` | Starts DefaultSortKey in descending order when true. |
 | `Filterable` | `bool` | `false` | Shows pill search filter above the table. |
@@ -2813,6 +3125,62 @@ Columns = [
 | `RowHeight` | `int` | `44` | Row height in px used to calculate the virtual window. |
 | `Overscan` | `int` | `4` | Buffer rows rendered above and below the visible viewport. |
 | `EmptyText` | `string` | `"No matching rows."` | Fallback message when filter yields no rows. |
+
+---
+
+# MdDescriptionList
+
+> Semantic Material Design 3 description list (<dl>/<dt>/<dd>) for structured key/value pairs in 1-3 responsive columns.
+
+## Install
+
+```bash
+dotnet nwui add @m3e/mddescriptionlist
+```
+
+- **Registry ID:** `mddescriptionlist`
+- **Live Demo:** https://systemad.github.io/netwasm-m3e/mddescriptionlist
+- **Files:** `MdDescriptionList.nwui`, `MdDescriptionItem.nwui`
+- **NuGet Dependencies:** `NwUi`
+
+## Examples
+
+### Horizontal key/value list
+
+```nwui
+<MdDescriptionList>
+    <MdDescriptionItem Term="Deployment">v0.4.2-m3e</MdDescriptionItem>
+    <MdDescriptionItem Term="Region">eu-north-1 (Stockholm)</MdDescriptionItem>
+    <MdDescriptionItem Term="Status">
+        <MdBadge Variant="tonal">Healthy</MdBadge>
+    </MdDescriptionItem>
+</MdDescriptionList>
+```
+
+### Two-column tonal & stacked layout
+
+```nwui
+<MdDescriptionList Columns="@(2)" Layout="stacked" Variant="tonal" Dense="@(true)">
+    <MdDescriptionItem Term="Owner">Systemad</MdDescriptionItem>
+    <MdDescriptionItem Term="License">MIT</MdDescriptionItem>
+    <MdDescriptionItem Term="Repository">github.com/Systemad/netwasm-m3e</MdDescriptionItem>
+    <MdDescriptionItem Term="Bundle">AOT WebAssembly · Zero JS</MdDescriptionItem>
+</MdDescriptionList>
+```
+
+## API Reference
+
+### MdDescriptionList & MdDescriptionItem Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `Columns` | `int` | `1` | Responsive grid columns on sm+ viewports: 1, 2, or 3. |
+| `Layout` | `string` | `horizontal` | Item arrangement: horizontal (side-by-side on sm+) or stacked. |
+| `Variant` | `string` | `plain` | Surface style: plain or tonal (M3 surface-container-low). |
+| `Dense` | `bool` | `false` | Reduces vertical item padding. |
+| `Dividers` | `bool` | `true` | Draws subtle M3 outline-variant hairlines between items. |
+| `Term` | `string` | `""` | Term label rendered inside <dt> on MdDescriptionItem. |
+| `TermSlot` | `Slot?` | `null` | Optional rich term content overriding Term. |
 
 ---
 
@@ -2945,6 +3313,118 @@ dotnet nwui add @m3e/mdgrid
 | `XlColSpan` | `int?` | `null` | Column span at xl breakpoint (1..12). |
 | `RowSpan` | `int?` | `null` | Row span (1..6). |
 | `Full` | `bool` | `false` | Spans all columns (col-span-full). |
+
+---
+
+# MdIcon
+
+> Material Design 3 icon wrapper around NwUi.Icons.Icon with semantic M3E tones and size presets.
+
+## Install
+
+```bash
+dotnet nwui add @m3e/mdicon
+```
+
+- **Registry ID:** `mdicon`
+- **Live Demo:** https://systemad.github.io/netwasm-m3e/mdicon
+- **Files:** `MdIcon.nwui`
+- **NuGet Dependencies:** `NwUi`, `NwUi.Icons`
+
+## Examples
+
+### Semantic M3E tones
+
+```nwui
+<MdIcon Of="@Lucide.Sparkles" Tone="primary" />
+<MdIcon Of="@Lucide.Heart" Tone="tertiary" />
+<MdIcon Of="@Lucide.Trash" Tone="error" Label="Delete" />
+```
+
+### Size presets
+
+```nwui
+<MdIcon Of="@Lucide.Star" Size="xs" Tone="primary" />
+<MdIcon Of="@Lucide.Star" Size="sm" Tone="primary" />
+<MdIcon Of="@Lucide.Star" Size="md" Tone="primary" />
+<MdIcon Of="@Lucide.Star" Size="lg" Tone="primary" />
+<MdIcon Of="@Lucide.Star" Size="xl" Tone="primary" />
+```
+
+### Outlined vs Filled
+
+```nwui
+<MdIcon Of="@Lucide.Heart" Tone="error" Filled="@(true)" />
+<MdIcon Of="@Lucide.Star" Tone="primary" Filled="@(true)" />
+<MdIcon Of="@Lucide.Bookmark" Tone="tertiary" Filled="@(true)" />
+```
+
+## API Reference
+
+### MdIcon Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `Of` | `IconData` | `required` | Lucide icon data from NwUi.Icons (AOT-trimmable, no reflection). |
+| `Size` | `string` | `md` | Preset size: xs (16px), sm (20px), md (24px), lg (32px), xl (40px). |
+| `Tone` | `string` | `inherit` | Semantic M3 color role: inherit, primary, secondary, tertiary, error, on-surface, on-surface-variant. |
+| `Filled` | `bool` | `false` | Applies fill-current (best with closed icons such as Heart, Star, Bookmark, Bell). |
+| `Label` | `string?` | `null` | Accessible label (sets role="img" and aria-label). Omit for decorative icons. |
+| `StrokeWidth` | `string` | `2` | SVG stroke width on the 24x24 grid. |
+
+---
+
+# MdImage
+
+> Material Design 3 image with aspect-ratio presets, shape tokens, automatic error recovery, tonal fallback, and optional figure caption.
+
+## Install
+
+```bash
+dotnet nwui add @m3e/mdimage
+```
+
+- **Registry ID:** `mdimage`
+- **Live Demo:** https://systemad.github.io/netwasm-m3e/mdimage
+- **Files:** `MdImage.nwui`
+- **NuGet Dependencies:** `NwUi`
+
+## Examples
+
+### Aspect ratios, M3 shapes & figure caption
+
+```nwui
+<MdImage Src="/hero.webp"
+         Alt="Mountain landscape"
+         AspectRatio="16:9"
+         Shape="lg">
+    <template slot="Caption">16:9 aspect ratio with lg M3 shape.</template>
+</MdImage>
+```
+
+### Fallback & automatic error recovery
+
+```nwui
+<MdImage Src="@(new Prop<string?>(() => imgSrc.Value))"
+         Alt="Recoverable preview image"
+         AspectRatio="16:9"
+         Shape="lg" />
+```
+
+## API Reference
+
+### MdImage Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `Src` | `string?` | `null` | Image URL. Changing Src automatically resets any prior load error. |
+| `Alt` | `string` | `""` | Alternative text (use empty string for decorative images). |
+| `AspectRatio` | `string` | `original` | Aspect ratio preset: original, 1:1, 4:3, 3:2, 16:9, 9:16. |
+| `Shape` | `string` | `md` | M3 shape token: none, xs, sm, md, lg, xl, full. |
+| `ObjectFit` | `string` | `cover` | Image fit: cover, contain, fill, none. |
+| `Loading` | `string` | `lazy` | Native img loading attribute: lazy or eager. |
+| `Fallback` | `Slot?` | `null` | Custom fallback content when Src is missing or fails to load. |
+| `Caption` | `Slot?` | `null` | Optional caption; wraps in semantic <figure> and <figcaption>. |
 
 ---
 

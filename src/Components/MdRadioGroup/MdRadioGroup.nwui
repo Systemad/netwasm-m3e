@@ -18,14 +18,18 @@
     public Signal<string?>? Value { get; set; }
     /// <summary>Initial selected value when uncontrolled.</summary>
     public string? DefaultValue { get; set; }
+    /// <summary>Optional HTML form <c>name</c> shared by radio inputs. Auto-generated when omitted.</summary>
+    public string? Name { get; set; }
     /// <summary>Callback invoked when selection changes.</summary>
     public Action<string?>? OnValueChange { get; set; }
     /// <summary><see cref="MdRadio"/> items.</summary>
     public Slot? ChildContent { get; set; }
 
     private readonly Signal<string?> local = new(null);
+    private string? resolvedName;
     private Signal<string?> Active() => Value ?? local;
     internal string? Selected => Active().Value;
+    internal string GroupName => resolvedName ??= Name ?? UseId("md-radio-group");
 
     partial void OnInit()
     {

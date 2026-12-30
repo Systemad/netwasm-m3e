@@ -3,7 +3,7 @@
   "title": "MdCheckbox",
   "description": "Material Design 3 checkbox supporting checked, unchecked, indeterminate, and error states with 40dp state layer.",
   "files": [
-    "MdCheckbox.nwui"
+    "MdCheckbox.cs"
   ],
   "dependencies": {
     "nuget": [

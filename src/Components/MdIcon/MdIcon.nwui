@@ -1,0 +1,93 @@
+@namespace NetWasm.M3E
+@using NwUi.Icons
+@* Material Design 3 icon wrapper around NwUi.Icons.Icon with M3E size presets and semantic color tones. *@
+<Icon Of="@(Of)"
+      Label="@(Label)"
+      StrokeWidth="@(StrokeWidth)"
+      data-slot="md-icon"
+      data-size="@(NormalizeSize(Size.Value))"
+      data-tone="@(NormalizeTone(Tone.Value))"
+      data-filled="@(Filled.Value ? "true" : null)"
+      class="@(Classes(Size.Value, Tone.Value, Filled.Value))"
+      @attributes="Attributes" />
+
+@prop IconData Of;
+@prop string Size = "md";
+@prop string Tone = "inherit";
+@prop bool Filled = false;
+
+@code {
+    /// <summary>Supported <see cref="Size"/> presets for <see cref="MdIcon"/>.</summary>
+    public static class Sizes
+    {
+        public const string Xs = "xs";
+        public const string Sm = "sm";
+        public const string Md = "md";
+        public const string Lg = "lg";
+        public const string Xl = "xl";
+    }
+
+    /// <summary>Supported semantic <see cref="Tone"/> roles for <see cref="MdIcon"/>.</summary>
+    public static class Tones
+    {
+        public const string Inherit = "inherit";
+        public const string Primary = "primary";
+        public const string Secondary = "secondary";
+        public const string Tertiary = "tertiary";
+        public const string Error = "error";
+        public const string OnSurface = "on-surface";
+        public const string OnSurfaceVariant = "on-surface-variant";
+    }
+
+    /// <summary>Accessible label for meaningful icons. Leave <c>null</c> for decorative icons (<c>aria-hidden="true"</c>).</summary>
+    public string? Label { get; set; }
+
+    /// <summary>SVG stroke width on the 24×24 grid. Defaults to <c>"2"</c>.</summary>
+    public string StrokeWidth { get; set; } = "2";
+
+    /// <summary>Normalizes size to <c>xs</c>, <c>sm</c>, <c>md</c>, <c>lg</c>, or <c>xl</c>.</summary>
+    public static string NormalizeSize(string? size) => size switch
+    {
+        "xs" => "xs",
+        "sm" => "sm",
+        "lg" => "lg",
+        "xl" => "xl",
+        _ => "md",
+    };
+
+    /// <summary>Normalizes semantic tone role.</summary>
+    public static string NormalizeTone(string? tone) => tone switch
+    {
+        "primary" => "primary",
+        "secondary" => "secondary",
+        "tertiary" => "tertiary",
+        "error" => "error",
+        "on-surface" => "on-surface",
+        "on-surface-variant" => "on-surface-variant",
+        _ => "inherit",
+    };
+
+    /// <summary>Computes M3 icon size, tone, and optional fill classes.</summary>
+    public static string Classes(string? size = "md", string? tone = "inherit", bool filled = false)
+    {
+        var sz = NormalizeSize(size) switch
+        {
+            "xs" => "size-4",
+            "sm" => "size-5",
+            "lg" => "size-8",
+            "xl" => "size-10",
+            _ => "size-6",
+        };
+        var clr = NormalizeTone(tone) switch
+        {
+            "primary" => "text-m3-primary",
+            "secondary" => "text-m3-secondary",
+            "tertiary" => "text-m3-tertiary",
+            "error" => "text-m3-error",
+            "on-surface" => "text-m3-on-surface",
+            "on-surface-variant" => "text-m3-on-surface-variant",
+            _ => "text-current",
+        };
+        return "inline-block shrink-0 " + sz + " " + clr + (filled ? " fill-current" : "");
+    }
+}

@@ -282,6 +282,25 @@ public sealed class MdTheme
             Var("--m3-on-surface-variant", onSurfVarL, nvC, nHue);
             Var("--m3-outline", outlineL, nvC, nHue);
             Var("--m3-outline-variant", outlineVarL, nvC * 8 / 10, nHue);
+
+            if (v == "monochrome")
+            {
+                Var("--m3-chart-1", 340, 0, nHue);
+                Var("--m3-chart-2", 460, 0, nHue);
+                Var("--m3-chart-3", 580, 0, nHue);
+                Var("--m3-chart-4", 700, 0, nHue);
+                Var("--m3-chart-5", 240, 0, nHue);
+            }
+            else
+            {
+                var cc = Math.Clamp(Math.Max(pC, 110), 95, 165);
+                Var("--m3-chart-1", 490 - boost * 35, cc, pHue);
+                Var("--m3-chart-2", 540 - boost * 35, Math.Max(tC, 105), tHue);
+                Var("--m3-chart-3", 520 - boost * 35, cc * 82 / 100, (pHue + 120) % 360);
+                Var("--m3-chart-4", 560 - boost * 35, cc * 86 / 100, (pHue + 215) % 360);
+                Var("--m3-chart-5", 460 - boost * 35, cc * 80 / 100, (pHue + 285) % 360);
+            }
+            Var("--m3-chart-grid", outlineVarL, nvC * 8 / 10, nHue);
         }
         else
         {
@@ -327,6 +346,25 @@ public sealed class MdTheme
             Var("--m3-on-surface-variant", onSurfVarL, nvC * 9 / 10, nHue);
             Var("--m3-outline", outlineL, nvC * 9 / 10, nHue);
             Var("--m3-outline-variant", outlineVarL, nvC * 9 / 10, nHue);
+
+            if (v == "monochrome")
+            {
+                Var("--m3-chart-1", 860, 0, nHue);
+                Var("--m3-chart-2", 740, 0, nHue);
+                Var("--m3-chart-3", 620, 0, nHue);
+                Var("--m3-chart-4", 500, 0, nHue);
+                Var("--m3-chart-5", 930, 0, nHue);
+            }
+            else
+            {
+                var cc = Math.Clamp(Math.Max(pC * 75 / 100, 95), 85, 130);
+                Var("--m3-chart-1", 780 + boost * 40, cc, pHue);
+                Var("--m3-chart-2", 790 + boost * 40, Math.Max(tC * 78 / 100, 90), tHue);
+                Var("--m3-chart-3", 770 + boost * 40, cc * 85 / 100, (pHue + 120) % 360);
+                Var("--m3-chart-4", 810 + boost * 40, cc * 88 / 100, (pHue + 215) % 360);
+                Var("--m3-chart-5", 740 + boost * 40, cc * 82 / 100, (pHue + 285) % 360);
+            }
+            Var("--m3-chart-grid", outlineVarL, nvC * 9 / 10, nHue);
         }
 
         return sb.ToString();

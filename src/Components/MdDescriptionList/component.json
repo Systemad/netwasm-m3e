@@ -1,0 +1,15 @@
+{
+  "name": "mddescriptionlist",
+  "title": "MdDescriptionList",
+  "description": "Semantic Material Design 3 description list (<dl>/<dt>/<dd>) for structured key/value pairs in 1-3 responsive columns.",
+  "files": [
+    "MdDescriptionList.nwui",
+    "MdDescriptionItem.nwui"
+  ],
+  "dependencies": {
+    "nuget": [
+      "NwUi"
+    ]
+  },
+  "registryDependencies": []
+}

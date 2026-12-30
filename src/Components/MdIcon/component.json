@@ -1,0 +1,15 @@
+{
+  "name": "mdicon",
+  "title": "MdIcon",
+  "description": "Material Design 3 icon wrapper around NwUi.Icons.Icon with semantic M3E tones and size presets.",
+  "files": [
+    "MdIcon.nwui"
+  ],
+  "dependencies": {
+    "nuget": [
+      "NwUi",
+      "NwUi.Icons"
+    ]
+  },
+  "registryDependencies": []
+}

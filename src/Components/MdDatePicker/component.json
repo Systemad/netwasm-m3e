@@ -1,0 +1,20 @@
+{
+  "name": "mddatepicker",
+  "title": "MdDatePicker",
+  "description": "Material Design 3 Expressive Date, Date Range, and DateTime pickers powered by NwUi.Primitives.Popover, MdCalendar, and MdTimeField.",
+  "files": [
+    "MdDatePicker.cs"
+  ],
+  "dependencies": {
+    "nuget": [
+      "NwUi",
+      "NwUi.Primitives",
+      "NwUi.Icons"
+    ]
+  },
+  "registryDependencies": [
+    "mdcalendar",
+    "mdtextfield",
+    "mdtimefield"
+  ]
+}

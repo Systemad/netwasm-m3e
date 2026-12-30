@@ -1,6 +1,6 @@
 # NetWasm M3E — Guide for Agents
 
-NetWasm M3E is a pure **Material Design 3 Expressive** component library (55 components) and `NetWasm.UI.Kit` source registry for **NetWasm.UI** (`NwUi` 0.24.0), compiled from C# to WebAssembly with Tailwind CSS v4 and zero component JavaScript.
+NetWasm M3E is a pure **Material Design 3 Expressive** component library (62 components) and `NetWasm.UI.Kit` source registry for **NetWasm.UI** (`NwUi` 0.24.0), compiled from C# to WebAssembly with Tailwind CSS v4 and zero component JavaScript.
 
 ## Setup & Installing Components
 

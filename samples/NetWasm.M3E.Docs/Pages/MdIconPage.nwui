@@ -1,0 +1,90 @@
+@namespace NetWasm.M3E.Docs.Pages
+@using NwUi.Icons
+@using NetWasm.M3E
+@using NetWasm.M3E.Docs.Shared
+<DocPage RegistryName="mdicon" Title="Icon">
+    <Example Title="Semantic M3E tones" Source="@TonesSource">
+        <div class="flex flex-wrap items-center gap-6">
+            <div class="flex flex-col items-center gap-1.5">
+                <MdIcon Of="@Lucide.Sparkles" Tone="primary" />
+                <span class="text-xs text-m3-on-surface-variant">primary</span>
+            </div>
+            <div class="flex flex-col items-center gap-1.5">
+                <MdIcon Of="@Lucide.Compass" Tone="secondary" />
+                <span class="text-xs text-m3-on-surface-variant">secondary</span>
+            </div>
+            <div class="flex flex-col items-center gap-1.5">
+                <MdIcon Of="@Lucide.Heart" Tone="tertiary" />
+                <span class="text-xs text-m3-on-surface-variant">tertiary</span>
+            </div>
+            <div class="flex flex-col items-center gap-1.5">
+                <MdIcon Of="@Lucide.Trash" Tone="error" Label="Delete" />
+                <span class="text-xs text-m3-on-surface-variant">error</span>
+            </div>
+            <div class="flex flex-col items-center gap-1.5">
+                <MdIcon Of="@Lucide.Bell" Tone="on-surface" />
+                <span class="text-xs text-m3-on-surface-variant">on-surface</span>
+            </div>
+            <div class="flex flex-col items-center gap-1.5">
+                <MdIcon Of="@Lucide.Settings" Tone="on-surface-variant" />
+                <span class="text-xs text-m3-on-surface-variant">on-surface-variant</span>
+            </div>
+        </div>
+    </Example>
+
+    <Example Title="Size presets" Source="@SizesSource">
+        <div class="flex flex-wrap items-end gap-6">
+            <MdIcon Of="@Lucide.Star" Size="xs" Tone="primary" />
+            <MdIcon Of="@Lucide.Star" Size="sm" Tone="primary" />
+            <MdIcon Of="@Lucide.Star" Size="md" Tone="primary" />
+            <MdIcon Of="@Lucide.Star" Size="lg" Tone="primary" />
+            <MdIcon Of="@Lucide.Star" Size="xl" Tone="primary" />
+        </div>
+    </Example>
+
+    <Example Title="Outlined vs Filled" Source="@FilledSource">
+        <div class="flex flex-wrap items-center gap-6">
+            <MdIcon Of="@Lucide.Heart" Tone="error" />
+            <MdIcon Of="@Lucide.Heart" Tone="error" Filled="@(true)" />
+            <MdIcon Of="@Lucide.Star" Tone="primary" />
+            <MdIcon Of="@Lucide.Star" Tone="primary" Filled="@(true)" />
+            <MdIcon Of="@Lucide.Bookmark" Tone="tertiary" />
+            <MdIcon Of="@Lucide.Bookmark" Tone="tertiary" Filled="@(true)" />
+            <MdIcon Of="@Lucide.Bell" Tone="secondary" />
+            <MdIcon Of="@Lucide.Bell" Tone="secondary" Filled="@(true)" />
+        </div>
+    </Example>
+
+    <ApiTable Title="MdIcon Props" Rows="@Props" />
+</DocPage>
+
+@code {
+    private static readonly ApiTable.ApiRow[] Props =
+    [
+        new("Of", "IconData", "required", "Lucide icon data from NwUi.Icons (AOT-trimmable, no reflection)."),
+        new("Size", "string", "md", "Preset size: xs (16px), sm (20px), md (24px), lg (32px), xl (40px)."),
+        new("Tone", "string", "inherit", "Semantic M3 color role: inherit, primary, secondary, tertiary, error, on-surface, on-surface-variant."),
+        new("Filled", "bool", "false", "Applies fill-current (best with closed icons such as Heart, Star, Bookmark, Bell)."),
+        new("Label", "string?", "null", "Accessible label (sets role=\"img\" and aria-label). Omit for decorative icons."),
+        new("StrokeWidth", "string", "2", "SVG stroke width on the 24x24 grid."),
+    ];
+
+    private const string TonesSource = """
+        <MdIcon Of="@Lucide.Sparkles" Tone="primary" />
+        <MdIcon Of="@Lucide.Heart" Tone="tertiary" />
+        <MdIcon Of="@Lucide.Trash" Tone="error" Label="Delete" />
+        """;
+
+    private const string SizesSource = """
+        <MdIcon Of="@Lucide.Star" Size="xs" Tone="primary" />
+        <MdIcon Of="@Lucide.Star" Size="sm" Tone="primary" />
+        <MdIcon Of="@Lucide.Star" Size="md" Tone="primary" />
+        <MdIcon Of="@Lucide.Star" Size="lg" Tone="primary" />
+        <MdIcon Of="@Lucide.Star" Size="xl" Tone="primary" />
+        """;
+    private const string FilledSource = """
+        <MdIcon Of="@Lucide.Heart" Tone="error" Filled="@(true)" />
+        <MdIcon Of="@Lucide.Star" Tone="primary" Filled="@(true)" />
+        <MdIcon Of="@Lucide.Bookmark" Tone="tertiary" Filled="@(true)" />
+        """;
+}

@@ -83,18 +83,20 @@ public sealed class M3ComponentsTests
         });
 
         var sw = view.Find("[data-slot=md-switch]");
+        await Assert.That(sw.Tag).IsEqualTo("input");
+        await Assert.That(sw.GetAttribute("type")).IsEqualTo("checkbox");
         await Assert.That(sw.GetAttribute("role")).IsEqualTo("switch");
         await Assert.That(sw.GetAttribute("aria-checked")).IsEqualTo("false");
         await Assert.That(sw.GetAttribute("data-state")).IsEqualTo("unchecked");
 
-        view.Click(sw);
+        view.Dispatch(sw, new DomEvent("change", isChecked: true));
         await Assert.That(isChecked.Value).IsTrue();
         await Assert.That(changes).IsEqualTo(1);
         await Assert.That(sw.GetAttribute("aria-checked")).IsEqualTo("true");
         await Assert.That(sw.GetAttribute("data-state")).IsEqualTo("checked");
 
         disabled.Value = true;
-        view.Click(sw);
+        view.Dispatch(sw, new DomEvent("change", isChecked: false));
         await Assert.That(isChecked.Value).IsTrue();
         await Assert.That(changes).IsEqualTo(1);
     }
@@ -163,10 +165,18 @@ public sealed class M3ComponentsTests
                 new MdTabPanel { Value = "b", ChildContent = new Slot("Panel B") })),
         });
 
-        await Assert.That(view.Find("[data-slot=md-tab-panel]").Text).IsEqualTo("Panel A");
-        view.Click(view.FindAll("[data-slot=md-tab]")[1]);
+        var panels = view.FindAll("[data-slot=md-tab-panel]");
+        await Assert.That(panels[0].GetAttribute("hidden")).IsNull();
+        await Assert.That(panels[1].GetAttribute("hidden")).IsNotNull();
+        var tabs = view.FindAll("[data-slot=md-tab]");
+        await Assert.That(tabs[0].GetAttribute("aria-controls")).IsEqualTo(panels[0].GetAttribute("id"));
+        view.Click(tabs[1]);
         await Assert.That(value.Value).IsEqualTo("b");
-        await Assert.That(view.Find("[data-slot=md-tab-panel]").Text).IsEqualTo("Panel B");
+        await Assert.That(panels[0].GetAttribute("hidden")).IsNotNull();
+        await Assert.That(panels[1].GetAttribute("hidden")).IsNull();
+        // Roving arrow-key navigation from NwUi.Primitives.Tabs:
+        view.KeyDown(tabs[1], "ArrowLeft");
+        await Assert.That(value.Value).IsEqualTo("a");
     }
 
     [Test]

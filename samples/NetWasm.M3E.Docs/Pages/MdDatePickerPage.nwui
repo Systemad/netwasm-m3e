@@ -1,0 +1,102 @@
+@namespace NetWasm.M3E.Docs.Pages
+@using System
+@using NetWasm.M3E
+@using NetWasm.M3E.Docs.Shared
+<DocPage RegistryName="mddatepicker" Title="Date Picker">
+    <Example Title="Date, Date Range & DateTime pickers (M3E Popover)" Source="@AllSource">
+        <div class="grid w-full max-w-2xl grid-cols-1 gap-4 sm:grid-cols-2">
+            @render(SingleDateSlot)
+            @render(RangeDateSlot)
+            <div class="sm:col-span-2">
+                @render(DateTimeSlot)
+            </div>
+        </div>
+    </Example>
+
+    <Example Title="Filled variant, dropdowns & validation states" Source="@StatesSource">
+        <div class="grid w-full max-w-2xl grid-cols-1 gap-4 sm:grid-cols-2">
+            @render(FilledDateSlot)
+            @render(ErrorDateSlot)
+        </div>
+    </Example>
+
+    <ApiTable Title="MdDatePicker, MdDateRangePicker & MdDateTimePicker Props" Rows="@Props" />
+</DocPage>
+
+@code {
+    private readonly Signal<DateTime?> singleDate = new(new DateTime(2026, 6, 15));
+    private readonly Signal<MdDateRange?> dateRange = new(new MdDateRange(new DateTime(2026, 6, 10), new DateTime(2026, 6, 18)));
+    private readonly Signal<DateTime?> dateTime = new(new DateTime(2026, 6, 15, 14, 30, 0));
+
+    private Slot SingleDateSlot => new(() => new MdDatePicker
+    {
+        Label = "Release date",
+        Value = singleDate,
+        Clearable = true,
+        Dropdowns = true,
+        Today = new DateTime(2026, 6, 15),
+    }.Render());
+
+    private Slot RangeDateSlot => new(() => new MdDateRangePicker
+    {
+        Label = "Sprint window",
+        Value = dateRange,
+        Clearable = true,
+        Today = new DateTime(2026, 6, 15),
+    }.Render());
+
+    private Slot DateTimeSlot => new(() => new MdDateTimePicker
+    {
+        Label = "Deployment window (Date & Time)",
+        Value = dateTime,
+        Clearable = true,
+        Step = 900,
+        Today = new DateTime(2026, 6, 15),
+        SupportingText = "Combines MdCalendar and M3E hour/minute columns in one popover",
+    }.Render());
+
+    private static readonly Slot FilledDateSlot = new(() => new MdDatePicker
+    {
+        Variant = "filled",
+        Label = "Date of birth",
+        Dropdowns = true,
+        Placeholder = "Select a date",
+    }.Render());
+
+    private static readonly Slot ErrorDateSlot = new(() => new MdDatePicker
+    {
+        Label = "Invoice due date",
+        Error = true,
+        SupportingText = "Due date is required",
+    }.Render());
+
+    private static readonly ApiTable.ApiRow[] Props =
+    [
+        new("Value", "Signal<DateTime?>? / Signal<MdDateRange?>?", "null", "Controlled date, date range, or date+time signal."),
+        new("Field", "Field<DateTime?>? / Field<MdDateRange?>?", "null", "Optional NetWasm.UI.Forms field binding."),
+        new("Variant", "string", "outlined", "Trigger field style: outlined or filled."),
+        new("Label", "string?", "null", "Visible field label inside the trigger."),
+        new("Placeholder", "string", "\"Pick a date\"", "Placeholder text when no value is selected."),
+        new("Clearable", "bool", "false", "Shows a Clear action inside the popover."),
+        new("Dropdowns", "bool", "false", "Shows month and year select dropdowns in the calendar."),
+        new("Use24Hour", "bool", "true", "MdDateTimePicker: 24-hour (default) or 12-hour AM/PM clock."),
+        new("Step", "int?", "300", "MdDateTimePicker: minute granularity in seconds (e.g. 900 = 15 min)."),
+        new("Min / Max", "Prop<DateTime?>", "null", "Earliest and latest selectable dates."),
+    ];
+
+    private const string AllSource = """
+        // Single date
+        new MdDatePicker { Label = "Release date", Value = singleDate, Clearable = true, Dropdowns = true }
+
+        // Date range
+        new MdDateRangePicker { Label = "Sprint window", Value = dateRange, Clearable = true }
+
+        // Date + Time
+        new MdDateTimePicker { Label = "Deployment window", Value = dateTime, Step = 900, Clearable = true }
+        """;
+
+    private const string StatesSource = """
+        new MdDatePicker { Variant = "filled", Label = "Date of birth", Dropdowns = true }
+        new MdDatePicker { Label = "Invoice due date", Error = true, SupportingText = "Due date is required" }
+        """;
+}

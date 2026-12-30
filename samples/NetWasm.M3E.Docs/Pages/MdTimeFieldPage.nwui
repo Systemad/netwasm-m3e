@@ -1,0 +1,74 @@
+@namespace NetWasm.M3E.Docs.Pages
+@using NetWasm.M3E
+@using NetWasm.M3E.Docs.Shared
+<DocPage RegistryName="mdtimefield" Title="Time Field">
+    <Example Title="M3E Popover time pickers (24-hour & 12-hour AM/PM)" Source="@BasicSource">
+        <div class="grid w-full max-w-xl grid-cols-1 gap-4 sm:grid-cols-2">
+            <MdTimeField Label="Standup time (24h)"
+                         Value="@standup"
+                         Min="08:00"
+                         Max="18:00"
+                         Step="@(900)"
+                         Clearable="@(true)"
+                         SupportingText="15-min steps, 08:00–18:00" />
+            <MdTimeField Variant="filled"
+                         Label="Reminder (12h AM/PM)"
+                         DefaultValue="14:30"
+                         Use24Hour="@(false)"
+                         Step="@(300)"
+                         Clearable="@(true)"
+                         SupportingText="5-min steps with AM/PM" />
+        </div>
+    </Example>
+
+    <Example Title="Error & disabled states" Source="@StatesSource">
+        <div class="grid w-full max-w-xl grid-cols-1 gap-4 sm:grid-cols-2">
+            <MdTimeField Label="Deadline"
+                         DefaultValue="23:30"
+                         Error="@(true)"
+                         SupportingText="Must be before 22:00" />
+            <MdTimeField Label="Locked schedule"
+                         DefaultValue="09:00"
+                         Disabled="@(true)" />
+        </div>
+    </Example>
+
+    <ApiTable Title="MdTimeField Props" Rows="@Props" />
+</DocPage>
+
+@code {
+    private readonly Signal<string> standup = new("09:30");
+
+    private static readonly ApiTable.ApiRow[] Props =
+    [
+        new("Value", "Signal<string>?", "null", "Controlled normalized time string (\"HH:mm\")."),
+        new("Field", "Field<string>?", "null", "Optional NetWasm.UI.Forms string field binding."),
+        new("DefaultValue", "string", "\"\"", "Initial time value when uncontrolled."),
+        new("OnValueChange", "Action<string>?", "null", "Callback invoked when the selected time changes."),
+        new("Use24Hour", "bool", "true", "24-hour clock when true, or 12-hour clock with AM/PM when false."),
+        new("Min / Max", "string?", "null", "Minimum and maximum selectable time in \"HH:mm\" format."),
+        new("Step", "int?", "300", "Minute granularity in seconds (e.g. 900 for 15 minutes)."),
+        new("Variant", "string", "outlined", "Trigger field style: outlined or filled."),
+        new("ShowClockIcon", "bool", "true", "Displays a leading clock icon inside the trigger."),
+        new("Clearable", "bool", "false", "Shows a Clear action inside the popover."),
+    ];
+
+    private const string BasicSource = """
+        <MdTimeField Label="Standup time (24h)"
+                     Value="@standup"
+                     Min="08:00"
+                     Max="18:00"
+                     Step="@(900)"
+                     Clearable="@(true)" />
+
+        <MdTimeField Variant="filled"
+                     Label="Reminder (12h AM/PM)"
+                     DefaultValue="14:30"
+                     Use24Hour="@(false)" />
+        """;
+
+    private const string StatesSource = """
+        <MdTimeField Label="Deadline" DefaultValue="23:30" Error="@(true)" SupportingText="Must be before 22:00" />
+        <MdTimeField Label="Locked schedule" DefaultValue="09:00" Disabled="@(true)" />
+        """;
+}

@@ -36,6 +36,17 @@ dotnet nwui add @m3e/mdtextfield
 </div>
 ```
 
+### Native time input
+
+```nwui
+<MdTextField Type="time"
+             Label="Start time"
+             DefaultValue="09:00"
+             min="08:00"
+             max="18:00"
+             step="900" />
+```
+
 ## API Reference
 
 ### MdTextField Props

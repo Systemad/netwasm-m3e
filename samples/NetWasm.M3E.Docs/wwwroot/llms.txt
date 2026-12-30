@@ -7,7 +7,7 @@ Read the guide first. In an app with `@m3e` registered, `dotnet nwui view @m3e/<
 ## Guide & Reference
 
 - [Guide for Agents](https://systemad.github.io/netwasm-m3e/guide.md): Setup, `--m3-*` styling rules, RTL logical properties, `.nwui` syntax, pitfalls, and `dotnet nwui mcp` usage.
-- [Complete Reference (llms-full.txt)](https://systemad.github.io/netwasm-m3e/llms-full.txt): Single concatenated Markdown file containing the guide, API tables, and `.nwui` examples for all 55 components.
+- [Complete Reference (llms-full.txt)](https://systemad.github.io/netwasm-m3e/llms-full.txt): Single concatenated Markdown file containing the guide, API tables, and `.nwui` examples for all 62 components.
 - [NetWasm.UI Framework (llms.txt)](https://matengo.github.io/NetWasm.UI/llms.txt): Upstream documentation for the underlying NetWasm.UI reactive framework.
 - [Dynamic Theme & Tokens](https://systemad.github.io/netwasm-m3e/llms/mdtheme.md): Pure C# Material Design 3 Expressive dynamic color generator supporting all 9 scheme variants and 3 contrast levels.
 
@@ -21,8 +21,10 @@ Read the guide first. In an app with `@m3e` registered, `dotnet nwui view @m3e/<
 
 ## Inputs & Selection
 
+- [MdCalendar (Calendar)](https://systemad.github.io/netwasm-m3e/llms/mdcalendar.md): Material Design 3 Expressive calendar and range calendar with full keyboard navigation, month/year dropdowns, week numbers, and RTL support.
 - [MdCheckbox (Checkbox)](https://systemad.github.io/netwasm-m3e/llms/mdcheckbox.md): Material Design 3 checkbox supporting checked, unchecked, indeterminate, and error states with 40dp state layer.
 - [MdChip (Chip)](https://systemad.github.io/netwasm-m3e/llms/mdchip.md): Material Design 3 assist, filter, input, and suggestion chip with selection checkmark, elevated variant, and dismiss action.
+- [MdDatePicker (Date Picker)](https://systemad.github.io/netwasm-m3e/llms/mddatepicker.md): Material Design 3 Expressive Date, Date Range, and DateTime pickers powered by NwUi.Primitives.Popover, MdCalendar, and MdTimeField.
 - [MdLabel (Label)](https://systemad.github.io/netwasm-m3e/llms/mdlabel.md): Accessible Material Design 3 standalone form label with For binding, Required indicator, Error state, Disabled state, and Size presets.
 - [MdRadioGroup (Radio Group)](https://systemad.github.io/netwasm-m3e/llms/mdradiogroup.md): Material Design 3 radio group and radio items with spring-scaled inner dot and 40dp state layer.
 - [MdSearchBar (Search Bar)](https://systemad.github.io/netwasm-m3e/llms/mdsearchbar.md): Material Design 3 Expressive pill search bar and filterable results view powered by NwUi.Primitives Command.
@@ -30,6 +32,7 @@ Read the guide first. In an app with `@m3e` registered, `dotnet nwui view @m3e/<
 - [MdSlider (Slider)](https://systemad.github.io/netwasm-m3e/llms/mdslider.md): Material Design 3 Expressive slider with thick active/inactive tracks, 4dp handle gap, vertical pill handle, and end stop dot.
 - [MdSwitch (Switch)](https://systemad.github.io/netwasm-m3e/llms/mdswitch.md): Material Design 3 Expressive binary switch with 52x32 track, spring-animated 16dp/24dp/28dp handle, and optional selection icons.
 - [MdTextField (Text Field)](https://systemad.github.io/netwasm-m3e/llms/mdtextfield.md): Material Design 3 filled and outlined text field with label, supporting/error text, and reactive value binding.
+- [MdTimeField (Time Field)](https://systemad.github.io/netwasm-m3e/llms/mdtimefield.md): Material Design 3 Expressive time field powered by NwUi.Primitives.Popover with scrollable hour/minute selector and 12h/24h support.
 
 ## Navigation & Shell
 
@@ -68,9 +71,13 @@ Read the guide first. In an app with `@m3e` registered, `dotnet nwui view @m3e/<
 - [MdCard (Card)](https://systemad.github.io/netwasm-m3e/llms/mdcard.md): Material Design 3 card and clickable card containers with elevated, filled, and outlined surface-container variants and M3 corner tokens.
 - [MdCarousel (Carousel)](https://systemad.github.io/netwasm-m3e/llms/mdcarousel.md): Material Design 3 Expressive snap-scrolling multi-browse and hero carousel with rounded-m3-xl slides.
 - [MdCenter (Center)](https://systemad.github.io/netwasm-m3e/llms/mdcenter.md): Layout primitive that centers its children along both axes with optional inline, full-width, and full-height modes.
+- [MdChart (Chart)](https://systemad.github.io/netwasm-m3e/llms/mdchart.md): Pure C# SVG Material Design 3 Expressive charts (Line, Area, Bar) and MdSparkline with dynamic M3E OKLCH colors, interactive tooltips, legends, keyboard navigation, and accessible screen-reader tables.
 - [MdDataTable (Data Table)](https://systemad.github.io/netwasm-m3e/llms/mddatatable.md): Material Design 3 typed data table with templated cells, avatars, status labels, row menus, sorting, filtering, pagination and virtualization.
+- [MdDescriptionList (Description List)](https://systemad.github.io/netwasm-m3e/llms/mddescriptionlist.md): Semantic Material Design 3 description list (<dl>/<dt>/<dd>) for structured key/value pairs in 1-3 responsive columns.
 - [MdDivider (Divider)](https://systemad.github.io/netwasm-m3e/llms/mddivider.md): Material Design 3 horizontal, vertical, and inset divider styled with outline-variant.
 - [MdGrid (Grid)](https://systemad.github.io/netwasm-m3e/llms/mdgrid.md): Responsive typed CSS grid layout wrapper (MdGrid and MdGridItem) with column counts, spans, gaps, and alignment.
+- [MdIcon (Icon)](https://systemad.github.io/netwasm-m3e/llms/mdicon.md): Material Design 3 icon wrapper around NwUi.Icons.Icon with semantic M3E tones and size presets.
+- [MdImage (Image)](https://systemad.github.io/netwasm-m3e/llms/mdimage.md): Material Design 3 image with aspect-ratio presets, shape tokens, automatic error recovery, tonal fallback, and optional figure caption.
 - [MdList (List)](https://systemad.github.io/netwasm-m3e/llms/mdlist.md): Material Design 3 list container and list item with headline, supporting text, leading, and trailing slots.
 - [MdPaginator (Paginator)](https://systemad.github.io/netwasm-m3e/llms/mdpaginator.md): Material Design 3 paginator with item range readout and RTL-aware first/previous/next/last navigation.
 - [MdStack (Stack)](https://systemad.github.io/netwasm-m3e/llms/mdstack.md): 1D flex layout primitives (MdStack, MdHStack, MdVStack, MdStackItem, MdSpacer) with typed gap scale, alignment, justification, and wrapping.

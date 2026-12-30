@@ -10,7 +10,7 @@ dotnet nwui add @m3e/mdcheckbox
 
 - **Registry ID:** `mdcheckbox`
 - **Live Demo:** https://systemad.github.io/netwasm-m3e/mdcheckbox
-- **Files:** `MdCheckbox.nwui`
+- **Files:** `MdCheckbox.cs`
 - **NuGet Dependencies:** `NwUi`
 
 ## Examples

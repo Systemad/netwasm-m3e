@@ -1,0 +1,17 @@
+{
+  "name": "mdtimefield",
+  "title": "MdTimeField",
+  "description": "Material Design 3 Expressive time field powered by NwUi.Primitives.Popover with scrollable hour/minute selector and 12h/24h support.",
+  "files": [
+    "MdTimeField.cs"
+  ],
+  "dependencies": {
+    "nuget": [
+      "NwUi",
+      "NwUi.Primitives"
+    ]
+  },
+  "registryDependencies": [
+    "mdtextfield"
+  ]
+}

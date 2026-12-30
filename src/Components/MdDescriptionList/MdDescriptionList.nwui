@@ -1,0 +1,51 @@
+@namespace NetWasm.M3E
+@* Semantic Material Design 3 description list (<dl>) for structured key/value pairs in 1, 2, or 3 responsive columns. *@
+<dl data-slot="md-description-list"
+    data-variant="@(NormalizeVariant(Variant.Value))"
+    data-layout="@(NormalizeLayout(Layout.Value))"
+    data-columns="@(NormalizeColumns(Columns.Value).ToString())"
+    class="@(Classes(Columns.Value, Variant.Value))"
+    @attributes="Attributes">@render(ChildContent)</dl>
+
+@prop int Columns = 1;
+@prop string Layout = "horizontal";
+@prop string Variant = "plain";
+@prop bool Dense = false;
+@prop bool Dividers = true;
+
+@code {
+    internal static readonly Context<MdDescriptionList?> Current = new("NetWasm.M3E.MdDescriptionList", null);
+
+    /// <summary><see cref="MdDescriptionItem"/> children.</summary>
+    public Slot? ChildContent { get; set; }
+
+    internal string CurrentLayout => NormalizeLayout(Layout.Value);
+    internal bool IsDense => Dense.Value;
+    internal bool HasDividers => Dividers.Value;
+
+    partial void OnInit() => Provide(Current, this);
+
+    /// <summary>Normalizes columns to 1, 2, or 3.</summary>
+    public static int NormalizeColumns(int cols) => cols switch { 2 => 2, 3 => 3, _ => 1 };
+
+    /// <summary>Normalizes layout to <c>horizontal</c> or <c>stacked</c>.</summary>
+    public static string NormalizeLayout(string? layout) => layout == "stacked" ? "stacked" : "horizontal";
+
+    /// <summary>Normalizes variant to <c>plain</c> or <c>tonal</c>.</summary>
+    public static string NormalizeVariant(string? variant) => variant == "tonal" ? "tonal" : "plain";
+
+    /// <summary>Computes M3 description list container classes.</summary>
+    public static string Classes(int columns = 1, string? variant = "plain")
+    {
+        var grid = NormalizeColumns(columns) switch
+        {
+            2 => "sm:grid-cols-2 sm:[&>:nth-child(-n+2)]:border-t-0",
+            3 => "sm:grid-cols-3 sm:[&>:nth-child(-n+3)]:border-t-0",
+            _ => "grid-cols-1",
+        };
+        var surface = NormalizeVariant(variant) == "tonal"
+            ? "rounded-m3-lg border border-m3-outline-variant/60 bg-m3-surface-container-low px-4 py-1"
+            : "";
+        return "m-0 grid w-full gap-x-8 text-sm " + grid + (surface.Length > 0 ? " " + surface : "");
+    }
+}

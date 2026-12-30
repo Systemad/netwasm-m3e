@@ -1,0 +1,62 @@
+@namespace NetWasm.M3E.Docs.Pages
+@using NetWasm.M3E
+@using NetWasm.M3E.Docs.Shared
+<DocPage RegistryName="mddescriptionlist" Title="Description List">
+    <Example Title="Horizontal key/value list" Source="@BasicSource">
+        <div class="w-full max-w-xl">
+            <MdDescriptionList>
+                <MdDescriptionItem Term="Deployment">v0.4.2-m3e</MdDescriptionItem>
+                <MdDescriptionItem Term="Region">eu-north-1 (Stockholm)</MdDescriptionItem>
+                <MdDescriptionItem Term="Runtime">NetWasm 0.18.1 · NwUi 0.24.0</MdDescriptionItem>
+                <MdDescriptionItem Term="Status">
+                    <span class="inline-flex rounded-m3-sm bg-m3-primary-container px-2 py-0.5 text-xs font-medium text-m3-on-primary-container">Healthy</span>
+                </MdDescriptionItem>
+            </MdDescriptionList>
+        </div>
+    </Example>
+
+    <Example Title="Two-column tonal & stacked layout" Source="@TonalSource">
+        <div class="w-full max-w-2xl">
+            <MdDescriptionList Columns="@(2)" Layout="stacked" Variant="tonal" Dense="@(true)">
+                <MdDescriptionItem Term="Owner">Systemad</MdDescriptionItem>
+                <MdDescriptionItem Term="License">MIT</MdDescriptionItem>
+                <MdDescriptionItem Term="Repository">github.com/Systemad/netwasm-m3e</MdDescriptionItem>
+                <MdDescriptionItem Term="Bundle">AOT WebAssembly · Zero JS</MdDescriptionItem>
+            </MdDescriptionList>
+        </div>
+    </Example>
+
+    <ApiTable Title="MdDescriptionList & MdDescriptionItem Props" Rows="@Props" />
+</DocPage>
+
+@code {
+    private static readonly ApiTable.ApiRow[] Props =
+    [
+        new("Columns", "int", "1", "Responsive grid columns on sm+ viewports: 1, 2, or 3."),
+        new("Layout", "string", "horizontal", "Item arrangement: horizontal (side-by-side on sm+) or stacked."),
+        new("Variant", "string", "plain", "Surface style: plain or tonal (M3 surface-container-low)."),
+        new("Dense", "bool", "false", "Reduces vertical item padding."),
+        new("Dividers", "bool", "true", "Draws subtle M3 outline-variant hairlines between items."),
+        new("Term", "string", "\"\"", "Term label rendered inside <dt> on MdDescriptionItem."),
+        new("TermSlot", "Slot?", "null", "Optional rich term content overriding Term."),
+    ];
+
+    private const string BasicSource = """
+        <MdDescriptionList>
+            <MdDescriptionItem Term="Deployment">v0.4.2-m3e</MdDescriptionItem>
+            <MdDescriptionItem Term="Region">eu-north-1 (Stockholm)</MdDescriptionItem>
+            <MdDescriptionItem Term="Status">
+                <MdBadge Variant="tonal">Healthy</MdBadge>
+            </MdDescriptionItem>
+        </MdDescriptionList>
+        """;
+
+    private const string TonalSource = """
+        <MdDescriptionList Columns="@(2)" Layout="stacked" Variant="tonal" Dense="@(true)">
+            <MdDescriptionItem Term="Owner">Systemad</MdDescriptionItem>
+            <MdDescriptionItem Term="License">MIT</MdDescriptionItem>
+            <MdDescriptionItem Term="Repository">github.com/Systemad/netwasm-m3e</MdDescriptionItem>
+            <MdDescriptionItem Term="Bundle">AOT WebAssembly · Zero JS</MdDescriptionItem>
+        </MdDescriptionList>
+        """;
+}

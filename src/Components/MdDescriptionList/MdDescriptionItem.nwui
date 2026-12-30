@@ -1,0 +1,42 @@
+@namespace NetWasm.M3E
+@* Single term/value pair (<dt>/<dd>) inside an MdDescriptionList. *@
+<div data-slot="md-description-item"
+     class="@(RowClasses())"
+     @attributes="Attributes">
+    <dt data-slot="md-description-term" class="@(TermClasses())">
+        @if (TermSlot is not null) {
+            <span class="contents">@render(TermSlot)</span>
+        } else {
+            <span>@(Term.Value)</span>
+        }
+    </dt>
+    <dd data-slot="md-description-value" class="m-0 min-w-0 flex-1 break-words text-m3-on-surface">@render(ChildContent)</dd>
+</div>
+
+@prop string Term = "";
+
+@code {
+    /// <summary>Optional rich term content overriding <see cref="Term"/>.</summary>
+    public Slot? TermSlot { get; set; }
+
+    /// <summary>Value content rendered inside <c>&lt;dd&gt;</c>.</summary>
+    public Slot? ChildContent { get; set; }
+
+    private MdDescriptionList? list;
+    partial void OnInit() => list = Use(MdDescriptionList.Current);
+
+    private string RowClasses()
+    {
+        var pad = list?.IsDense == true ? "py-2" : "py-3";
+        var border = list?.HasDividers == false ? "" : " border-t border-m3-outline-variant/60 first:border-t-0";
+        var layout = list?.CurrentLayout == "stacked"
+            ? "flex flex-col gap-1"
+            : "flex flex-col gap-1 sm:flex-row sm:items-baseline sm:gap-4";
+        return layout + " " + pad + border;
+    }
+
+    private string TermClasses() =>
+        list?.CurrentLayout == "stacked"
+            ? "text-xs font-medium text-m3-on-surface-variant"
+            : "shrink-0 font-medium text-m3-on-surface-variant sm:w-36";
+}

@@ -1,0 +1,18 @@
+{
+  "name": "mdcalendar",
+  "title": "MdCalendar",
+  "description": "Material Design 3 Expressive calendar and range calendar with full keyboard navigation, month/year dropdowns, week numbers, and RTL support.",
+  "files": [
+    "MdCalendar.cs",
+    "MdCalendarClock.cs",
+    "MdCalendarGrid.cs",
+    "MdCalendarLanguage.cs"
+  ],
+  "dependencies": {
+    "nuget": [
+      "NwUi",
+      "NwUi.Icons"
+    ]
+  },
+  "registryDependencies": []
+}

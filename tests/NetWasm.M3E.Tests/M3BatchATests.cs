@@ -50,8 +50,10 @@ public sealed class M3BatchATests
         var cb = new Signal<bool>(false);
         using var cbView = TestRenderer.Render(new MdCheckbox { Checked = cb, Attributes = [Attr("aria-label", "Accept")] });
         var box = cbView.Find("[data-slot=md-checkbox]");
+        await Assert.That(box.Tag).IsEqualTo("input");
+        await Assert.That(box.GetAttribute("type")).IsEqualTo("checkbox");
         await Assert.That(box.GetAttribute("aria-checked")).IsEqualTo("false");
-        cbView.Click(box);
+        cbView.Dispatch(box, new DomEvent("change", isChecked: true));
         await Assert.That(cb.Value).IsTrue();
         await Assert.That(box.GetAttribute("aria-checked")).IsEqualTo("true");
         cbView.Dispose();
@@ -64,7 +66,11 @@ public sealed class M3BatchATests
                 new MdRadio { Value = "a", ChildContent = new Slot("A") },
                 new MdRadio { Value = "b", ChildContent = new Slot("B") })),
         });
-        radView.Click(radView.FindAll("[data-slot=md-radio]")[1]);
+        var radios = radView.FindAll("[data-slot=md-radio]");
+        await Assert.That(radios[0].Tag).IsEqualTo("input");
+        await Assert.That(radios[0].GetAttribute("type")).IsEqualTo("radio");
+        await Assert.That(radios[0].GetAttribute("name")).IsEqualTo(radios[1].GetAttribute("name"));
+        radView.Dispatch(radios[1], new DomEvent("change", isChecked: true));
         await Assert.That(radio.Value).IsEqualTo("b");
         radView.Dispose();
 

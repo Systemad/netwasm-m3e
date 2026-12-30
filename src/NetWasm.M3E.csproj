@@ -13,6 +13,7 @@
   <ItemGroup>
     <PackageReference Include="NwUi" Version="0.24.0" />
     <PackageReference Include="NwUi.Primitives" Version="0.24.0" />
+    <PackageReference Include="NwUi.Icons" Version="0.4.0" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Components\registry.json;Components\**\component.json" />

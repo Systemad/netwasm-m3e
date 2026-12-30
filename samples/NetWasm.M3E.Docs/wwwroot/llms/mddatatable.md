@@ -71,6 +71,22 @@ Columns = [
 ]
 ```
 
+### Reactive items, row selection & controlled pagination
+
+```nwui
+// External reactive Items + RowSelected + controlled CurrentPage:
+new MdDataTable<PlaylistRow>
+{
+    Items = new Prop<IReadOnlyList<PlaylistRow>>(FilteredPlaylists),
+    CurrentPage = playlistPage,
+    PageSize = 4,
+    DefaultSortKey = "tracks",
+    DefaultSortDescending = true,
+    RowSelected = row => selectedIds.Value.Contains(row.Id),
+    Columns = cols,
+}
+```
+
 ## API Reference
 
 ### Column templates and search
@@ -87,9 +103,14 @@ Columns = [
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `Items` | `IReadOnlyList<TItem>` | `Empty` | Data rows to display. |
+| `Items` | `Prop<IReadOnlyList<TItem>>` | `Empty` | Static or reactive data rows; updating preserves active sort state. |
 | `MinWidthClass` | `string?` | `null` | Defaults to 11rem per column. Override with a width utility such as min-w-0. |
 | `Columns` | `IReadOnlyList<MdDataColumn<TItem>>` | `Empty` | Column definitions (Key, Header, Value, SortBy, Sortable, Width, Align). |
+| `RowSelected` | `Func<TItem, bool>?` | `null` | Reactive predicate highlighting matching rows with M3 tonal surface and data-selected. |
+| `RowKey` | `Func<TItem, object>?` | `null` | Optional stable identity key selector across reactive Items refreshes. |
+| `CurrentPage` | `Signal<int>?` | `null` | Optional controlled 1-based page signal (e.g. reset to 1 on external filter change). |
+| `DefaultPage` | `int` | `1` | Initial 1-based page when CurrentPage is not provided. |
+| `OnPageChange` | `Action<int>?` | `null` | Callback invoked whenever the active page changes. |
 | `DefaultSortKey` | `string?` | `null` | Optional initial column key to sort by. |
 | `DefaultSortDescending` | `bool` | `false` | Starts DefaultSortKey in descending order when true. |
 | `Filterable` | `bool` | `false` | Shows pill search filter above the table. |

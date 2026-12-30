@@ -1,0 +1,152 @@
+@namespace NetWasm.M3E
+@* Material Design 3 image with aspect-ratio presets, M3 shape tokens, automatic error recovery on Src change, tonal fallback, and optional semantic figure caption. *@
+<div class="contents">
+@if (Caption is not null) {
+    <figure data-slot="md-image-figure" class="m-0 flex flex-col gap-2">
+        <div data-slot="md-image"
+             data-aspect="@(NormalizeAspectRatio(AspectRatio.Value))"
+             data-shape="@(NormalizeShape(Shape.Value))"
+             class="@(ContainerClasses(AspectRatio.Value, Shape.Value))">
+            @if (HasValidSrc()) {
+                <img src="@(Src.Value!)"
+                     alt="@(Alt.Value ?? "")"
+                     loading="@(NormalizeLoading(Loading.Value))"
+                     data-slot="md-image-img"
+                     class="@(ImageClasses(ObjectFit.Value))"
+                     @onerror="@(() => failedSrc.Value = Src.Value)"
+                     @attributes="Attributes" />
+            } else {
+                <div data-slot="md-image-fallback"
+                     class="flex size-full flex-col items-center justify-center gap-1.5 bg-m3-surface-container-high p-4 text-m3-on-surface-variant">
+                    @if (Fallback is not null) {
+                        <span class="contents">@render(Fallback)</span>
+                    } else {
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="size-7 opacity-70">
+                            <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
+                            <circle cx="9" cy="9" r="2" />
+                            <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
+                        </svg>
+                    }
+                </div>
+            }
+        </div>
+        <figcaption data-slot="md-image-caption" class="text-xs text-m3-on-surface-variant">@render(Caption)</figcaption>
+    </figure>
+} else {
+    <div data-slot="md-image"
+         data-aspect="@(NormalizeAspectRatio(AspectRatio.Value))"
+         data-shape="@(NormalizeShape(Shape.Value))"
+         class="@(ContainerClasses(AspectRatio.Value, Shape.Value))">
+        @if (HasValidSrc()) {
+            <img src="@(Src.Value!)"
+                 alt="@(Alt.Value ?? "")"
+                 loading="@(NormalizeLoading(Loading.Value))"
+                 data-slot="md-image-img"
+                 class="@(ImageClasses(ObjectFit.Value))"
+                 @onerror="@(() => failedSrc.Value = Src.Value)"
+                 @attributes="Attributes" />
+        } else {
+            <div data-slot="md-image-fallback"
+                 class="flex size-full flex-col items-center justify-center gap-1.5 bg-m3-surface-container-high p-4 text-m3-on-surface-variant">
+                @if (Fallback is not null) {
+                    <span class="contents">@render(Fallback)</span>
+                } else {
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="size-7 opacity-70">
+                        <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
+                        <circle cx="9" cy="9" r="2" />
+                        <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
+                    </svg>
+                }
+            </div>
+        }
+    </div>
+}
+</div>
+
+@prop string? Src;
+@prop string Alt = "";
+@prop string AspectRatio = "original";
+@prop string Shape = "md";
+@prop string ObjectFit = "cover";
+@prop string Loading = "lazy";
+
+@code {
+    /// <summary>Optional custom fallback content shown when <see cref="Src"/> is missing or fails to load.</summary>
+    public Slot? Fallback { get; set; }
+
+    /// <summary>Optional caption. When set, wraps the image in semantic <c>&lt;figure&gt;</c> and <c>&lt;figcaption&gt;</c>.</summary>
+    public Slot? Caption { get; set; }
+
+    private readonly Signal<string?> failedSrc = new(null);
+
+    private bool HasValidSrc() => !string.IsNullOrWhiteSpace(Src.Value) && failedSrc.Value != Src.Value;
+
+    /// <summary>Normalizes aspect ratio to <c>original</c>, <c>1:1</c>, <c>4:3</c>, <c>3:2</c>, <c>16:9</c>, or <c>9:16</c>.</summary>
+    public static string NormalizeAspectRatio(string? ratio) => ratio switch
+    {
+        "1:1" => "1:1",
+        "4:3" => "4:3",
+        "3:2" => "3:2",
+        "16:9" => "16:9",
+        "9:16" => "9:16",
+        _ => "original",
+    };
+
+    /// <summary>Normalizes M3 shape token.</summary>
+    public static string NormalizeShape(string? shape) => shape switch
+    {
+        "none" => "none",
+        "xs" => "xs",
+        "sm" => "sm",
+        "lg" => "lg",
+        "xl" => "xl",
+        "full" => "full",
+        _ => "md",
+    };
+
+    /// <summary>Normalizes object-fit mode to <c>cover</c>, <c>contain</c>, <c>fill</c>, or <c>none</c>.</summary>
+    public static string NormalizeObjectFit(string? fit) => fit switch
+    {
+        "contain" => "contain",
+        "fill" => "fill",
+        "none" => "none",
+        _ => "cover",
+    };
+
+    /// <summary>Normalizes loading mode to <c>lazy</c> or <c>eager</c>.</summary>
+    public static string NormalizeLoading(string? loading) => loading == "eager" ? "eager" : "lazy";
+
+    /// <summary>Computes container aspect-ratio and M3 shape classes.</summary>
+    public static string ContainerClasses(string? ratio = "original", string? shape = "md")
+    {
+        var aspect = NormalizeAspectRatio(ratio) switch
+        {
+            "1:1" => "aspect-square",
+            "4:3" => "aspect-[4/3]",
+            "3:2" => "aspect-[3/2]",
+            "16:9" => "aspect-video",
+            "9:16" => "aspect-[9/16]",
+            _ => "",
+        };
+        var radius = NormalizeShape(shape) switch
+        {
+            "none" => "rounded-none",
+            "xs" => "rounded-m3-xs",
+            "sm" => "rounded-m3-sm",
+            "lg" => "rounded-m3-lg",
+            "xl" => "rounded-m3-xl",
+            "full" => "rounded-m3-full",
+            _ => "rounded-m3-md",
+        };
+        return "relative block w-full overflow-hidden bg-m3-surface-container-low " + radius + (aspect.Length > 0 ? " " + aspect : "");
+    }
+
+    /// <summary>Computes <c>&lt;img&gt;</c> fit classes.</summary>
+    public static string ImageClasses(string? fit = "cover") => NormalizeObjectFit(fit) switch
+    {
+        "contain" => "block size-full object-contain",
+        "fill" => "block size-full object-fill",
+        "none" => "block size-full object-none",
+        _ => "block size-full object-cover",
+    };
+}
