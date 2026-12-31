@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace NetWasm.M3E;
+namespace MaterialExpressive;
 
 /// <summary>An axis from <see cref="Low"/> to <see cref="High"/> with even numbers in between.</summary>
 internal sealed class ChartScale

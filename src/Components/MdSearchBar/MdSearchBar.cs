@@ -4,7 +4,7 @@ using NetWasm.UI.Reactive;
 using static NetWasm.UI.Html;
 using P = NetWasm.UI.Primitives;
 
-namespace NetWasm.M3E;
+namespace MaterialExpressive;
 
 /// <summary>
 /// Material Design 3 Expressive search bar and expandable search view powered by <c>NwUi.Primitives</c> <c>Command</c>.

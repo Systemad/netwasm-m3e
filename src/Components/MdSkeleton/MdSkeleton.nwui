@@ -1,4 +1,4 @@
-@namespace NetWasm.M3E
+@namespace MaterialExpressive
 @* Material Design 3 skeleton placeholder using surface-container-highest with M3 corner tokens. *@
 <div aria-hidden="true"
      data-slot="md-skeleton"

@@ -1,4 +1,4 @@
-@namespace NetWasm.M3E
+@namespace MaterialExpressive
 @using System
 @* Detached companion action button for MdFloatingNavBar supporting round (circle) or rounded (squircle) shapes, matching surface or M3 container color variants, and spring shape morph on selection/press. *@
 <button type="button"

@@ -1,4 +1,4 @@
-@namespace NetWasm.M3E
+@namespace MaterialExpressive
 @* Overlapping Material Design 3 avatar group with optional Dense tighter stacking and automatic surface ring separation. *@
 <div role="group"
      data-slot="md-avatar-group"

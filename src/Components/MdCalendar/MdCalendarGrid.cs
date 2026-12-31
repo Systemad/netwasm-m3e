@@ -7,7 +7,7 @@ using NetWasm.UI.Reactive;
 using NwUi.Icons;
 using static NetWasm.UI.Html;
 
-namespace NetWasm.M3E;
+namespace MaterialExpressive;
 
 /// <summary>The settings the calendars and the date pickers share.</summary>
 internal sealed class CalendarOptions(

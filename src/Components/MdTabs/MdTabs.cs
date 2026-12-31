@@ -6,11 +6,11 @@ using NetWasm.UI.Reactive;
 using static NetWasm.UI.Html;
 using P = NetWasm.UI.Primitives;
 
-namespace NetWasm.M3E;
+namespace MaterialExpressive;
 
 internal sealed class MdTabsStyleContext
 {
-    public static readonly Context<MdTabsStyleContext?> Current = new("NetWasm.M3E.MdTabsStyle", null);
+    public static readonly Context<MdTabsStyleContext?> Current = new("MaterialExpressive.MdTabsStyle", null);
 
     public MdTabsStyleContext(
         Signal<string> activeValue,
@@ -147,7 +147,7 @@ public sealed class MdTabs : Component
 /// <summary>Horizontal tab bar inside an <see cref="MdTabs"/> container with a sliding M3 Expressive active indicator.</summary>
 public sealed class MdTabsList : Component
 {
-    internal static readonly Context<MdTabsList?> Current = new("NetWasm.M3E.MdTabsList", null);
+    internal static readonly Context<MdTabsList?> Current = new("MaterialExpressive.MdTabsList", null);
 
     /// <summary>Enables horizontal overflow scrolling for many tabs.</summary>
     public Prop<bool> Scrollable { get; set; } = false;

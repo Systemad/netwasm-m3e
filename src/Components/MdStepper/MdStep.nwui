@@ -1,4 +1,4 @@
-@namespace NetWasm.M3E
+@namespace MaterialExpressive
 @* Single step inside an MdStepper showing index/check badge, title, optional description, and active panel content. *@
 <li data-slot="md-step"
     data-state="@(StateName())"

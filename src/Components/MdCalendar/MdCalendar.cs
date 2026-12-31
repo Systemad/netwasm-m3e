@@ -3,7 +3,7 @@ using System;
 using NetWasm.UI;
 using NetWasm.UI.Reactive;
 
-namespace NetWasm.M3E;
+namespace MaterialExpressive;
 
 /// <summary>
 /// A month to pick a day from. Tab goes to one day; the arrow keys move a day or a week, Home and End to the ends of the

@@ -1,4 +1,4 @@
-@namespace NetWasm.M3E
+@namespace MaterialExpressive
 @* Material Design 3 image with aspect-ratio presets, M3 shape tokens, automatic error recovery on Src change, tonal fallback, and optional semantic figure caption. *@
 <div class="contents">
 @if (Caption is not null) {

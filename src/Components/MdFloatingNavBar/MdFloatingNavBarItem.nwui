@@ -1,4 +1,4 @@
-@namespace NetWasm.M3E
+@namespace MaterialExpressive
 @using System
 @* Individual destination button inside MdFloatingNavBar. Adapts to horizontal & vertical orientations, custom width distribution, traveling pill, morphing M3E shapes, connected tiles, second-half label reveal, filled active icons, and folded compact mode. *@
 <div class="contents">

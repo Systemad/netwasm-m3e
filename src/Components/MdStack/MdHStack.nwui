@@ -1,4 +1,4 @@
-@namespace NetWasm.M3E
+@namespace MaterialExpressive
 @* Horizontal flex stack shorthand (MdStack with Direction="horizontal" and Align="center" by default). *@
 <div data-slot="md-hstack"
      class="@(MdStack.Classes(MdStack.Directions.Horizontal, Gap.Value, Align.Value, Justify.Value, Wrap.Value, FullWidth.Value, Inline.Value, Padding.Value))"

@@ -1,0 +1,238 @@
+@namespace MaterialExpressive.Docs.Pages
+@using MaterialExpressive
+@using MaterialExpressive.Docs.Shared
+<DocPage RegistryName="mdchart" Title="Chart">
+    <Example Title="Interactive Area / Line / Bar chart (dynamic M3E OKLCH palette)" Source="@ChartSource">
+        <div class="flex w-full flex-col gap-4">
+            <div class="flex flex-wrap items-center gap-2">
+                <MdButton Variant="@(new Prop<string>(() => chartType.Value == MdChartType.Area ? "filled" : "outlined"))" Size="sm" @onclick="() => chartType.Value = MdChartType.Area">Area</MdButton>
+                <MdButton Variant="@(new Prop<string>(() => chartType.Value == MdChartType.Line ? "filled" : "outlined"))" Size="sm" @onclick="() => chartType.Value = MdChartType.Line">Line</MdButton>
+                <MdButton Variant="@(new Prop<string>(() => chartType.Value == MdChartType.Bar ? "filled" : "outlined"))" Size="sm" @onclick="() => chartType.Value = MdChartType.Bar">Bar</MdButton>
+                <MdButton Variant="@(new Prop<string>(() => stacked.Value ? "tonal" : "outlined"))" Size="sm" @onclick="() => stacked.Value = !stacked.Peek()">@(stacked.Value ? "Stacked: On" : "Stacked: Off")</MdButton>
+            </div>
+            @render(MainChartSlot)
+        </div>
+    </Example>
+
+    <Example Title="Mixed Bar + Line combo chart with custom formatting" Source="@ComboSource">
+        @render(ComboChartSlot)
+    </Example>
+
+    <Example Title="Horizontal bar chart with value labels" Source="@HorizontalSource">
+        @render(HorizontalChartSlot)
+    </Example>
+
+    <Example Title="Curve styles & data point dots" Source="@CurveSource">
+        <div class="flex w-full flex-col gap-4">
+            <div class="flex flex-wrap items-center gap-2">
+                <MdButton Variant="@(new Prop<string>(() => curveStyle.Value == MdChartCurve.Smooth ? "filled" : "outlined"))" Size="sm" @onclick="() => curveStyle.Value = MdChartCurve.Smooth">Smooth</MdButton>
+                <MdButton Variant="@(new Prop<string>(() => curveStyle.Value == MdChartCurve.Straight ? "filled" : "outlined"))" Size="sm" @onclick="() => curveStyle.Value = MdChartCurve.Straight">Straight</MdButton>
+                <MdButton Variant="@(new Prop<string>(() => curveStyle.Value == MdChartCurve.Step ? "filled" : "outlined"))" Size="sm" @onclick="() => curveStyle.Value = MdChartCurve.Step">Step</MdButton>
+                <MdButton Variant="@(new Prop<string>(() => showDots.Value ? "tonal" : "outlined"))" Size="sm" @onclick="() => showDots.Value = !showDots.Peek()">@(showDots.Value ? "Dots: On" : "Dots: Off")</MdButton>
+            </div>
+            @render(CurveChartSlot)
+        </div>
+    </Example>
+
+    <Example Title="MdSparkline inline KPI trends" Source="@SparklineSource">
+        <div class="grid w-full max-w-2xl grid-cols-1 gap-4 sm:grid-cols-3">
+            <MdCard Variant="outlined" Shape="lg">
+                <div class="flex flex-col gap-2">
+                    <span class="text-xs text-m3-on-surface-variant">Active users</span>
+                    <span class="text-2xl font-semibold tabular-nums text-m3-on-surface">12,480</span>
+                    @render(SparkAreaSlot)
+                </div>
+            </MdCard>
+            <MdCard Variant="outlined" Shape="lg">
+                <div class="flex flex-col gap-2">
+                    <span class="text-xs text-m3-on-surface-variant">API latency (ms)</span>
+                    <span class="text-2xl font-semibold tabular-nums text-m3-on-surface">42 ms</span>
+                    @render(SparkLineSlot)
+                </div>
+            </MdCard>
+            <MdCard Variant="outlined" Shape="lg">
+                <div class="flex flex-col gap-2">
+                    <span class="text-xs text-m3-on-surface-variant">Daily deploys</span>
+                    <span class="text-2xl font-semibold tabular-nums text-m3-on-surface">28</span>
+                    @render(SparkBarSlot)
+                </div>
+            </MdCard>
+        </div>
+    </Example>
+
+    <ApiTable Title="MdChart & MdSparkline Props" Rows="@Props" />
+</DocPage>
+
+@code {
+    private readonly Signal<MdChartType> chartType = new(MdChartType.Area);
+    private readonly Signal<bool> stacked = new(false);
+    private readonly Signal<MdChartCurve> curveStyle = new(MdChartCurve.Step);
+    private readonly Signal<bool> showDots = new(true);
+
+    private static readonly string[] Months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul"];
+
+    private static readonly MdChartSeries[] MonthlySeries =
+    [
+        new("Desktop", [186, 305, 237, 273, 309, 344, 392]),
+        new("Mobile", [80, 160, 120, 190, 210, 240, 265]),
+        new("Tablet", [35, 52, 48, 61, 74, 68, 82]),
+    ];
+
+    private Slot MainChartSlot => new(() => new MdChart
+    {
+        Label = "Monthly active visitors by platform",
+        Labels = Months,
+        Series = MonthlySeries,
+        Type = new Prop<MdChartType>(() => chartType.Value),
+        Stacked = new Prop<bool>(() => stacked.Value),
+        Curve = MdChartCurve.Smooth,
+        ShowLegend = true,
+        Attributes = [NetWasm.UI.Html.Class("h-64 w-full")],
+    }.Render());
+
+    private static readonly MdChartSeries[] ComboSeries =
+    [
+        new("Revenue ($k)", [42, 58, 51, 69, 74, 88]) { Type = MdChartType.Bar },
+        new("Target ($k)", [45, 52, 55, 64, 70, 80]) { Type = MdChartType.Line },
+    ];
+
+    private static readonly Slot ComboChartSlot = new(() => new MdChart
+    {
+        Label = "Monthly revenue vs target",
+        Labels = new[] { "Q1-1", "Q1-2", "Q1-3", "Q2-1", "Q2-2", "Q2-3" },
+        Series = ComboSeries,
+        Type = MdChartType.Bar,
+        Curve = MdChartCurve.Smooth,
+        ShowDots = true,
+        Format = v => "$" + v.ToString("0") + "k",
+        Attributes = [NetWasm.UI.Html.Class("h-64 w-full")],
+    }.Render());
+
+    private static readonly Slot HorizontalChartSlot = new(() => new MdChart
+    {
+        Label = "Component adoption by category",
+        Labels = new[] { "Data Table", "Buttons", "Navigation", "Dialogs", "Charts" },
+        Series = new[] { new MdChartSeries("Installs", [94, 88, 76, 68, 54]) },
+        Type = MdChartType.Bar,
+        Horizontal = true,
+        ShowValues = true,
+        ShowLegend = false,
+        Format = v => v.ToString("0") + "%",
+        Attributes = [NetWasm.UI.Html.Class("h-56 w-full")],
+    }.Render());
+
+    private Slot CurveChartSlot => new(() => new MdChart
+    {
+        Label = "Request throughput by hour",
+        Labels = new[] { "00:00", "04:00", "08:00", "12:00", "16:00", "20:00" },
+        Series = new[]
+        {
+            new MdChartSeries("Edge EU", [120, 95, 310, 480, 440, 290]),
+            new MdChartSeries("Edge US", [210, 140, 190, 390, 520, 460]),
+        },
+        Type = MdChartType.Line,
+        Curve = new Prop<MdChartCurve>(() => curveStyle.Value),
+        ShowDots = new Prop<bool>(() => showDots.Value),
+        Attributes = [NetWasm.UI.Html.Class("h-64 w-full")],
+    }.Render());
+
+    private static readonly Slot SparkAreaSlot = new(() => new MdSparkline
+    {
+        Label = "Active users 7-day trend",
+        Values = new double[] { 8200, 9100, 8800, 10200, 11100, 11850, 12480 },
+        Type = MdChartType.Area,
+    }.Render());
+
+    private static readonly Slot SparkLineSlot = new(() => new MdSparkline
+    {
+        Label = "Latency 7-day trend",
+        Values = new double[] { 64, 58, 61, 52, 49, 45, 42 },
+        Type = MdChartType.Line,
+        Color = "var(--m3-chart-2)",
+    }.Render());
+
+    private static readonly Slot SparkBarSlot = new(() => new MdSparkline
+    {
+        Label = "Daily deploys 7-day trend",
+        Values = new double[] { 14, 21, 18, 25, 19, 24, 28 },
+        Type = MdChartType.Bar,
+        Color = "var(--m3-chart-3)",
+    }.Render());
+
+    private static readonly ApiTable.ApiRow[] Props =
+    [
+        new("Labels", "Prop<IReadOnlyList<string>>", "Empty", "Category labels along the primary axis."),
+        new("Series", "Prop<IReadOnlyList<MdChartSeries>>", "Empty", "Data series rendered with --m3-chart-1..5 tokens."),
+        new("Type", "Prop<MdChartType>", "Line", "Default series style: Line, Area, or Bar."),
+        new("Curve", "Prop<MdChartCurve>", "Smooth", "Line interpolation: Smooth, Straight, or Step."),
+        new("Stacked", "Prop<bool>", "false", "Stacks bars or areas vertically."),
+        new("Horizontal", "Prop<bool>", "false", "Draws horizontal bars with categories on the Y-axis."),
+        new("ShowLegend", "Prop<bool>", "true", "Shows interactive legend pills that toggle series visibility."),
+        new("Label", "string?", "null", "Accessible chart name and screen-reader table caption."),
+        new("MdSparkline.Values", "Prop<double[]>", "Empty", "Compact axis-free trend values for KPI cards."),
+    ];
+
+    private const string ChartSource = """
+        new MdChart
+        {
+            Label = "Monthly active visitors by platform",
+            Labels = ["Jan", "Feb", "Mar", "Apr", "May", "Jun"],
+            Series =
+            [
+                new("Desktop", [186, 305, 237, 273, 309, 344]),
+                new("Mobile", [80, 160, 120, 190, 210, 240]),
+            ],
+            Type = MdChartType.Area,
+            Curve = MdChartCurve.Smooth,
+            ShowLegend = true,
+        }
+        """;
+
+    private const string ComboSource = """
+        new MdChart
+        {
+            Label = "Monthly revenue vs target",
+            Labels = ["Q1-1", "Q1-2", "Q1-3", "Q2-1", "Q2-2", "Q2-3"],
+            Series =
+            [
+                new("Revenue ($k)", [42, 58, 51, 69, 74, 88]) { Type = MdChartType.Bar },
+                new("Target ($k)", [45, 52, 55, 64, 70, 80]) { Type = MdChartType.Line },
+            ],
+            ShowDots = true,
+            Format = v => "$" + v.ToString("0") + "k",
+        }
+        """;
+
+    private const string HorizontalSource = """
+        new MdChart
+        {
+            Label = "Component adoption by category",
+            Labels = ["Data Table", "Buttons", "Navigation", "Dialogs", "Charts"],
+            Series = [new("Installs", [94, 88, 76, 68, 54])],
+            Type = MdChartType.Bar,
+            Horizontal = true,
+            ShowValues = true,
+            Format = v => v.ToString("0") + "%",
+        }
+        """;
+
+    private const string CurveSource = """
+        new MdChart
+        {
+            Labels = ["00:00", "04:00", "08:00", "12:00", "16:00", "20:00"],
+            Series = [new("Edge EU", [120, 95, 310, 480, 440, 290])],
+            Type = MdChartType.Line,
+            Curve = MdChartCurve.Step,
+            ShowDots = true,
+        }
+        """;
+
+    private const string SparklineSource = """
+        new MdSparkline
+        {
+            Label = "Active users trend",
+            Values = [8200, 9100, 8800, 10200, 11100, 12480],
+            Type = MdChartType.Area,
+        }
+        """;
+}

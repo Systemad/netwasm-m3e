@@ -1,0 +1,80 @@
+@namespace MaterialExpressive.Docs.Pages
+@using MaterialExpressive
+@using MaterialExpressive.Docs.Shared
+<DocPage RegistryName="mdavatar" Title="Avatar">
+    <Example Title="Sizes (sm, default, lg) & tonal containers" Source="@Source">
+        <div class="flex flex-wrap items-center gap-4">
+            <MdAvatar Size="sm" Tone="primary" Fallback="AL" />
+            <MdAvatar Size="default" Tone="primary" Fallback="AL" />
+            <MdAvatar Size="lg" Tone="primary" Fallback="AL" />
+            <MdAvatar Size="default" Tone="secondary" Fallback="MK" />
+            <MdAvatar Size="default" Tone="tertiary" Fallback="SR" />
+        </div>
+    </Example>
+
+    <Example Title="Overlapping avatar group (normal & dense) & badge" Source="@StackSource">
+        <div class="flex flex-wrap items-center gap-8">
+            <MdVStack Gap="xs" Align="center">
+                <MdAvatarGroup>
+                    <MdAvatar Size="default" Tone="primary" Fallback="AL" />
+                    <MdAvatar Size="default" Tone="secondary" Fallback="MK" />
+                    <MdAvatar Size="default" Tone="tertiary" Fallback="SR" />
+                    <MdAvatar Size="default" Tone="primary" Fallback="+4" />
+                </MdAvatarGroup>
+                <span class="text-xs text-m3-on-surface-variant">Default</span>
+            </MdVStack>
+            <MdVStack Gap="xs" Align="center">
+                <MdAvatarGroup Dense="@(true)">
+                    <MdAvatar Size="default" Tone="primary" Fallback="AL" />
+                    <MdAvatar Size="default" Tone="secondary" Fallback="MK" />
+                    <MdAvatar Size="default" Tone="tertiary" Fallback="SR" />
+                    <MdAvatar Size="default" Tone="primary" Fallback="+4" />
+                </MdAvatarGroup>
+                <span class="text-xs text-m3-on-surface-variant">Dense="true"</span>
+            </MdVStack>
+            <div class="relative inline-flex">
+                <MdAvatar Size="lg" Tone="tertiary" Fallback="JB" />
+                <MdBadge Variant="error" Count="@(2)" Size="sm" class="pointer-events-none absolute -top-0.5 -end-0.5" />
+            </div>
+        </div>
+    </Example>
+
+    <ApiTable Title="MdAvatar Props" Rows="@Props" />
+    <ApiTable Title="MdAvatarGroup Props" Rows="@GroupProps" />
+</DocPage>
+
+@code {
+    private static readonly ApiTable.ApiRow[] Props =
+    [
+        new("Src", "string?", "null", "Optional image URL."),
+        new("Alt", "string?", "null", "Accessible image alt text."),
+        new("Fallback", "string?", "null", "Initials or short label shown when Src is omitted."),
+        new("Size", "string", "\"default\"", "Avatar size: sm, default, or lg."),
+        new("Tone", "string", "\"primary\"", "Tonal container: primary, secondary, or tertiary."),
+    ];
+
+    private static readonly ApiTable.ApiRow[] GroupProps =
+    [
+        new("Dense", "bool", "false", "Tighter negative inline-start overlap (-ms-4 instead of -ms-2)."),
+    ];
+
+    private const string Source = """
+        <MdAvatar Size="sm" Tone="primary" Fallback="AL" />
+        <MdAvatar Size="default" Tone="secondary" Fallback="MK" />
+        <MdAvatar Size="lg" Tone="tertiary" Fallback="SR" />
+        """;
+
+    private const string StackSource = """
+        <MdAvatarGroup>
+            <MdAvatar Tone="primary" Fallback="AL" />
+            <MdAvatar Tone="secondary" Fallback="MK" />
+            <MdAvatar Tone="tertiary" Fallback="SR" />
+        </MdAvatarGroup>
+
+        <MdAvatarGroup Dense="@(true)">
+            <MdAvatar Tone="primary" Fallback="AL" />
+            <MdAvatar Tone="secondary" Fallback="MK" />
+            <MdAvatar Tone="tertiary" Fallback="SR" />
+        </MdAvatarGroup>
+        """;
+}

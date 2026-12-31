@@ -1,4 +1,4 @@
-@namespace NetWasm.M3E
+@namespace MaterialExpressive
 @* Table body section (<tbody/>) with M3 outline-variant row dividers. *@
 <tbody data-slot="md-table-body"
        class="divide-y divide-m3-outline-variant/60"

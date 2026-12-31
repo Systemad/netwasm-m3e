@@ -1,4 +1,4 @@
-@namespace NetWasm.M3E
+@namespace MaterialExpressive
 @* Wrapping horizontal flex layout for chips, badges, tags, and action clusters with consistent gaps. *@
 <div data-slot="md-wrap"
      class="@(Classes(Gap.Value, Align.Value, Justify.Value, FullWidth.Value, Padding.Value))"

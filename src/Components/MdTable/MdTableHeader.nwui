@@ -1,4 +1,4 @@
-@namespace NetWasm.M3E
+@namespace MaterialExpressive
 @* Table header section (<thead/>) styled with M3 surface-container-high. *@
 <thead data-slot="md-table-header"
        class="border-b border-m3-outline-variant bg-m3-surface-container-high text-xs text-m3-on-surface-variant"

@@ -1,0 +1,198 @@
+@namespace MaterialExpressive.Docs.Pages
+@using MaterialExpressive
+@using MaterialExpressive.Docs.Shared
+@using NwUi.Icons
+<DocPage RegistryName="mdtabs" Title="Tabs">
+    <Example Title="Primary tabs" Source="@PrimarySource">
+        <div class="w-full max-w-lg">
+            <MdTabs Value="@primaryTab" data-testid="m3-tabs-primary">
+                <MdTabsList>
+                    <MdTab Value="flights"><Icon Of="@Lucide.Plane" /><span>Flights</span></MdTab>
+                    <MdTab Value="trips"><Icon Of="@Lucide.Briefcase" /><span>Trips</span></MdTab>
+                    <MdTab Value="explore"><Icon Of="@Lucide.Compass" /><span>Explore</span></MdTab>
+                </MdTabsList>
+                <MdTabPanel Value="flights">Upcoming flights and boarding passes.</MdTabPanel>
+                <MdTabPanel Value="trips">Saved itineraries and hotel bookings.</MdTabPanel>
+                <MdTabPanel Value="explore">Curated destinations for your next trip.</MdTabPanel>
+            </MdTabs>
+        </div>
+    </Example>
+
+    <Example Title="Secondary tabs" Source="@SecondarySource">
+        <div class="w-full max-w-lg">
+            <MdTabs Variant="secondary" DefaultValue="overview" data-testid="m3-tabs-secondary">
+                <MdTabsList>
+                    <MdTab Value="overview">Overview</MdTab>
+                    <MdTab Value="tokens">Tokens</MdTab>
+                    <MdTab Value="motion">Motion</MdTab>
+                </MdTabsList>
+                <MdTabPanel Value="overview">Secondary tabs use a full-width 2dp indicator.</MdTabPanel>
+                <MdTabPanel Value="tokens">26 tonal color roles in OKLCH.</MdTabPanel>
+                <MdTabPanel Value="motion">6 expressive spring curves.</MdTabPanel>
+            </MdTabs>
+        </div>
+    </Example>
+
+    <Example Title="Full-width stretched tabs with Icon slot" Source="@FullWidthIconSource">
+        <div class="w-full max-w-lg">
+            <MdTabs FullWidth="@(true)" DefaultValue="flights" data-testid="m3-tabs-full-width">
+                <MdTabsList>
+                    <MdTab Value="flights">
+                        <template slot="Icon"><Icon Of="@Lucide.Plane" /></template>
+                        Flights
+                    </MdTab>
+                    <MdTab Value="trips">
+                        <template slot="Icon"><Icon Of="@Lucide.Briefcase" /></template>
+                        Trips
+                    </MdTab>
+                    <MdTab Value="explore">
+                        <template slot="Icon"><Icon Of="@Lucide.Compass" /></template>
+                        Explore
+                    </MdTab>
+                </MdTabsList>
+                <MdTabPanel Value="flights">Primary tabs stack the Icon slot above the label and stretch evenly across the header.</MdTabPanel>
+                <MdTabPanel Value="trips">Saved itineraries and hotel bookings.</MdTabPanel>
+                <MdTabPanel Value="explore">Curated destinations for your next trip.</MdTabPanel>
+            </MdTabs>
+        </div>
+    </Example>
+
+    <Example Title="Bottom header position" Source="@BottomHeaderSource">
+        <div class="w-full max-w-lg rounded-m3-md border border-m3-outline-variant p-4">
+            <MdTabs Variant="secondary" FullWidth="@(true)" HeaderPosition="bottom" DefaultValue="overview" data-testid="m3-tabs-bottom">
+                <MdTabsList>
+                    <MdTab Value="overview">
+                        <template slot="Icon"><Icon Of="@Lucide.House" /></template>
+                        Overview
+                    </MdTab>
+                    <MdTab Value="favorites">
+                        <template slot="Icon"><Icon Of="@Lucide.Heart" /></template>
+                        Favorites
+                    </MdTab>
+                    <MdTab Value="settings">
+                        <template slot="Icon"><Icon Of="@Lucide.Settings" /></template>
+                        Settings
+                    </MdTab>
+                </MdTabsList>
+                <MdTabPanel Value="overview">Tab bar placed below the panel using HeaderPosition="bottom" with inline icons for secondary tabs.</MdTabPanel>
+                <MdTabPanel Value="favorites">Pinned views and saved collections.</MdTabPanel>
+                <MdTabPanel Value="settings">Workspace preferences and appearance.</MdTabPanel>
+            </MdTabs>
+        </div>
+    </Example>
+
+    <Example Title="Scrollable tabs" Source="@ScrollableSource">
+        <div class="w-full max-w-md">
+            <MdTabs DefaultValue="tab1" data-testid="m3-tabs-scrollable">
+                <MdTabsList Scrollable="@(true)">
+                    <MdTab Value="tab1">Overview</MdTab>
+                    <MdTab Value="tab2">Architecture</MdTab>
+                    <MdTab Value="tab3">Color Tokens</MdTab>
+                    <MdTab Value="tab4">Typography</MdTab>
+                    <MdTab Value="tab5">Motion & Springs</MdTab>
+                    <MdTab Value="tab6">Accessibility</MdTab>
+                    <MdTab Value="tab7">RTL Support</MdTab>
+                </MdTabsList>
+                <MdTabPanel Value="tab1">Scrollable tab lists allow horizontal overflow when there are many tabs.</MdTabPanel>
+                <MdTabPanel Value="tab2">Architecture overview and component primitives.</MdTabPanel>
+                <MdTabPanel Value="tab3">26 tonal OKLCH color roles.</MdTabPanel>
+                <MdTabPanel Value="tab4">Material Design 3 expressive type scale.</MdTabPanel>
+                <MdTabPanel Value="tab5">Spatial and effects spring curves.</MdTabPanel>
+                <MdTabPanel Value="tab6">WAI-ARIA tabs pattern and keyboard focus rings.</MdTabPanel>
+                <MdTabPanel Value="tab7">Logical CSS properties for full RTL parity.</MdTabPanel>
+            </MdTabs>
+        </div>
+    </Example>
+
+    <ApiTable Title="MdTabs Props" Rows="@Props" />
+    <ApiTable Title="MdTabsList & MdTab Props" Rows="@ChildProps" />
+</DocPage>
+
+@code {
+    private static readonly ApiTable.ApiRow[] Props =
+    [
+        new("Variant", "string", "\"primary\"", "Tab style: primary (pill indicator) or secondary (full-width indicator)."),
+        new("FullWidth", "bool", "false", "Stretches tabs evenly across the header via flex-1 on tabs and w-full on the tab list."),
+        new("HeaderPosition", "string", "\"top\"", "Places the tab header at top or bottom of the tab panels."),
+        new("Value", "Signal<string?>?", "null", "Controlled active tab value."),
+        new("DefaultValue", "string?", "null", "Initial active tab when uncontrolled."),
+        new("OnValueChange", "Action<string?>?", "null", "Callback when active tab changes."),
+    ];
+    private static readonly ApiTable.ApiRow[] ChildProps =
+    [
+        new("MdTabsList.Scrollable", "bool", "false", "Enables horizontal overflow scrolling (overflow-x-auto) with non-shrinking tabs."),
+        new("MdTab.Icon", "Slot?", "null", "Optional icon slot (<template slot=\"Icon\">) stacked above the label for primary tabs or inline for secondary tabs."),
+        new("MdTab.Value", "string", "\"\"", "Tab identifier matched against MdTabs Value and MdTabPanel Value."),
+        new("MdTab.Disabled", "bool", "false", "Disables interaction on the tab."),
+    ];
+    private readonly Signal<string?> primaryTab = new("flights");
+
+    private const string PrimarySource = """
+        <MdTabs Value="@primaryTab">
+            <MdTabsList>
+                <MdTab Value="flights">Flights</MdTab>
+                <MdTab Value="trips">Trips</MdTab>
+            </MdTabsList>
+            <MdTabPanel Value="flights">Upcoming flights.</MdTabPanel>
+            <MdTabPanel Value="trips">Saved itineraries.</MdTabPanel>
+        </MdTabs>
+        """;
+
+    private const string SecondarySource = """
+        <MdTabs Variant="secondary" DefaultValue="overview">
+            <MdTabsList>
+                <MdTab Value="overview">Overview</MdTab>
+                <MdTab Value="tokens">Tokens</MdTab>
+            </MdTabsList>
+            <MdTabPanel Value="overview">Overview panel.</MdTabPanel>
+            <MdTabPanel Value="tokens">Tokens panel.</MdTabPanel>
+        </MdTabs>
+        """;
+
+    private const string FullWidthIconSource = """
+        <MdTabs FullWidth="@(true)" DefaultValue="flights">
+            <MdTabsList>
+                <MdTab Value="flights">
+                    <template slot="Icon"><Icon Of="@Lucide.Plane" /></template>
+                    Flights
+                </MdTab>
+                <MdTab Value="trips">
+                    <template slot="Icon"><Icon Of="@Lucide.Briefcase" /></template>
+                    Trips
+                </MdTab>
+            </MdTabsList>
+            <MdTabPanel Value="flights">Flights panel.</MdTabPanel>
+            <MdTabPanel Value="trips">Trips panel.</MdTabPanel>
+        </MdTabs>
+        """;
+
+    private const string BottomHeaderSource = """
+        <MdTabs Variant="secondary" FullWidth="@(true)" HeaderPosition="bottom" DefaultValue="overview">
+            <MdTabsList>
+                <MdTab Value="overview">
+                    <template slot="Icon"><Icon Of="@Lucide.House" /></template>
+                    Overview
+                </MdTab>
+                <MdTab Value="settings">
+                    <template slot="Icon"><Icon Of="@Lucide.Settings" /></template>
+                    Settings
+                </MdTab>
+            </MdTabsList>
+            <MdTabPanel Value="overview">Overview panel.</MdTabPanel>
+            <MdTabPanel Value="settings">Settings panel.</MdTabPanel>
+        </MdTabs>
+        """;
+
+    private const string ScrollableSource = """
+        <MdTabs DefaultValue="tab1">
+            <MdTabsList Scrollable="@(true)">
+                <MdTab Value="tab1">Overview</MdTab>
+                <MdTab Value="tab2">Architecture</MdTab>
+                <MdTab Value="tab3">Color Tokens</MdTab>
+            </MdTabsList>
+            <MdTabPanel Value="tab1">Scrollable tab list.</MdTabPanel>
+            <MdTabPanel Value="tab2">Architecture panel.</MdTabPanel>
+            <MdTabPanel Value="tab3">Color tokens panel.</MdTabPanel>
+        </MdTabs>
+        """;
+}

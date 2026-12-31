@@ -1,4 +1,4 @@
-@namespace NetWasm.M3E
+@namespace MaterialExpressive
 @* Material Design 3 semantic breadcrumb navigation trail with RTL-safe separators. Compose with MdBreadcrumbItem children. *@
 <nav aria-label="@(Label.Value)"
      data-slot="md-breadcrumb"

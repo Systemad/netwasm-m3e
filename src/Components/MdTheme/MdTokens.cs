@@ -1,4 +1,4 @@
-namespace NetWasm.M3E;
+namespace MaterialExpressive;
 
 /// <summary>Universal Material Design 3 Expressive size constants.</summary>
 public static class MdSize

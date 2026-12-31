@@ -1,4 +1,4 @@
-@namespace NetWasm.M3E
+@namespace MaterialExpressive
 @* Material Design 3 Expressive top app bar supporting small, center-aligned, medium, and large layouts, traditional web Navigation links slot, Sticky/Bordered headers, and Floating pill mode. *@
 <header data-slot="md-top-app-bar"
         data-variant="@(NormalizeVariant(Variant.Value))"

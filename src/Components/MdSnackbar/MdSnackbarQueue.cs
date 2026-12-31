@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using NetWasm.UI.Reactive;
 using static NetWasm.UI.Html;
 
-namespace NetWasm.M3E;
+namespace MaterialExpressive;
 
 /// <summary>Single queued snackbar entry rendered inside <see cref="MdSnackbarStack"/>.</summary>
 public sealed class MdSnackbarItem

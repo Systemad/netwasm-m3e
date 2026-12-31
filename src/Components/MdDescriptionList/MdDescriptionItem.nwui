@@ -1,4 +1,4 @@
-@namespace NetWasm.M3E
+@namespace MaterialExpressive
 @* Single term/value pair (<dt>/<dd>) inside an MdDescriptionList. *@
 <div data-slot="md-description-item"
      class="@(RowClasses())"

@@ -11,7 +11,7 @@
 - Accepts any `#RRGGBB` hex or `(hue, chroma)` seed, generates all 26 color roles and 5 chart roles across **9 official M3 scheme variants** (`tonal-spot`, `expressive`, `vibrant`, `neutral`, `monochrome`, `fidelity`, `content`, `rainbow`, `fruit-salad`), **3 contrast levels** (`standard`, `medium`, `high`), and light/dark mode.
 
 ## Component Conventions
-- Namespace `NetWasm.M3E` (rewritten automatically by `dotnet nwui add`).
+- Namespace `MaterialExpressive` (rewritten automatically by `dotnet nwui add`).
 - `Md*` prefix avoids collisions with `NwUi` routing (`Link`) and `NwUi.Kit` components.
 - Prefer `NwUi.Primitives` for overlays, dialogs, menus, selects, tabs, and popovers; keep zero component JS unless strictly required.
 - Controlled `Signal<T>?` + uncontrolled `Default*` + `Action<T>? On*Change` callbacks (plus `Field<T>` where applicable).
@@ -24,10 +24,10 @@
 dotnet nwui registry build src/Components artifacts/registry
 
 # Unit, manifest, logical-property & CLI install tests (Debug)
-dotnet run --project tests/NetWasm.M3E.Tests/NetWasm.M3E.Tests.csproj -c Debug
+dotnet run --project tests/MaterialExpressive.Tests/MaterialExpressive.Tests.csproj -c Debug
 
 # Playwright live interaction + axe-core WCAG AA scan (light, dark, RTL)
-dotnet run --project tests/NetWasm.M3E.BrowserTests/NetWasm.M3E.BrowserTests.csproj -c Debug -- --treenode-filter "/*/*/AccessibilityTests/*"
+dotnet run --project tests/MaterialExpressive.BrowserTests/MaterialExpressive.BrowserTests.csproj -c Debug -- --treenode-filter "/*/*/AccessibilityTests/*"
 ```
 
 ## Upstream References

@@ -1,4 +1,4 @@
-@namespace NetWasm.M3E
+@namespace MaterialExpressive
 @using System
 @* Material Design 3 Expressive binary switch backed by a native <input type="checkbox" role="switch"> (52x32 track, 16px/24px/28px handle, optional icons, 40px state layer). *@
 <span data-slot="md-switch-root"

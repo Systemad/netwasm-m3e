@@ -6,7 +6,7 @@ using NetWasm.UI.Dom;
 using NetWasm.UI.Reactive;
 using static NetWasm.UI.Html;
 
-namespace NetWasm.M3E;
+namespace MaterialExpressive;
 
 internal readonly struct ChartSize(int width, int height)
 {

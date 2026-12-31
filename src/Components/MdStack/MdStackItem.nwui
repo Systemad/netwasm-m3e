@@ -1,4 +1,4 @@
-@namespace NetWasm.M3E
+@namespace MaterialExpressive
 @* Optional item wrapper inside MdStack / MdHStack / MdVStack for controlling grow, shrink, and individual cross-axis alignment. *@
 <div data-slot="md-stack-item"
      class="@(Classes(Grow.Value, Shrink.Value, AlignSelf.Value))"

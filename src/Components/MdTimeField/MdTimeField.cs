@@ -7,7 +7,7 @@ using NetWasm.UI.Reactive;
 using static NetWasm.UI.Html;
 using P = NetWasm.UI.Primitives;
 
-namespace NetWasm.M3E;
+namespace MaterialExpressive;
 
 /// <summary>
 /// Material Design 3 Expressive time field powered by <see cref="P.Popover"/> (zero ugly native browser time popup).

@@ -1,4 +1,4 @@
-@namespace NetWasm.M3E
+@namespace MaterialExpressive
 @* Individual Material Design 3 radio button backed by a native <input type="radio"> with 20dp outer ring, spring-scaled 10dp inner dot, and 40dp state layer. *@
 <label class="@("inline-flex items-center gap-2 select-none " + (IsDisabled() ? "cursor-not-allowed" : "cursor-pointer"))">
     <span class="group/md-rad relative inline-flex size-10 shrink-0 items-center justify-center">

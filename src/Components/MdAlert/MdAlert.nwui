@@ -1,4 +1,4 @@
-@namespace NetWasm.M3E
+@namespace MaterialExpressive
 @using System
 @* Material Design 3 Expressive inline alert/callout banner with M3 tonal roles, optional title, icon slot, action slot, and dismiss button. *@
 <div class="contents">

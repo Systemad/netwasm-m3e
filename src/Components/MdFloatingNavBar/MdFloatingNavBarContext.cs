@@ -2,12 +2,12 @@ using System;
 using NetWasm.UI;
 using NetWasm.UI.Reactive;
 
-namespace NetWasm.M3E;
+namespace MaterialExpressive;
 
 /// <summary>Shared state provided by <see cref="MdFloatingNavBar"/> to its <see cref="MdFloatingNavBarItem"/> children.</summary>
 public sealed class MdFloatingNavBarContext
 {
-    public static readonly Context<MdFloatingNavBarContext?> Context = new("NetWasm.M3E.MdFloatingNavBar", null);
+    public static readonly Context<MdFloatingNavBarContext?> Context = new("MaterialExpressive.MdFloatingNavBar", null);
 
     public Func<string> ActiveValue { get; }
     public Action<string> Select { get; }

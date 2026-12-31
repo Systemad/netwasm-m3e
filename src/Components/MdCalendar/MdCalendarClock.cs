@@ -1,7 +1,7 @@
 // Adapted from NetWasm.UI.Kit (MIT License, https://github.com/matengo/NetWasm.UI.Kit) for Material Design 3 Expressive.
 using System;
 
-namespace NetWasm.M3E;
+namespace MaterialExpressive;
 
 /// <summary>What day it is, for every calendar and date picker.</summary>
 public static class MdCalendarClock

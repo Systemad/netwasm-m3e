@@ -1,4 +1,4 @@
-@namespace NetWasm.M3E
+@namespace MaterialExpressive
 @using System
 @* Material Design 3 card container with elevated, filled, and outlined surface-container variants, optional Image/Media header (top, start, end, bottom), interactive/selected states, and M3 corner tokens. *@
 <div data-slot="md-card"

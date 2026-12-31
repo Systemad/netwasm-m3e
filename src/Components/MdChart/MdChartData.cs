@@ -1,7 +1,7 @@
 // Adapted from NetWasm.UI.Kit (MIT License, https://github.com/matengo/NetWasm.UI.Kit) for Material Design 3 Expressive.
 using System.Collections.Generic;
 
-namespace NetWasm.M3E;
+namespace MaterialExpressive;
 
 /// <summary>How a series is drawn in a <see cref="MdChart"/>.</summary>
 public enum MdChartType

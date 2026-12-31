@@ -1,0 +1,76 @@
+@namespace MaterialExpressive.Docs.Pages
+@using System
+@using MaterialExpressive
+@using MaterialExpressive.Docs.Shared
+<DocPage RegistryName="mdcalendar" Title="Calendar">
+    <Example Title="Single-day M3E calendar with month/year dropdowns" Source="@SingleSource">
+        <div class="flex flex-col items-start gap-3">
+            <div class="rounded-m3-lg border border-m3-outline-variant bg-m3-surface-container-low">
+                @render(SingleCalendarSlot)
+            </div>
+            <p class="text-xs text-m3-on-surface-variant tabular-nums">Selected: @(selectedDay.Value?.ToString("yyyy-MM-dd") ?? "None")</p>
+        </div>
+    </Example>
+
+    <Example Title="Date range calendar with week numbers" Source="@RangeSource">
+        <div class="flex flex-col items-start gap-3">
+            <div class="rounded-m3-lg border border-m3-outline-variant bg-m3-surface-container-low">
+                @render(RangeCalendarSlot)
+            </div>
+            <p class="text-xs text-m3-on-surface-variant tabular-nums">Range: @(FormatRange())</p>
+        </div>
+    </Example>
+
+    <ApiTable Title="MdCalendar & MdRangeCalendar Props" Rows="@Props" />
+</DocPage>
+
+@code {
+    private static readonly DateTime Today = MdCalendarClock.Today();
+    private readonly Signal<DateTime?> selectedDay = new(null);
+    private readonly Signal<MdDateRange?> selectedRange = new(new MdDateRange(Today.AddDays(-5), Today));
+
+    private Slot SingleCalendarSlot => new(() => new MdCalendar
+    {
+        Value = selectedDay,
+        Dropdowns = true,
+    }.Render());
+
+    private Slot RangeCalendarSlot => new(() => new MdRangeCalendar
+    {
+        Value = selectedRange,
+        ShowWeekNumbers = true,
+    }.Render());
+
+    private string FormatRange() => selectedRange.Value is { } r
+        ? r.From.ToString("yyyy-MM-dd") + " – " + r.To.ToString("yyyy-MM-dd")
+        : "None";
+
+    private static readonly ApiTable.ApiRow[] Props =
+    [
+        new("Value", "Signal<DateTime?>? / Signal<MdDateRange?>?", "null", "Controlled selected date or range."),
+        new("DefaultValue", "DateTime? / MdDateRange?", "null", "Initial value when uncontrolled."),
+        new("OnValueChange", "Action<DateTime>? / Action<MdDateRange>?", "null", "Callback when user selects a date or completes a range."),
+        new("Min / Max", "Prop<DateTime?>", "null", "Earliest and latest selectable dates."),
+        new("IsDisabled", "Func<DateTime, bool>?", "null", "Predicate disabling specific dates (e.g. weekends)."),
+        new("Dropdowns", "bool", "false", "Renders month and year select dropdowns in the header."),
+        new("ShowWeekNumbers", "bool", "false", "Displays ISO week numbers along the leading edge with a W header."),
+        new("ShowOutsideDays", "bool", "true", "Shows dimmed days from adjacent months (set false to hide them)."),
+        new("Language", "MdCalendarLanguage?", "Default", "Localized month/weekday names, FirstDayOfWeek, WeekShort, and date formatting."),
+    ];
+
+    private const string SingleSource = """
+        new MdCalendar
+        {
+            Value = selectedDay,
+            Dropdowns = true,
+        }
+        """;
+
+    private const string RangeSource = """
+        new MdRangeCalendar
+        {
+            Value = selectedRange,
+            ShowWeekNumbers = true,
+        }
+        """;
+}

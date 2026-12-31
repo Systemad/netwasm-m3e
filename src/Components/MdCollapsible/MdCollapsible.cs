@@ -3,7 +3,7 @@ using NetWasm.UI;
 using NetWasm.UI.Reactive;
 using static NetWasm.UI.Html;
 
-namespace NetWasm.M3E;
+namespace MaterialExpressive;
 
 /// <summary>
 /// Material Design 3 Expressive single-section collapsible disclosure with smooth height animation

@@ -1,4 +1,4 @@
-@namespace NetWasm.M3E
+@namespace MaterialExpressive
 @* Material Design 3 Expressive floating or docked toolbar with standard and vibrant tonal surfaces. *@
 <div role="toolbar"
      aria-label="@(Label.Value)"

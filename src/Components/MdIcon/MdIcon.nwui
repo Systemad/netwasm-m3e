@@ -1,4 +1,4 @@
-@namespace NetWasm.M3E
+@namespace MaterialExpressive
 @using NwUi.Icons
 @* Material Design 3 icon wrapper around NwUi.Icons.Icon with M3E size presets and semantic color tones. *@
 <Icon Of="@(Of)"

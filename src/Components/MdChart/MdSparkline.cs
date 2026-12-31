@@ -6,7 +6,7 @@ using NetWasm.UI;
 using NetWasm.UI.Reactive;
 using static NetWasm.UI.Html;
 
-namespace NetWasm.M3E;
+namespace MaterialExpressive;
 
 /// <summary>A small chart without axes, for the trend next to a number.</summary>
 public sealed class MdSparkline : Component

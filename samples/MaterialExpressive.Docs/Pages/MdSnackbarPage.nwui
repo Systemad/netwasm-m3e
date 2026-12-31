@@ -1,0 +1,99 @@
+@namespace MaterialExpressive.Docs.Pages
+@using MaterialExpressive
+@using MaterialExpressive.Docs.Shared
+<DocPage RegistryName="mdsnackbar" Title="Snackbar">
+    <Example Title="Inverse-surface snackbar with action & dismiss" Source="@BasicSource">
+        <div class="flex w-full flex-col items-start gap-4">
+            <MdSnackbar Message="Archived 3 messages" ActionLabel="Undo" ShowClose="@(true)" data-testid="md-snackbar-inline" />
+            <div class="flex items-center gap-3">
+                <MdButton Variant="tonal" Size="xs" OnClick="@(() => showLive.Value = true)" data-testid="md-snackbar-trigger">Trigger snackbar</MdButton>
+                <span class="text-xs text-m3-on-surface-variant" data-testid="md-snackbar-status">@(status.Value)</span>
+            </div>
+            <MdSnackbar Open="@showLive"
+                        Message="Theme preset saved"
+                        ActionLabel="Undo"
+                        ShowClose="@(true)"
+                        OnAction="@(() => { status.Value = "Undone"; showLive.Value = false; })"
+                        OnDismiss="@(() => status.Value = "Dismissed")"
+                        data-testid="md-snackbar-live" />
+        </div>
+    </Example>
+
+    <Example Title="Multiple stacked snackbars (List & Overlapping Deck)" Source="@StackSource">
+        <div class="flex w-full flex-col items-start gap-4">
+            <MdHStack Gap="sm" Wrap="@(true)" Align="center">
+                <MdButton Variant="@(stackLayout.Value == "stack" ? "filled" : "tonal")" Size="xs" OnClick="@(() => stackLayout.Value = "stack")">Stack (list)</MdButton>
+                <MdButton Variant="@(stackLayout.Value == "overlap" ? "filled" : "tonal")" Size="xs" OnClick="@(() => stackLayout.Value = "overlap")">Overlap (deck)</MdButton>
+                <MdButton Variant="outlined" Size="xs" OnClick="@(() => PushSample())">Push 1</MdButton>
+                <MdButton Variant="outlined" Size="xs" OnClick="@(() => PushBurst())">Push 3</MdButton>
+                <MdButton Variant="text" Size="xs" OnClick="@(() => queue.Clear())">Clear</MdButton>
+                <span class="text-xs text-m3-on-surface-variant">Active: @(queue.Items.Value.Count) @(stackLayout.Value == "overlap" ? "· hover deck to expand" : "")</span>
+            </MdHStack>
+            <MdSnackbarStack Queue="@queue" Layout="@(stackLayout.Value)" Inline="@(true)" />
+        </div>
+    </Example>
+
+    <ApiTable Title="MdSnackbar Props" Rows="@Props" />
+    <ApiTable Title="MdSnackbarStack Props" Rows="@StackProps" />
+</DocPage>
+
+@code {
+    private readonly Signal<bool> showLive = new(false);
+    private readonly Signal<string> status = new("Idle");
+    private readonly Signal<string> stackLayout = new("overlap");
+    private readonly MdSnackbarQueue queue = new() { MaxVisible = 4 };
+    private int pushCount;
+
+    private void PushSample()
+    {
+        var n = ++pushCount;
+        queue.Push($"Notification #{n} saved", actionLabel: "Undo", showClose: true, autoDismissMs: 12000);
+    }
+
+    private void PushBurst()
+    {
+        queue.Push("File uploaded to workspace", showClose: true, autoDismissMs: 12000);
+        queue.Push("Theme tokens synced", actionLabel: "View", showClose: true, autoDismissMs: 13000);
+        queue.Push("Registry built (55 entries)", showClose: true, autoDismissMs: 14000);
+    }
+
+    private static readonly ApiTable.ApiRow[] StackProps =
+    [
+        new("Queue", "MdSnackbarQueue?", "null", "Reactive queue managing stacked snackbars and auto-dismiss."),
+        new("Layout", "string", "\"stack\"", "Stacking mode: stack (vertical list) or overlap (card deck that fans out on hover/focus)."),
+        new("Position", "string", "\"bottom-end\"", "Viewport anchor when Inline is false: bottom-end, bottom-center, bottom-start, top-end, top-center."),
+        new("Inline", "bool", "false", "Renders the stack inline instead of fixed to the viewport."),
+    ];
+
+    private static readonly ApiTable.ApiRow[] Props =
+    [
+        new("Open", "Signal<bool>?", "null", "Controlled visibility signal; renders inline when null."),
+        new("Message", "string", "\"\"", "Primary status message text."),
+        new("ActionLabel", "string", "\"\"", "Optional inline action button label."),
+        new("ShowClose", "bool", "false", "Displays a dismiss icon button."),
+        new("CloseLabel", "string", "\"Dismiss\"", "Accessible aria-label for the close button."),
+        new("OnAction", "Action?", "null", "Callback when the action button is clicked."),
+        new("OnDismiss", "Action?", "null", "Callback when dismissed."),
+        new("ChildContent", "Slot?", "null", "Custom rich message content overriding Message."),
+    ];
+
+    private const string BasicSource = """
+        <MdSnackbar Open="@showLive"
+                    Message="Theme preset saved"
+                    ActionLabel="Undo"
+                    ShowClose="@(true)"
+                    OnAction="@(() => showLive.Value = false)" />
+        """;
+    private const string StackSource = """
+        private readonly MdSnackbarQueue queue = new() { MaxVisible = 4 };
+
+        // Push multiple stacked snackbars with auto-dismiss:
+        queue.Push("File uploaded", actionLabel: "Undo", autoDismissMs: 4500);
+
+        // Vertical list:
+        <MdSnackbarStack Queue="@queue" Layout="stack" Position="bottom-end" />
+
+        // Overlapping deck (fans out on hover/focus):
+        <MdSnackbarStack Queue="@queue" Layout="overlap" Position="bottom-end" />
+        """;
+}

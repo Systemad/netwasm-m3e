@@ -1,4 +1,4 @@
-@namespace NetWasm.M3E
+@namespace MaterialExpressive
 @using System
 @* Material Design 3 chip supporting assist, filter (with selection checkmark), input (with dismiss), and suggestion variants. *@
 <span data-slot="md-chip"

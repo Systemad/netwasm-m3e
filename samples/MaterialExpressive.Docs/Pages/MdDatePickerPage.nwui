@@ -1,0 +1,132 @@
+@namespace MaterialExpressive.Docs.Pages
+@using System
+@using MaterialExpressive
+@using MaterialExpressive.Docs.Shared
+<DocPage RegistryName="mddatepicker" Title="Date Picker">
+    <Example Title="Date, Date Range with presets & two-segment DateTime picker" Source="@AllSource">
+        <div class="grid w-full max-w-2xl grid-cols-1 gap-4 sm:grid-cols-2">
+            @render(SingleDateSlot)
+            @render(RangeDateSlot)
+            <div class="sm:col-span-2">
+                @render(DateTimeSlot)
+            </div>
+        </div>
+    </Example>
+
+    <Example Title="Editable (typeable) date input & display format presets" Source="@EditableSource">
+        <div class="grid w-full max-w-2xl grid-cols-1 gap-4 sm:grid-cols-2">
+            @render(EditableDateSlot)
+            @render(IsoFormatSlot)
+            @render(WeekdayFormatSlot)
+            @render(ErrorDateSlot)
+        </div>
+    </Example>
+
+    <ApiTable Title="MdDatePicker, MdDateRangePicker & MdDateTimePicker Props" Rows="@Props" />
+</DocPage>
+
+@code {
+    private static readonly DateTime Today = MdCalendarClock.Today();
+    private readonly Signal<DateTime?> singleDate = new(Today);
+    private readonly Signal<DateTime?> editableDate = new(Today.AddDays(5));
+    private readonly Signal<MdDateRange?> dateRange = new(new MdDateRange(Today.AddDays(-5), Today));
+    private readonly Signal<DateTime?> dateTime = new(Today.AddHours(14).AddMinutes(30));
+
+    private static readonly MdDateRangePreset[] DemoPresets =
+    [
+        MdDateRangePreset.LastDays(7),
+        MdDateRangePreset.LastDays(30),
+        MdDateRangePreset.ThisMonth(),
+        MdDateRangePreset.LastMonth(),
+    ];
+
+    private Slot SingleDateSlot => new(() => new MdDatePicker
+    {
+        Label = "Release date",
+        Value = singleDate,
+        Clearable = true,
+        Dropdowns = true,
+    }.Render());
+
+    private Slot RangeDateSlot => new(() => new MdDateRangePicker
+    {
+        Label = "Sprint window (with presets)",
+        Value = dateRange,
+        Presets = DemoPresets,
+        Clearable = true,
+    }.Render());
+
+    private Slot DateTimeSlot => new(() => new MdDateTimePicker
+    {
+        Label = "Deployment window (two-segment Date & Time)",
+        Value = dateTime,
+        Clearable = true,
+        Step = 900,
+        SupportingText = "Independent Date and Time popovers sharing one Signal<DateTime?> and inline clear",
+    }.Render());
+
+    private Slot EditableDateSlot => new(() => new MdDatePicker
+    {
+        Label = "Type or pick (Editable)",
+        Placeholder = "yyyy-MM-dd",
+        Editable = true,
+        Clearable = true,
+        Value = editableDate,
+        SupportingText = "Type a date + Enter, or press ArrowDown / click calendar",
+    }.Render());
+
+    private static readonly Slot IsoFormatSlot = new(() => new MdDatePicker
+    {
+        Variant = "filled",
+        Label = "ISO 8601 format",
+        Format = "iso",
+        DefaultValue = Today,
+    }.Render());
+
+    private static readonly Slot WeekdayFormatSlot = new(() => new MdDatePicker
+    {
+        Label = "Weekday format",
+        Format = "weekday",
+        DefaultValue = Today,
+    }.Render());
+
+    private static readonly Slot ErrorDateSlot = new(() => new MdDatePicker
+    {
+        Label = "Invoice due date",
+        Error = true,
+        SupportingText = "Due date is required",
+    }.Render());
+
+    private static readonly ApiTable.ApiRow[] Props =
+    [
+        new("Value", "Signal<DateTime?>? / Signal<MdDateRange?>?", "null", "Controlled date, date range, or date+time signal."),
+        new("Field", "Field<DateTime?>? / Field<MdDateRange?>?", "null", "Optional NetWasm.UI.Forms field binding."),
+        new("Variant", "string", "outlined", "Trigger field style: outlined or filled."),
+        new("Format", "string", "short", "MdDatePicker display preset: short, long, weekday, or iso."),
+        new("FormatDate", "Func<DateTime, string>?", "null", "Custom formatter overriding Format."),
+        new("Editable", "bool", "false", "MdDatePicker: enables direct text typing alongside the calendar button."),
+        new("Presets", "IReadOnlyList<MdDateRangePreset>?", "null", "MdDateRangePicker: quick-select preset sidebar beside the calendar."),
+        new("Clearable", "bool", "false", "Shows an inline × clear button directly on the field when a value is set."),
+        new("Dropdowns", "bool", "false", "Shows month and year select dropdowns in the calendar."),
+        new("Use24Hour", "bool", "true", "MdDateTimePicker: 24-hour (default) or 12-hour AM/PM clock."),
+        new("Step", "int?", "300", "MdDateTimePicker: minute granularity in seconds (e.g. 900 = 15 min)."),
+        new("ShowOutsideDays", "bool", "true", "Shows dimmed adjacent-month days (set false to hide)."),
+    ];
+
+    private const string AllSource = """
+        // Single date with inline clear
+        new MdDatePicker { Label = "Release date", Value = singleDate, Clearable = true, Dropdowns = true }
+
+        // Date range with quick presets sidebar
+        new MdDateRangePicker { Label = "Sprint window", Value = dateRange, Presets = DemoPresets, Clearable = true }
+
+        // Two-segment Date + Time
+        new MdDateTimePicker { Label = "Deployment window", Value = dateTime, Step = 900, Clearable = true }
+        """;
+
+    private const string EditableSource = """
+        new MdDatePicker { Label = "Type or pick", Editable = true, Clearable = true, Value = editableDate }
+        new MdDatePicker { Label = "ISO 8601 format", Format = "iso", DefaultValue = new DateTime(2026, 6, 15) }
+        new MdDatePicker { Label = "Weekday format", Format = "weekday", DefaultValue = new DateTime(2026, 6, 15) }
+        """;
+}

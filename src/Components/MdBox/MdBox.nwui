@@ -1,4 +1,4 @@
-@namespace NetWasm.M3E
+@namespace MaterialExpressive
 @* Lightweight layout box primitive with RTL-safe logical spacing props (P/Px/Py/Pt/Pb/Ps/Pe and M/Mx/My/Mt/Mb/Ms/Me) on the M3 4dp spacing scale. *@
 <div data-slot="md-box"
      class="@(Classes(P.Value, Px.Value, Py.Value, Pt.Value, Pb.Value, Ps.Value, Pe.Value, M.Value, Mx.Value, My.Value, Mt.Value, Mb.Value, Ms.Value, Me.Value, FullWidth.Value, FullHeight.Value))"

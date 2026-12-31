@@ -1,0 +1,16 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/MaterialExpressive.csproj" />
+  </Folder>
+  <Folder Name="/samples/">
+    <Project Path="samples/MaterialExpressive.Docs/MaterialExpressive.Docs.csproj" />
+    <Project Path="samples/MaterialExpressive.AppHost/MaterialExpressive.AppHost.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/MaterialExpressive.Tests/MaterialExpressive.Tests.csproj" />
+    <Project Path="tests/MaterialExpressive.BrowserTests/MaterialExpressive.BrowserTests.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/MaterialExpressive.LlmsGen/MaterialExpressive.LlmsGen.csproj" />
+  </Folder>
+</Solution>

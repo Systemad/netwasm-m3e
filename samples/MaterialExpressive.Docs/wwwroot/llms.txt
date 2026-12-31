@@ -1,0 +1,94 @@
+# MaterialExpressive
+
+> Pure Material Design 3 Expressive component library & NetWasm.UI.Kit source registry for NetWasm.UI (`NwUi` 0.24.0), styled with OKLCH `--m3-*` CSS tokens and Tailwind CSS v4.
+
+Read the guide first. In an app with `@m3e` registered, `dotnet nwui view @m3e/<name>`, `dotnet nwui add @m3e/<name>`, and the MCP server `dotnet nwui mcp` work directly with these components.
+
+## Guide & Reference
+
+- [Guide for Agents](https://systemad.github.io/material-expressive/guide.md): Setup, `--m3-*` styling rules, RTL logical properties, `.nwui` syntax, pitfalls, and `dotnet nwui mcp` usage.
+- [Complete Reference (llms-full.txt)](https://systemad.github.io/material-expressive/llms-full.txt): Single concatenated Markdown file containing the guide, API tables, and `.nwui` examples for all 62 components.
+- [NetWasm.UI Framework (llms.txt)](https://matengo.github.io/NetWasm.UI/llms.txt): Upstream documentation for the underlying NetWasm.UI reactive framework.
+- [Dynamic Theme & Tokens](https://systemad.github.io/material-expressive/llms/mdtheme.md): Pure C# Material Design 3 Expressive dynamic color generator supporting all 9 scheme variants and 3 contrast levels.
+
+## Actions
+
+- [MdButton (Button)](https://systemad.github.io/material-expressive/llms/mdbutton.md): Material Design 3 Expressive button with 5 color variants, 5 sizes, round/square press shape morphing, and optional toggle selection.
+- [MdButtonGroup (Button Group)](https://systemad.github.io/material-expressive/llms/mdbuttongroup.md): Material Design 3 Expressive connected and standard button group with spring corner morphing on selection.
+- [MdFab (FAB)](https://systemad.github.io/material-expressive/llms/mdfab.md): Material Design 3 Expressive floating action button (small, standard, large, and extended) with container tone variants.
+- [MdIconButton (Icon Button)](https://systemad.github.io/material-expressive/llms/mdiconbutton.md): Material Design 3 Expressive icon button with standard, filled, tonal, and outlined variants plus toggle shape morphing.
+- [MdSplitButton (Split Button)](https://systemad.github.io/material-expressive/llms/mdsplitbutton.md): Material Design 3 Expressive split button pairing a primary action with a NwUi.Primitives Menu chevron trigger.
+
+## Inputs & Selection
+
+- [MdCalendar (Calendar)](https://systemad.github.io/material-expressive/llms/mdcalendar.md): Material Design 3 Expressive calendar and range calendar with full keyboard navigation, month/year dropdowns, week numbers, and RTL support.
+- [MdCheckbox (Checkbox)](https://systemad.github.io/material-expressive/llms/mdcheckbox.md): Material Design 3 checkbox supporting checked, unchecked, indeterminate, and error states with 40dp state layer.
+- [MdChip (Chip)](https://systemad.github.io/material-expressive/llms/mdchip.md): Material Design 3 assist, filter, input, and suggestion chip with selection checkmark, elevated variant, and dismiss action.
+- [MdDatePicker (Date Picker)](https://systemad.github.io/material-expressive/llms/mddatepicker.md): Material Design 3 Expressive Date, Date Range, and DateTime pickers powered by NwUi.Primitives.Popover, MdCalendar, and MdTimeField.
+- [MdLabel (Label)](https://systemad.github.io/material-expressive/llms/mdlabel.md): Accessible Material Design 3 standalone form label with For binding, Required indicator, Error state, Disabled state, and Size presets.
+- [MdRadioGroup (Radio Group)](https://systemad.github.io/material-expressive/llms/mdradiogroup.md): Material Design 3 radio group and radio items with spring-scaled inner dot and 40dp state layer.
+- [MdSearchBar (Search Bar)](https://systemad.github.io/material-expressive/llms/mdsearchbar.md): Material Design 3 Expressive pill search bar and filterable results view powered by NwUi.Primitives Command.
+- [MdSelect (Select)](https://systemad.github.io/material-expressive/llms/mdselect.md): Material Design 3 Expressive outlined and filled select powered by NwUi.Primitives Select.
+- [MdSlider (Slider)](https://systemad.github.io/material-expressive/llms/mdslider.md): Material Design 3 Expressive slider with thick active/inactive tracks, 4dp handle gap, vertical pill handle, and end stop dot.
+- [MdSwitch (Switch)](https://systemad.github.io/material-expressive/llms/mdswitch.md): Material Design 3 Expressive binary switch with 52x32 track, spring-animated 16dp/24dp/28dp handle, and optional selection icons.
+- [MdTextField (Text Field)](https://systemad.github.io/material-expressive/llms/mdtextfield.md): Material Design 3 filled and outlined text field with label, supporting/error text, and reactive value binding.
+- [MdTimeField (Time Field)](https://systemad.github.io/material-expressive/llms/mdtimefield.md): Material Design 3 Expressive time field powered by NwUi.Primitives.Popover with scrollable hour/minute selector and 12h/24h support.
+
+## Navigation & Shell
+
+- [MdAppShell (App Shell)](https://systemad.github.io/material-expressive/llms/mdappshell.md): Material Design 3 adaptive application shell composing TopBar, NavigationRail, NavigationBar, Main content, and FAB slots.
+- [MdBreadcrumb (Breadcrumb)](https://systemad.github.io/material-expressive/llms/mdbreadcrumb.md): Material Design 3 semantic breadcrumb navigation trail (MdBreadcrumb and MdBreadcrumbItem) with RTL-safe chevron separators.
+- [MdFloatingNavBar (Floating Nav Bar)](https://systemad.github.io/material-expressive/llms/mdfloatingnavbar.md): Material Design 3 Expressive floating pill navigation bar for mobile with standard/vibrant tones, icon-only or active-expanding labels, and detached companion action/search slot.
+- [MdNavigationBar (Navigation Bar)](https://systemad.github.io/material-expressive/llms/mdnavigationbar.md): Material Design 3 Expressive mobile bottom navigation bar with active indicator pill and badge slot.
+- [MdNavigationDrawer (Navigation Drawer)](https://systemad.github.io/material-expressive/llms/mdnavigationdrawer.md): Material Design 3 Expressive modal navigation drawer powered by NwUi.Primitives native dialog.
+- [MdNavigationRail (Navigation Rail)](https://systemad.github.io/material-expressive/llms/mdnavigationrail.md): Material Design 3 Expressive desktop/tablet navigation rail supporting collapsed and expanded states with header and footer slots.
+- [MdTabs (Tabs)](https://systemad.github.io/material-expressive/llms/mdtabs.md): Material Design 3 primary and secondary tabs with rounded-top and full-width active indicators.
+- [MdToolbar (Toolbar)](https://systemad.github.io/material-expressive/llms/mdtoolbar.md): Material Design 3 Expressive floating and docked toolbar with standard and vibrant tonal surfaces.
+- [MdTopAppBar (Top App Bar)](https://systemad.github.io/material-expressive/llms/mdtopappbar.md): Material Design 3 Expressive top app bar with small, center-aligned, medium, and large layouts and scrolled tonal elevation.
+
+## Overlays & Feedback
+
+- [MdAccordion (Accordion)](https://systemad.github.io/material-expressive/llms/mdaccordion.md): Material Design 3 Expressive separated-card accordion powered by NwUi.Primitives Accordion.
+- [MdAlert (Alert)](https://systemad.github.io/material-expressive/llms/mdalert.md): Material Design 3 Expressive inline tonal alert banner with optional icon, title, actions, and dismiss affordance.
+- [MdAlertDialog (Alert Dialog)](https://systemad.github.io/material-expressive/llms/mdalertdialog.md): Material Design 3 Expressive confirmation and destructive alert dialog powered by NwUi.Primitives AlertDialog.
+- [MdBadge (Badge)](https://systemad.github.io/material-expressive/llms/mdbadge.md): Material Design 3 small dot and large count/label badge using M3 error, primary, secondary, and tertiary color roles.
+- [MdBottomSheet (Bottom Sheet)](https://systemad.github.io/material-expressive/llms/mdbottomsheet.md): Material Design 3 Expressive modal bottom sheet powered by NwUi.Primitives native dialog with drag handle pill and spring slide motion.
+- [MdCollapsible (Collapsible)](https://systemad.github.io/material-expressive/llms/mdcollapsible.md): Material Design 3 Expressive single-section collapsible disclosure powered by NwUi.Primitives Disclosure.
+- [MdDialog (Dialog)](https://systemad.github.io/material-expressive/llms/mddialog.md): Material Design 3 Expressive modal dialog powered by NwUi.Primitives native dialog with rounded-m3-xl surface and spring motion.
+- [MdHoverCard (Hover Card)](https://systemad.github.io/material-expressive/llms/mdhovercard.md): Material Design 3 Expressive hover preview card powered by NwUi.Primitives Tooltip.
+- [MdLoadingIndicator (Loading Indicator)](https://systemad.github.io/material-expressive/llms/mdloadingindicator.md): Material Design 3 Expressive morphing-shape loading indicator in contained and uncontained styles.
+- [MdMenu (Menu)](https://systemad.github.io/material-expressive/llms/mdmenu.md): Material Design 3 Expressive menu powered by NwUi.Primitives Menu with standard and vibrant tonal surfaces.
+- [MdPopover (Popover)](https://systemad.github.io/material-expressive/llms/mdpopover.md): Material Design 3 Expressive anchored popover panel powered by NwUi.Primitives Popover.
+- [MdProgress (Progress)](https://systemad.github.io/material-expressive/llms/mdprogress.md): Material Design 3 Expressive linear and circular progress indicator with flat and animated wavy variants, track gap, and stop dot.
+- [MdSkeleton (Skeleton)](https://systemad.github.io/material-expressive/llms/mdskeleton.md): Material Design 3 skeleton placeholder using surface-container-highest and M3 corner tokens.
+- [MdSnackbar (Snackbar)](https://systemad.github.io/material-expressive/llms/mdsnackbar.md): Material Design 3 inverse-surface snackbar with optional action button and dismiss control.
+- [MdTooltip (Tooltip)](https://systemad.github.io/material-expressive/llms/mdtooltip.md): Material Design 3 plain and rich tooltips powered by NwUi.Primitives Tooltip.
+
+## Data & Layout
+
+- [MdAvatar (Avatar)](https://systemad.github.io/material-expressive/llms/mdavatar.md): Material Design 3 avatar with image error fallback and primary, secondary, and tertiary tonal containers.
+- [MdBox (Box)](https://systemad.github.io/material-expressive/llms/mdbox.md): Lightweight layout primitive with RTL-safe logical padding (P/Px/Py/Pt/Pb/Ps/Pe) and margin (M/Mx/My/Mt/Mb/Ms/Me) props on the M3 4dp spacing scale.
+- [MdCard (Card)](https://systemad.github.io/material-expressive/llms/mdcard.md): Material Design 3 card and clickable card containers with elevated, filled, and outlined surface-container variants and M3 corner tokens.
+- [MdCarousel (Carousel)](https://systemad.github.io/material-expressive/llms/mdcarousel.md): Material Design 3 Expressive snap-scrolling multi-browse and hero carousel with rounded-m3-xl slides.
+- [MdCenter (Center)](https://systemad.github.io/material-expressive/llms/mdcenter.md): Layout primitive that centers its children along both axes with optional inline, full-width, and full-height modes.
+- [MdChart (Chart)](https://systemad.github.io/material-expressive/llms/mdchart.md): Pure C# SVG Material Design 3 Expressive charts (Line, Area, Bar) and MdSparkline with dynamic M3E OKLCH colors, interactive tooltips, legends, keyboard navigation, and accessible screen-reader tables.
+- [MdDataTable (Data Table)](https://systemad.github.io/material-expressive/llms/mddatatable.md): Material Design 3 typed data table with templated cells, avatars, status labels, row menus, sorting, filtering, pagination and virtualization.
+- [MdDescriptionList (Description List)](https://systemad.github.io/material-expressive/llms/mddescriptionlist.md): Semantic Material Design 3 description list (<dl>/<dt>/<dd>) for structured key/value pairs in 1-3 responsive columns.
+- [MdDivider (Divider)](https://systemad.github.io/material-expressive/llms/mddivider.md): Material Design 3 horizontal, vertical, and inset divider styled with outline-variant.
+- [MdGrid (Grid)](https://systemad.github.io/material-expressive/llms/mdgrid.md): Responsive typed CSS grid layout wrapper (MdGrid and MdGridItem) with column counts, spans, gaps, and alignment.
+- [MdIcon (Icon)](https://systemad.github.io/material-expressive/llms/mdicon.md): Material Design 3 icon wrapper around NwUi.Icons.Icon with semantic M3E tones and size presets.
+- [MdImage (Image)](https://systemad.github.io/material-expressive/llms/mdimage.md): Material Design 3 image with aspect-ratio presets, shape tokens, automatic error recovery, tonal fallback, and optional figure caption.
+- [MdList (List)](https://systemad.github.io/material-expressive/llms/mdlist.md): Material Design 3 list container and list item with headline, supporting text, leading, and trailing slots.
+- [MdPaginator (Paginator)](https://systemad.github.io/material-expressive/llms/mdpaginator.md): Material Design 3 paginator with item range readout and RTL-aware first/previous/next/last navigation.
+- [MdStack (Stack)](https://systemad.github.io/material-expressive/llms/mdstack.md): 1D flex layout primitives (MdStack, MdHStack, MdVStack, MdStackItem, MdSpacer) with typed gap scale, alignment, justification, and wrapping.
+- [MdStepper (Stepper)](https://systemad.github.io/material-expressive/llms/mdstepper.md): Material Design 3 horizontal and vertical stepper with completed/active/upcoming indicators and step content panels.
+- [MdSurface (Surface)](https://systemad.github.io/material-expressive/llms/mdsurface.md): Material Design 3 tonal surface container with surface-container hierarchy, elevation, shape, padding, outline, and expand fill.
+- [MdTable (Table)](https://systemad.github.io/material-expressive/llms/mdtable.md): Material Design 3 basic data table with composable header, body, row, cell, and caption parts.
+- [MdTypography (Typography)](https://systemad.github.io/material-expressive/llms/mdtypography.md): Material Design 3 Expressive 30-style baseline and emphasized typography scale.
+- [MdWrap (Wrap)](https://systemad.github.io/material-expressive/llms/mdwrap.md): Wrapping flex container for chips, badges, tags, and responsive button clusters with typed gap and alignment.
+
+## Optional
+
+- [Live Interactive Showcase](https://systemad.github.io/material-expressive/): Interactive WebAssembly docs with live dynamic theme, contrast, RTL, and motion controls.
+- [CLI Registry Manifest](https://systemad.github.io/material-expressive/r/index.json): Machine-readable `NetWasm.UI.Kit` registry index.
+- [GitHub Repository](https://github.com/Systemad/material-expressive): Full source code, unit tests, and Playwright accessibility tests.

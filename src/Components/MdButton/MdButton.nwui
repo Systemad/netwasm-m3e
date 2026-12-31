@@ -1,4 +1,4 @@
-@namespace NetWasm.M3E
+@namespace MaterialExpressive
 @using System
 @* Material Design 3 Expressive button supporting 5 color variants (filled, tonal, elevated, outlined, text), 5 sizes (xs, sm, md, lg, xl), round/square shapes, press shape morphing, optional toggle selection, link rendering, full-width layout, and customizable loading states. *@
 <div class="contents">

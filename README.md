@@ -1,15 +1,15 @@
-# NetWasm M3E
+# MaterialExpressive
 
 A **Material Design 3 Expressive** component library and source registry for [NetWasm.UI](https://github.com/matengo/NetWasm.UI).
 
-**Live Docs & Theme Studio**: https://systemad.github.io/netwasm-m3e/ · **AI Docs**: [llms.txt](https://systemad.github.io/netwasm-m3e/llms.txt) · [llms-full.txt](https://systemad.github.io/netwasm-m3e/llms-full.txt)
+**Live Docs & Theme Studio**: https://systemad.github.io/material-expressive/ · **AI Docs**: [llms.txt](https://systemad.github.io/material-expressive/llms.txt) · [llms-full.txt](https://systemad.github.io/material-expressive/llms-full.txt)
 
 Built on **[NetWasm](https://github.com/matengo/NetWasm)** (`0.18.1`), **[NetWasm.UI](https://github.com/matengo/NetWasm.UI)** (`0.24.0`), and **[NetWasm.UI.Kit](https://github.com/matengo/NetWasm.UI.Kit)** (`0.4.0`) — all credit for the WebAssembly runtime, reactive UI framework, headless primitives, CLI, Tailwind pipeline, and registry tooling belongs to those projects. Material Design 3 Expressive spec and web references: [google-m3-expressive-design-skill](https://github.com/abhixv/google-m3-expressive-design-skill) and [matraic/m3e](https://github.com/matraic/m3e).
 
 ## Install
 
 ```sh
-dotnet nwui registry add m3e https://systemad.github.io/netwasm-m3e/r
+dotnet nwui registry add m3e https://systemad.github.io/material-expressive/r
 dotnet nwui add @m3e/mdtheme @m3e/mdbutton
 ```
 
@@ -23,14 +23,14 @@ dotnet nwui add @m3e/mdtheme @m3e/mdbutton
 
 ```sh
 # Docs showcase & Dynamic Theme Studio (http://localhost:8765)
-dotnet run --project samples/NetWasm.M3E.AppHost/NetWasm.M3E.AppHost.csproj --launch-profile http
+dotnet run --project samples/MaterialExpressive.AppHost/MaterialExpressive.AppHost.csproj --launch-profile http
 
 # Build registry JSON locally
 dotnet tool restore
 dotnet nwui registry build src/Components artifacts/registry
 
 # Regenerate llms.txt, llms-full.txt, and per-component llms/*.md
-dotnet run --project tools/NetWasm.M3E.LlmsGen/NetWasm.M3E.LlmsGen.csproj
+dotnet run --project tools/MaterialExpressive.LlmsGen/MaterialExpressive.LlmsGen.csproj
 ```
 
 [Architecture & Verification](docs/architecture.md) · [Roadmap](TODO.md)

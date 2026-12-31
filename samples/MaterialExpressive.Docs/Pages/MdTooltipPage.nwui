@@ -1,0 +1,48 @@
+@namespace MaterialExpressive.Docs.Pages
+@using MaterialExpressive
+@using MaterialExpressive.Docs.Shared
+@using NwUi.Icons
+<DocPage RegistryName="mdtooltip" Title="Tooltip">
+    <Example Title="Plain & rich tooltips (NwUi.Primitives)" Source="@BasicSource">
+        <MdTooltipProvider DelayMs="@(200)">
+            <div class="flex flex-wrap items-center gap-6">
+                <MdTooltip>
+                    <MdTooltipTrigger Variant="tonal" aria-label="Favorite">
+                        <Icon Of="@Lucide.Heart" />
+                        <span>Favorite</span>
+                    </MdTooltipTrigger>
+                    <MdTooltipContent Variant="plain">Add to favorites</MdTooltipContent>
+                </MdTooltip>
+
+                <MdTooltip>
+                    <MdTooltipTrigger Variant="outlined">Rich tooltip</MdTooltipTrigger>
+                    <MdTooltipContent Variant="rich" Side="bottom">
+                        <p class="font-semibold text-m3-on-surface">Expressive springs</p>
+                        <p class="mt-1 text-xs text-m3-on-surface-variant">Spatial springs allow subtle overshoot while effects springs stay crisp.</p>
+                    </MdTooltipContent>
+                </MdTooltip>
+            </div>
+        </MdTooltipProvider>
+    </Example>
+
+    <ApiTable Title="MdTooltip Props" Rows="@Props" />
+</DocPage>
+
+@code {
+    private static readonly ApiTable.ApiRow[] Props =
+    [
+        new("Provider.DelayMs", "int", "350", "Hover delay before opening."),
+        new("Open", "Signal<bool>?", "null", "Controlled visibility signal."),
+        new("Content.Variant", "string", "\"plain\"", "Style: plain (inverse surface) or rich (surface-container card)."),
+        new("Content.Side", "string", "\"top\"", "Placement: top, bottom, left, or right."),
+    ];
+
+    private const string BasicSource = """
+        <MdTooltipProvider>
+            <MdTooltip>
+                <MdTooltipTrigger><MdButton Variant="outlined">Hover me</MdButton></MdTooltipTrigger>
+                <MdTooltipContent Variant="plain">Quick hint</MdTooltipContent>
+            </MdTooltip>
+        </MdTooltipProvider>
+        """;
+}

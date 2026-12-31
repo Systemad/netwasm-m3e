@@ -1,4 +1,4 @@
-@namespace NetWasm.M3E
+@namespace MaterialExpressive
 @using System
 @* Material Design 3 tonal surface container for contained regions with surface-container hierarchy, elevation, corner shape, outline, and expand fill. *@
 <div data-slot="md-surface"

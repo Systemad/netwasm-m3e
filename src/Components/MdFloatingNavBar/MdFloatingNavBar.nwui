@@ -1,4 +1,4 @@
-@namespace NetWasm.M3E
+@namespace MaterialExpressive
 @using System
 @* Material Design 3 Expressive floating navigation bar for mobile & desktop with horizontal/vertical orientations, top/bottom/side floating positions, custom width, pill/shape/group/glow variants, traveling & spinning M3E indicator, fold mode, and optional companion slot. *@
 <div data-slot="md-floating-nav-wrapper"

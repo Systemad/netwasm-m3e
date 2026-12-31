@@ -1,4 +1,4 @@
-@namespace NetWasm.M3E
+@namespace MaterialExpressive
 @using System
 @* Material Design 3 Expressive icon button with standard, filled, tonal, and outlined variants, 5 sizes, and toggle pill-to-square shape morphing. *@
 <button type="button"

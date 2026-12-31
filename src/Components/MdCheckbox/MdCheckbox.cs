@@ -4,7 +4,7 @@ using NetWasm.UI.Forms;
 using NetWasm.UI.Reactive;
 using static NetWasm.UI.Html;
 
-namespace NetWasm.M3E;
+namespace MaterialExpressive;
 
 /// <summary>
 /// Material Design 3 checkbox backed by a native <c>&lt;input type="checkbox"&gt;</c>,

@@ -1,0 +1,122 @@
+@namespace MaterialExpressive.Docs.Pages
+@using MaterialExpressive
+@using MaterialExpressive.Docs.Shared
+@using NwUi.Icons
+<DocPage RegistryName="mdlist" Title="List">
+    <Example Title="Segmented action list (M3 Expressive)" Source="@SegmentedSource">
+        <div class="flex w-full max-w-md flex-col gap-3">
+            <MdList Variant="segmented" data-testid="md-list-segmented">
+                <MdListItem Headline="Account profile"
+                            SupportingText="Name, avatar, and email preferences"
+                            Interactive="@(true)"
+                            Selected="@(selectedAction.Value == "profile")"
+                            OnClick="@(() => selectedAction.Value = "profile")">
+                    <template slot="Leading"><Icon Of="@Lucide.User" /></template>
+                    <template slot="Trailing"><Icon Of="@Lucide.ChevronRight" class="size-4 rtl:rotate-180" /></template>
+                </MdListItem>
+                <MdListItem Headline="Notifications"
+                            SupportingText="Push alerts and weekly digest"
+                            Interactive="@(true)"
+                            Selected="@(selectedAction.Value == "notifications")"
+                            OnClick="@(() => selectedAction.Value = "notifications")">
+                    <template slot="Leading"><Icon Of="@Lucide.Bell" /></template>
+                    <template slot="Trailing"><MdBadge Count="@(3)" /></template>
+                </MdListItem>
+                <MdListItem Headline="Appearance & tokens"
+                            SupportingText="Dynamic OKLCH seed and contrast level"
+                            Interactive="@(true)"
+                            Selected="@(selectedAction.Value == "appearance")"
+                            OnClick="@(() => selectedAction.Value = "appearance")">
+                    <template slot="Leading"><Icon Of="@Lucide.Palette" /></template>
+                    <template slot="Trailing"><Icon Of="@Lucide.ChevronRight" class="size-4 rtl:rotate-180" /></template>
+                </MdListItem>
+            </MdList>
+            <span class="text-xs text-m3-on-surface-variant">Selected item: @(selectedAction.Value)</span>
+        </div>
+    </Example>
+
+    <Example Title="Standard settings list with inset dividers" Source="@Source">
+        <div class="w-full max-w-md">
+            <MdList>
+                <MdListItem Headline="Dynamic Color" SupportingText="9 official M3 tonal algorithms" Interactive="@(true)">
+                    <template slot="Leading"><Icon Of="@Lucide.Palette" /></template>
+                    <template slot="Trailing"><MdBadge Variant="primary" Label="New" /></template>
+                </MdListItem>
+                <MdDivider Inset="@(true)" />
+                <MdListItem Headline="Expressive Motion" SupportingText="Spatial and effects spring curves">
+                    <template slot="Leading"><Icon Of="@Lucide.Sparkles" /></template>
+                    <template slot="Trailing"><MdSwitch DefaultChecked="@(true)" aria-label="Toggle expressive motion" /></template>
+                </MdListItem>
+                <MdDivider Inset="@(true)" />
+                <MdListItem Headline="Compact density" SupportingText="Tighter vertical spacing for dense dashboards">
+                    <template slot="Leading"><Icon Of="@Lucide.SlidersHorizontal" /></template>
+                    <template slot="Trailing"><MdCheckbox DefaultChecked="@(false)" aria-label="Toggle compact density" /></template>
+                </MdListItem>
+            </MdList>
+        </div>
+    </Example>
+
+    <Example Title="Contacts list with overline & avatars" Source="@ContactsSource">
+        <div class="w-full max-w-md">
+            <MdList Variant="segmented">
+                <MdListItem Overline="Design" Headline="Maya Patel" SupportingText="Design review scheduled for 14:00" Interactive="@(true)">
+                    <template slot="Leading"><MdAvatar Fallback="MP" Tone="primary" Size="sm" /></template>
+                    <template slot="Trailing"><span class="text-xs text-m3-on-surface-variant">2m</span></template>
+                </MdListItem>
+                <MdListItem Overline="Engineering" Headline="Jonas Berg" SupportingText="Updated OKLCH surface tokens" Interactive="@(true)">
+                    <template slot="Leading"><MdAvatar Fallback="JB" Tone="tertiary" Size="sm" /></template>
+                    <template slot="Trailing"><MdBadge Count="@(3)" /></template>
+                </MdListItem>
+            </MdList>
+        </div>
+    </Example>
+
+    <ApiTable Title="MdList & MdListItem Props" Rows="@Props" />
+</DocPage>
+
+@code {
+    private readonly Signal<string> selectedAction = new("profile");
+
+    private static readonly ApiTable.ApiRow[] Props =
+    [
+        new("List.Variant", "string", "\"standard\"", "Appearance: standard (unified card) or segmented (M3E separated cards with corner morphing)."),
+        new("Overline", "string?", "null", "Optional uppercase category label above the headline."),
+        new("Headline", "string?", "null", "Primary item headline text."),
+        new("SupportingText", "string?", "null", "Optional secondary supporting text."),
+        new("Interactive", "bool", "false", "Enables hover/active state layers and click handling."),
+        new("Selected", "bool", "false", "Applies M3 secondary-container highlight and rounded-m3-lg morph."),
+        new("Disabled", "bool", "false", "Disables interaction and dims row."),
+        new("Leading / Trailing", "Slot?", "null", "Leading icon/avatar and trailing badge, switch, checkbox, or chevron."),
+        new("OnClick", "Action?", "null", "Click callback when Interactive is true."),
+    ];
+
+    private const string SegmentedSource = """
+        <MdList Variant="segmented">
+            <MdListItem Headline="Account profile" Interactive="@(true)" Selected="@(true)" />
+            <MdListItem Headline="Notifications" Interactive="@(true)" />
+            <MdListItem Headline="Appearance" Interactive="@(true)" />
+        </MdList>
+        """;
+
+    private const string Source = """
+        <MdList>
+            <MdListItem Headline="Dynamic Color" SupportingText="9 official M3 algorithms" Interactive="@(true)">
+                <template slot="Leading"><Icon Of="@Lucide.Palette" /></template>
+                <template slot="Trailing"><MdBadge Variant="primary" Label="New" /></template>
+            </MdListItem>
+            <MdDivider Inset="@(true)" />
+            <MdListItem Headline="Expressive Motion" SupportingText="Spatial and effects spring curves">
+                <template slot="Leading"><Icon Of="@Lucide.Sparkles" /></template>
+                <template slot="Trailing"><MdSwitch DefaultChecked="@(true)" aria-label="Motion" /></template>
+            </MdListItem>
+        </MdList>
+        """;
+
+    private const string ContactsSource = """
+        <MdList Variant="segmented">
+            <MdListItem Overline="Design" Headline="Maya Patel" SupportingText="Design review at 14:00" Interactive="@(true)">
+                <template slot="Leading"><MdAvatar Fallback="MP" Tone="primary" Size="sm" /></template>
+            </MdListItem>
+        </MdList>
+        """;
+}

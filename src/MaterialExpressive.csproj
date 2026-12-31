@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Compiles the MaterialExpressive registry component sources under Components/ so the Docs showcase
+    and unit tests can compile against them directly. Not packed: consumers install components via
+    `dotnet nwui add @m3e/<name>`.
+  -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <RootNamespace>MaterialExpressive</RootNamespace>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="NwUi" Version="0.24.0" />
+    <PackageReference Include="NwUi.Primitives" Version="0.24.0" />
+    <PackageReference Include="NwUi.Icons" Version="0.4.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Components\registry.json;Components\**\component.json" />
+  </ItemGroup>
+</Project>

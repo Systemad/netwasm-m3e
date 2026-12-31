@@ -1,0 +1,51 @@
+@namespace MaterialExpressive.Docs.Pages
+@using MaterialExpressive
+@using MaterialExpressive.Docs.Shared
+@using NwUi.Icons
+<DocPage RegistryName="mdiconbutton" Title="Icon Button">
+    <Example Title="Variants & toggle morph" Source="@Source">
+        <MdIconButton Variant="standard" aria-label="Settings"><Icon Of="@Lucide.Settings" /></MdIconButton>
+        <MdIconButton Variant="filled" aria-label="Add"><Icon Of="@Lucide.Plus" /></MdIconButton>
+        <MdIconButton Variant="tonal" aria-label="Edit"><Icon Of="@Lucide.Pencil" /></MdIconButton>
+        <MdIconButton Variant="outlined" aria-label="Share"><Icon Of="@Lucide.Share2" /></MdIconButton>
+        <MdIconButton Variant="filled" Toggle="@(true)" Selected="@liked" aria-label="Like" data-testid="m3-ib-toggle"><Icon Of="@Lucide.Heart" /></MdIconButton>
+        <MdIconButton Variant="tonal" Toggle="@(true)" DefaultSelected="@(true)" aria-label="Bookmark"><Icon Of="@Lucide.Bookmark" /></MdIconButton>
+        <MdIconButton Variant="filled" Disabled="@(true)" aria-label="Disabled action"><Icon Of="@Lucide.X" /></MdIconButton>
+    </Example>
+
+    <Example Title="Expressive sizes (xs, sm, md, lg, xl)" Source="@SizesSource">
+        <div class="flex flex-wrap items-center gap-4">
+            <MdIconButton Variant="tonal" Size="xs" aria-label="Extra small"><Icon Of="@Lucide.Sparkles" /></MdIconButton>
+            <MdIconButton Variant="tonal" Size="sm" aria-label="Small"><Icon Of="@Lucide.Sparkles" /></MdIconButton>
+            <MdIconButton Variant="tonal" Size="md" aria-label="Medium"><Icon Of="@Lucide.Sparkles" /></MdIconButton>
+            <MdIconButton Variant="tonal" Size="lg" aria-label="Large"><Icon Of="@Lucide.Sparkles" /></MdIconButton>
+            <MdIconButton Variant="tonal" Size="xl" aria-label="Extra large"><Icon Of="@Lucide.Sparkles" /></MdIconButton>
+        </div>
+    </Example>
+
+    <ApiTable Title="MdIconButton Props" Rows="@Props" />
+</DocPage>
+
+@code {
+    private static readonly ApiTable.ApiRow[] Props =
+    [
+        new("Variant", "string", "\"standard\"", "Style: standard, filled, tonal, or outlined."),
+        new("Size", "string", "\"sm\"", "M3E size: xs, sm, md, lg, or xl."),
+        new("Toggle", "bool", "false", "Enables stateful toggle pill-to-square morphing."),
+        new("Selected", "Signal<bool>?", "null", "Controlled toggle state."),
+        new("DefaultSelected", "bool", "false", "Initial toggle state when uncontrolled."),
+        new("Disabled", "bool", "false", "Disables interaction."),
+        new("OnClick", "Action?", "null", "Click callback."),
+    ];
+    private readonly Signal<bool> liked = new(false);
+    private const string Source = """
+        <MdIconButton Variant="filled" Toggle="@(true)" Selected="@liked" aria-label="Like">
+            <Icon Of="@Lucide.Heart" />
+        </MdIconButton>
+        """;
+    private const string SizesSource = """
+        <MdIconButton Variant="tonal" Size="xs" aria-label="XS"><Icon Of="@Lucide.Sparkles" /></MdIconButton>
+        <MdIconButton Variant="tonal" Size="md" aria-label="MD"><Icon Of="@Lucide.Sparkles" /></MdIconButton>
+        <MdIconButton Variant="tonal" Size="xl" aria-label="XL"><Icon Of="@Lucide.Sparkles" /></MdIconButton>
+        """;
+}

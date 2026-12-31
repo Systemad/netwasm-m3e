@@ -1,4 +1,4 @@
-@namespace NetWasm.M3E
+@namespace MaterialExpressive
 @using System
 @using System.Globalization
 @* Renders multiple MdSnackbar notifications driven by an MdSnackbarQueue in either vertical "stack" or overlapping "overlap" deck layout. *@

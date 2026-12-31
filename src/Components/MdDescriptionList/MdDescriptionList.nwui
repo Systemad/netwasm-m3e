@@ -1,4 +1,4 @@
-@namespace NetWasm.M3E
+@namespace MaterialExpressive
 @* Semantic Material Design 3 description list (<dl>) for structured key/value pairs in 1, 2, or 3 responsive columns. *@
 <dl data-slot="md-description-list"
     data-variant="@(NormalizeVariant(Variant.Value))"
@@ -14,7 +14,7 @@
 @prop bool Dividers = true;
 
 @code {
-    internal static readonly Context<MdDescriptionList?> Current = new("NetWasm.M3E.MdDescriptionList", null);
+    internal static readonly Context<MdDescriptionList?> Current = new("MaterialExpressive.MdDescriptionList", null);
 
     /// <summary><see cref="MdDescriptionItem"/> children.</summary>
     public Slot? ChildContent { get; set; }

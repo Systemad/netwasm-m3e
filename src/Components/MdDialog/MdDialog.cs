@@ -4,7 +4,7 @@ using NetWasm.UI.Reactive;
 using static NetWasm.UI.Html;
 using P = NetWasm.UI.Primitives;
 
-namespace NetWasm.M3E;
+namespace MaterialExpressive;
 
 /// <summary>
 /// Material Design 3 Expressive modal dialog powered by <c>NwUi.Primitives</c> native <c>&lt;dialog&gt;</c>.

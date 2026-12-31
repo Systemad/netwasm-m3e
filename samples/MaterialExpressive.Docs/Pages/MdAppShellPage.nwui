@@ -1,0 +1,85 @@
+@namespace MaterialExpressive.Docs.Pages
+@using MaterialExpressive
+@using MaterialExpressive.Docs.Shared
+@using NwUi.Icons
+<DocPage RegistryName="mdappshell" Title="App Shell">
+    <Example Title="Adaptive layout (Rail on md+, BottomBar on mobile)" Source="@BasicSource">
+        <MdAppShell Contained="@(true)" data-testid="md-app-shell">
+            <template slot="TopBar">
+                <MdTopAppBar Variant="small" Title="@(TitleFor(section.Value))" Scrolled="@(true)">
+                    <template slot="Trailing">
+                        <MdIconButton Variant="standard" aria-label="Notifications"><Icon Of="@Lucide.Bell" /></MdIconButton>
+                    </template>
+                </MdTopAppBar>
+            </template>
+            <template slot="Rail">
+                <MdNavigationRail Value="@section" Label="Shell rail">
+                    <MdNavigationRailItem Value="overview" Label="Home">
+                        <template slot="Icon"><Icon Of="@Lucide.House" /></template>
+                    </MdNavigationRailItem>
+                    <MdNavigationRailItem Value="projects" Label="Projects">
+                        <template slot="Icon"><Icon Of="@Lucide.Folder" /></template>
+                    </MdNavigationRailItem>
+                    <MdNavigationRailItem Value="team" Label="Team">
+                        <template slot="Icon"><Icon Of="@Lucide.Users" /></template>
+                    </MdNavigationRailItem>
+                </MdNavigationRail>
+            </template>
+            <template slot="BottomBar">
+                <MdNavigationBar Value="@section" Label="Shell bottom bar">
+                    <MdNavigationBarItem Value="overview" Label="Home">
+                        <template slot="Icon"><Icon Of="@Lucide.House" /></template>
+                    </MdNavigationBarItem>
+                    <MdNavigationBarItem Value="projects" Label="Projects">
+                        <template slot="Icon"><Icon Of="@Lucide.Folder" /></template>
+                    </MdNavigationBarItem>
+                    <MdNavigationBarItem Value="team" Label="Team">
+                        <template slot="Icon"><Icon Of="@Lucide.Users" /></template>
+                    </MdNavigationBarItem>
+                </MdNavigationBar>
+            </template>
+            <template slot="Fab">
+                <MdFab Size="sm" Variant="primary" aria-label="Create item">
+                    <Icon Of="@Lucide.Plus" />
+                </MdFab>
+            </template>
+            <MdCard Variant="elevated" Shape="lg">
+                <h2 class="text-lg font-semibold">@(TitleFor(section.Value))</h2>
+                <p class="text-sm text-m3-on-surface-variant">Resize the viewport to see the Navigation Rail switch to the mobile Navigation Bar.</p>
+            </MdCard>
+        </MdAppShell>
+    </Example>
+
+    <ApiTable Title="MdAppShell Props" Rows="@Props" />
+</DocPage>
+
+@code {
+    private readonly Signal<string?> section = new("overview");
+
+    private static string TitleFor(string? value) => value switch
+    {
+        "projects" => "Projects",
+        "team" => "Team",
+        _ => "Overview",
+    };
+
+    private static readonly ApiTable.ApiRow[] Props =
+    [
+        new("Contained", "bool", "false", "Renders inside a bounded container instead of full viewport."),
+        new("TopBar", "Slot?", "null", "Sticky top app bar slot."),
+        new("Rail", "Slot?", "null", "Desktop/tablet navigation rail (hidden below md)."),
+        new("BottomBar", "Slot?", "null", "Mobile bottom navigation bar (hidden from md up)."),
+        new("Fab", "Slot?", "null", "Floating action button anchored at inline-end bottom."),
+        new("ChildContent", "Slot?", "null", "Main scrollable page content."),
+    ];
+
+    private const string BasicSource = """
+        <MdAppShell>
+            <TopBar><MdTopAppBar Title="Overview" /></TopBar>
+            <Rail><MdNavigationRail Value="@section">...</MdNavigationRail></Rail>
+            <BottomBar><MdNavigationBar Value="@section">...</MdNavigationBar></BottomBar>
+            <Fab><MdFab aria-label="New"><Icon Of="@Lucide.Plus" /></MdFab></Fab>
+            <ChildContent>...</ChildContent>
+        </MdAppShell>
+        """;
+}

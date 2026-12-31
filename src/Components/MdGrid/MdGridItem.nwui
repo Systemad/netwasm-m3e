@@ -1,4 +1,4 @@
-@namespace NetWasm.M3E
+@namespace MaterialExpressive
 @using System
 @* Grid cell child of MdGrid with responsive column and row span props. *@
 <div data-slot="md-grid-item"

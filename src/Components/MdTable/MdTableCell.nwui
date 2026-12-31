@@ -1,4 +1,4 @@
-@namespace NetWasm.M3E
+@namespace MaterialExpressive
 @* Table data cell (<td/>) with logical start alignment. *@
 <td data-slot="md-table-cell"
     class="px-4 py-3 align-middle text-m3-on-surface"

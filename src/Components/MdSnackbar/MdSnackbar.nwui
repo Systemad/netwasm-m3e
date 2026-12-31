@@ -1,4 +1,4 @@
-@namespace NetWasm.M3E
+@namespace MaterialExpressive
 @using System
 @* Material Design 3 inverse-surface snackbar with optional action button and dismiss affordance. *@
 <div data-slot="md-snackbar-host" class="contents">

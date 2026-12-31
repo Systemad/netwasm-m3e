@@ -1,0 +1,62 @@
+@namespace MaterialExpressive.Docs.Pages
+@using MaterialExpressive
+@using MaterialExpressive.Docs.Shared
+<DocPage RegistryName="mdbox" Title="Box">
+    <Example Title="Padding scale (P)" Source="@PaddingSource">
+        <MdWrap Gap="md" Align="start" FullWidth="@(true)" data-testid="md-box-padding">
+            <MdBox P="xs" class="rounded-m3-md border border-m3-outline-variant bg-m3-surface-container-low">
+                <span class="rounded-m3-xs bg-m3-primary-container px-2 py-1 text-xs text-m3-on-primary-container">P="xs" (4dp)</span>
+            </MdBox>
+            <MdBox P="sm" class="rounded-m3-md border border-m3-outline-variant bg-m3-surface-container-low">
+                <span class="rounded-m3-xs bg-m3-primary-container px-2 py-1 text-xs text-m3-on-primary-container">P="sm" (8dp)</span>
+            </MdBox>
+            <MdBox P="md" class="rounded-m3-md border border-m3-outline-variant bg-m3-surface-container-low">
+                <span class="rounded-m3-xs bg-m3-primary-container px-2 py-1 text-xs text-m3-on-primary-container">P="md" (16dp)</span>
+            </MdBox>
+            <MdBox P="lg" class="rounded-m3-md border border-m3-outline-variant bg-m3-surface-container-low">
+                <span class="rounded-m3-xs bg-m3-primary-container px-2 py-1 text-xs text-m3-on-primary-container">P="lg" (24dp)</span>
+            </MdBox>
+        </MdWrap>
+    </Example>
+
+    <Example Title="Logical per-side padding & margin (RTL-safe)" Source="@LogicalSource">
+        <MdSurface Tone="low" Outlined="@(true)" Expand="@(true)">
+            <MdBox Ps="xl" Pe="sm" Py="md" Mt="sm" class="rounded-m3-md border border-m3-outline-variant bg-m3-surface-container-high text-sm" data-testid="md-box-logical">
+                Inline-start padded (<code class="font-mono text-xs">Ps="xl"</code>) — flips automatically in RTL.
+            </MdBox>
+            <MdBox Mx="auto" Mt="md" Px="lg" Py="sm" class="w-fit rounded-m3-full bg-m3-secondary-container text-xs font-medium text-m3-on-secondary-container">
+                Centered with Mx="auto"
+            </MdBox>
+        </MdSurface>
+    </Example>
+
+    <ApiTable Title="MdBox Props" Rows="@Props" />
+</DocPage>
+
+@code {
+    private static readonly ApiTable.ApiRow[] Props =
+    [
+        new("P", "string?", "null", "All-sides padding: none, xs, sm, md, lg, xl."),
+        new("Px / Py", "string?", "null", "Inline (horizontal) / block (vertical) padding."),
+        new("Pt / Pb / Ps / Pe", "string?", "null", "Top, bottom, inline-start, inline-end padding (RTL-safe)."),
+        new("M", "string?", "null", "All-sides margin: none, xs, sm, md, lg, xl, auto."),
+        new("Mx / My", "string?", "null", "Inline / block margin (supports auto)."),
+        new("Mt / Mb / Ms / Me", "string?", "null", "Top, bottom, inline-start, inline-end margin (RTL-safe, supports auto)."),
+        new("FullWidth / FullHeight", "bool", "false", "Applies w-full / h-full."),
+    ];
+
+    private const string PaddingSource = """
+        <MdBox P="md" class="rounded-m3-md border border-m3-outline-variant bg-m3-surface-container-low">
+            Content with 16dp M3 padding
+        </MdBox>
+        """;
+
+    private const string LogicalSource = """
+        <MdBox Ps="xl" Pe="sm" Py="md" Mt="sm" class="rounded-m3-md bg-m3-surface-container-high">
+            RTL-safe inline-start padding
+        </MdBox>
+        <MdBox Mx="auto" Mt="md" Px="lg" Py="sm" class="w-fit rounded-m3-full bg-m3-secondary-container">
+            Centered with Mx="auto"
+        </MdBox>
+        """;
+}

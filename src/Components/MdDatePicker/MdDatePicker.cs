@@ -9,7 +9,7 @@ using NwUi.Icons;
 using static NetWasm.UI.Html;
 using P = NetWasm.UI.Primitives;
 
-namespace NetWasm.M3E;
+namespace MaterialExpressive;
 
 /// <summary>A quick-select date range preset displayed beside <see cref="MdDateRangePicker"/>.</summary>
 public readonly struct MdDateRangePreset

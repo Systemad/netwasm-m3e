@@ -1,4 +1,4 @@
-@namespace NetWasm.M3E
+@namespace MaterialExpressive
 @using System
 @* Table header cell (<th/>) with logical start alignment and optional clickable SortDirection indicator. *@
 <th data-slot="md-table-head"

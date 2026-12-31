@@ -1,4 +1,4 @@
-@namespace NetWasm.M3E
+@namespace MaterialExpressive
 @using System
 @* Material Design 3 horizontal or vertical stepper container. Compose with MdStep. *@
 <ol data-slot="md-stepper"
@@ -9,7 +9,7 @@
 @prop string Orientation = "horizontal";
 
 @code {
-    internal static readonly Context<MdStepper?> Current = new("NetWasm.M3E.MdStepper", null);
+    internal static readonly Context<MdStepper?> Current = new("MaterialExpressive.MdStepper", null);
 
     /// <summary>Controlled 0-based active step index.</summary>
     public Signal<int>? ActiveStep { get; set; }

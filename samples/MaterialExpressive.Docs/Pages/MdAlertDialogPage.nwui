@@ -1,0 +1,68 @@
+@namespace MaterialExpressive.Docs.Pages
+@using MaterialExpressive
+@using MaterialExpressive.Docs.Shared
+<DocPage RegistryName="mdalertdialog" Title="Alert Dialog">
+    <Example Title="Destructive & confirmation alert dialogs" Source="@BasicSource">
+        <MdVStack Gap="sm">
+            <MdHStack Gap="md" Wrap="@(true)">
+                <MdAlertDialog>
+                    <MdAlertDialogTrigger Variant="filled">Delete project</MdAlertDialogTrigger>
+                    <MdAlertDialogContent>
+                        <MdAlertDialogHeader>
+                            <MdAlertDialogTitle>Delete workspace?</MdAlertDialogTitle>
+                            <MdAlertDialogDescription>This permanently deletes all tokens, themes, and registry snapshots. This action cannot be undone.</MdAlertDialogDescription>
+                        </MdAlertDialogHeader>
+                        <MdAlertDialogFooter>
+                            <MdAlertDialogCancel>Cancel</MdAlertDialogCancel>
+                            <MdAlertDialogAction Destructive="@(true)" @onclick="@(() => lastResult.Value = "Deleted")">Delete</MdAlertDialogAction>
+                        </MdAlertDialogFooter>
+                    </MdAlertDialogContent>
+                </MdAlertDialog>
+
+                <MdAlertDialog>
+                    <MdAlertDialogTrigger Variant="outlined">Discard draft</MdAlertDialogTrigger>
+                    <MdAlertDialogContent>
+                        <MdAlertDialogHeader>
+                            <MdAlertDialogTitle>Discard unsaved changes?</MdAlertDialogTitle>
+                            <MdAlertDialogDescription>Your edits to the current component will be lost.</MdAlertDialogDescription>
+                        </MdAlertDialogHeader>
+                        <MdAlertDialogFooter>
+                            <MdAlertDialogCancel>Keep editing</MdAlertDialogCancel>
+                            <MdAlertDialogAction @onclick="@(() => lastResult.Value = "Discarded")">Discard</MdAlertDialogAction>
+                        </MdAlertDialogFooter>
+                    </MdAlertDialogContent>
+                </MdAlertDialog>
+            </MdHStack>
+            <p class="text-xs text-m3-on-surface-variant">Last confirmed action: <strong class="text-m3-on-surface">@(lastResult.Value)</strong></p>
+        </MdVStack>
+    </Example>
+
+    <ApiTable Title="MdAlertDialogAction Props" Rows="@Props" />
+</DocPage>
+
+@code {
+    private readonly Signal<string> lastResult = new("None");
+
+    private static readonly ApiTable.ApiRow[] Props =
+    [
+        new("Destructive", "bool", "false", "Applies M3 error container styling (bg-m3-error text-m3-on-error)."),
+        new("Variant", "string", "\"filled\"", "M3 button variant when Destructive is false."),
+        new("Size", "string", "\"sm\"", "M3 button size preset."),
+    ];
+
+    private const string BasicSource = """
+        <MdAlertDialog>
+            <MdAlertDialogTrigger Variant="filled">Delete project</MdAlertDialogTrigger>
+            <MdAlertDialogContent>
+                <MdAlertDialogHeader>
+                    <MdAlertDialogTitle>Delete workspace?</MdAlertDialogTitle>
+                    <MdAlertDialogDescription>This action cannot be undone.</MdAlertDialogDescription>
+                </MdAlertDialogHeader>
+                <MdAlertDialogFooter>
+                    <MdAlertDialogCancel>Cancel</MdAlertDialogCancel>
+                    <MdAlertDialogAction Destructive="@(true)">Delete</MdAlertDialogAction>
+                </MdAlertDialogFooter>
+            </MdAlertDialogContent>
+        </MdAlertDialog>
+        """;
+}

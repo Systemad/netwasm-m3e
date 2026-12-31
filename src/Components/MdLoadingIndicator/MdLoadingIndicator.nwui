@@ -1,4 +1,4 @@
-@namespace NetWasm.M3E
+@namespace MaterialExpressive
 @* Material Design 3 Expressive loading indicator supporting morph, star, and ring variants, contained/uncontained surfaces, 4 sizes, and 3 tones. *@
 <span role="status"
       aria-label="@(Label.Value)"

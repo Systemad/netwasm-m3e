@@ -2,7 +2,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace NetWasm.M3E;
+namespace MaterialExpressive;
 
 /// <summary>
 /// What a calendar and a date picker say, in one language. A new one is English; set what differs, and make it

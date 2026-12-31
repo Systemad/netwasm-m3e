@@ -1,4 +1,4 @@
-@namespace NetWasm.M3E
+@namespace MaterialExpressive
 @using System
 @using System.Text
 @* Material Design 3 Expressive progress indicator supporting linear and circular shapes, 1:1 pixel flat and wavy variants, customizable thickness, center slot content, and M3 two-segment indeterminate motion. *@

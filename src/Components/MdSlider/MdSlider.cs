@@ -5,7 +5,7 @@ using NetWasm.UI;
 using NetWasm.UI.Reactive;
 using static NetWasm.UI.Html;
 
-namespace NetWasm.M3E;
+namespace MaterialExpressive;
 
 /// <summary>
 /// Material Design 3 Expressive slider featuring 5 track sizes (xs–xl), single &amp; two-thumb range selection,

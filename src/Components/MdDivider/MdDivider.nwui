@@ -1,4 +1,4 @@
-@namespace NetWasm.M3E
+@namespace MaterialExpressive
 @* Material Design 3 divider using outline-variant with horizontal, vertical, and inset options. *@
 <div role="@(Decorative.Value ? "presentation" : "separator")"
      aria-hidden="@(Decorative.Value ? "true" : null)"

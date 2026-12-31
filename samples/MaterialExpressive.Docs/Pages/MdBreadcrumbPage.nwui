@@ -1,0 +1,44 @@
+@namespace MaterialExpressive.Docs.Pages
+@using MaterialExpressive
+@using MaterialExpressive.Docs.Shared
+@using NwUi.Icons
+<DocPage RegistryName="mdbreadcrumb" Title="Breadcrumb">
+    <Example Title="Navigation trail with RTL-safe chevrons" Source="@BasicSource">
+        <MdVStack Gap="md" FullWidth="@(true)">
+            <MdBreadcrumb>
+                <MdBreadcrumbItem Href="/"><Icon Of="@Lucide.House" class="size-3.5" /> Home</MdBreadcrumbItem>
+                <MdBreadcrumbItem Href="/mdcard">Components</MdBreadcrumbItem>
+                <MdBreadcrumbItem Current="@(true)">Breadcrumb</MdBreadcrumbItem>
+            </MdBreadcrumb>
+
+            <MdBreadcrumb Label="Interactive path">
+                <MdBreadcrumbItem OnClick="@(() => clicked.Value = "Workspace")">Workspace</MdBreadcrumbItem>
+                <MdBreadcrumbItem OnClick="@(() => clicked.Value = "Design Tokens")">Design Tokens</MdBreadcrumbItem>
+                <MdBreadcrumbItem Current="@(true)">Motion</MdBreadcrumbItem>
+            </MdBreadcrumb>
+            <p class="text-xs text-m3-on-surface-variant">Last clicked crumb: <strong class="text-m3-on-surface">@(clicked.Value)</strong></p>
+        </MdVStack>
+    </Example>
+
+    <ApiTable Title="MdBreadcrumbItem Props" Rows="@Props" />
+</DocPage>
+
+@code {
+    private readonly Signal<string> clicked = new("None");
+
+    private static readonly ApiTable.ApiRow[] Props =
+    [
+        new("Href", "string?", "null", "Renders an anchor link when Current is false."),
+        new("OnClick", "Action?", "null", "Renders an interactive button crumb when Href is not set."),
+        new("Current", "bool", "false", "Marks the active page with aria-current=\"page\" and hides trailing separator."),
+        new("ShowSeparator", "bool", "true", "Shows the trailing RTL-safe chevron separator."),
+    ];
+
+    private const string BasicSource = """
+        <MdBreadcrumb>
+            <MdBreadcrumbItem Href="/">Home</MdBreadcrumbItem>
+            <MdBreadcrumbItem Href="/mdcard">Components</MdBreadcrumbItem>
+            <MdBreadcrumbItem Current="@(true)">Breadcrumb</MdBreadcrumbItem>
+        </MdBreadcrumb>
+        """;
+}
